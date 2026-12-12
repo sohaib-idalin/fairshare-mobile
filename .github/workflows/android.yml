@@ -1,0 +1,60 @@
+name: Android APK
+
+# Run it from the Actions tab ("Run workflow"), or push a tag like v1.0.0.
+# Repository secrets it reads:
+#   EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_ANON_KEY  sign-in and sync
+#   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD       release signing (key alias "fairshare")
+# Without the signing secrets it makes a test build signed with a throwaway
+# debug key, which has to be uninstalled before a release build goes on.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      EXPO_PUBLIC_PUBLIC_ORIGIN: https://fair-share-lac.vercel.app
+      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KEYSTORE_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - name: Build
+        working-directory: android
+        run: |
+          SIGN=()
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            SIGN=(-Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.keystore"
+                  -Pandroid.injected.signing.store.password="$KEYSTORE_PW"
+                  -Pandroid.injected.signing.key.alias=fairshare
+                  -Pandroid.injected.signing.key.password="$KEYSTORE_PW")
+            echo "KIND=release" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No signing secrets, so this is a test build."
+            echo "KIND=test" >> "$GITHUB_ENV"
+          fi
+          [ -n "$EXPO_PUBLIC_SUPABASE_URL" ] || echo "::warning::No Supabase secrets, so sign-in is off in this build."
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a "${SIGN[@]}"
+          rm -f "$RUNNER_TEMP/release.keystore"
+          VERSION=$(node -p "require('../app.json').expo.version")
+          mv app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/FairShare-$VERSION-$KIND.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FairShare-apk
+          path: ${{ runner.temp }}/FairShare-*.apk
+          retention-days: 30
