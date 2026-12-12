@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { Platform, Share, View } from 'react-native';
 import { isCloudConfigured } from '@/cloud/config';
 import { pushSupported } from '@/cloud/push';
-import { clearFriends, clearGroups, downloadExport, exportAll, importBundle, parseBundle, previewImport, seedDemo, type ExportBundle, type ImportPreview } from '@/data/dataio';
+import { clearFriends, clearGroups, downloadExport, exportAll, importBundle, parseBundle, previewImport, removeDemo, seedDemo, type ExportBundle, type ImportPreview } from '@/data/dataio';
 import { deleteCustomCategory } from '@/data/extras';
 import { resetApp } from '@/data/reset';
 import { trashCount } from '@/data/select';
@@ -43,6 +43,7 @@ import {
   Scale,
   ShieldCheck,
   Sparkles,
+  Eraser,
   Tag,
   Trash2,
   TrendingUp,
@@ -150,6 +151,7 @@ export default function SettingsScreen() {
   const hasGroups = data ? data.groups.some((g) => !g.deletedAt) : false;
   const hasFriends = data ? data.friends.some((f) => !f.deletedAt) : false;
   const trashN = data ? trashCount(data) : 0;
+  const hasDemo = !!data && !!s.demo && (data.groups.some((g) => !g.deletedAt && s.demo!.groups.includes(g.id)) || data.friends.some((f) => !f.deletedAt && s.demo!.friends.includes(f.id)));
 
   const doExport = async () => {
     try {
@@ -177,6 +179,18 @@ export default function SettingsScreen() {
       setPending(null);
       const base = mode === 'merge' ? 'Backup merged' : 'Data replaced';
       toast(renamed > 0 ? `${base} · ${renamed} renamed to avoid duplicate names` : base);
+    } catch (e) {
+      toast(errorText(e));
+    }
+  };
+  const doRemoveDemo = async () => {
+    const ids = useSettings.getState().demo;
+    if (!ids) return;
+    if (!(await confirm({ title: 'Remove demo data?', message: 'The demo friends, the trip and their expenses go to Trash. Anything you added yourself stays.', confirmLabel: 'Remove' }))) return;
+    try {
+      const { kept } = await removeDemo(ids);
+      useSettings.getState().set({ demo: null });
+      toast(kept ? `Demo removed · ${kept} kept because your own groups use them` : 'Demo removed');
     } catch (e) {
       toast(errorText(e));
     }
@@ -324,11 +338,20 @@ export default function SettingsScreen() {
             kind="tonal"
             onPress={() =>
               void seedDemo(s.displayName || 'You', s.defaultCurrency)
-                .then(() => toast('Demo data added'))
+                .then((ids) => {
+                  const prev = useSettings.getState().demo;
+                  useSettings.getState().set({ demo: { friends: [...(prev?.friends ?? []), ...ids.friends], groups: [...(prev?.groups ?? []), ...ids.groups] } });
+                  toast('Demo data added');
+                })
                 .catch((e: unknown) => toast(errorText(e)))
             }
           />
         </Line>
+        {hasDemo ? (
+          <Line icon={Eraser} label="Remove demo data" hint="Deletes only what the demo added">
+            <Button label="Remove" size="sm" kind="tonal" onPress={() => void doRemoveDemo()} />
+          </Line>
+        ) : null}
         <NavRow icon={Trash2} label="Trash" hint="Restore deleted items, kept 90 days" onPress={() => router.push('/settings/trash')} right={trashN > 0 ? <Text variant="caption" tone="muted">{String(trashN)}</Text> : undefined} />
       </Panel>
 

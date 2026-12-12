@@ -25,7 +25,7 @@ import {
   Receipt,
   Settings,
   UserPlus,
-  Users,
+  UserRound,
   UsersRound,
 } from "@/ui/Icon";
 import { haptic } from "@/ui/haptics";
@@ -43,7 +43,7 @@ const EASE = { duration: 220, easing: Easing.bezier(0.2, 0, 0, 1) };
 
 const ICONS: Record<string, typeof Home> = {
   index: Home,
-  friends: Users,
+  friends: UserRound,
   groups: UsersRound,
   activity: Activity,
   settings: Settings,

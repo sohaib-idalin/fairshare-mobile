@@ -1,0 +1,17 @@
+# Switches to the dark theme and back, and opens the settings pages.
+appId: com.sohaibidalin.fairshare
+---
+- scrollUntilVisible:
+    element: "Dark"
+    direction: UP
+- tapOn: "Dark"
+- takeScreenshot: 24-dark
+- tapOn: "Light"
+- scrollUntilVisible:
+    element: "How FairShare works"
+    direction: DOWN
+- tapOn: "How FairShare works"
+- takeScreenshot: 25-how-it-works
+- tapOn: "Back"
+- tapOn: "Home"
+- takeScreenshot: 26-home-end

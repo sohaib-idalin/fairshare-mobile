@@ -1,3 +1,12 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Web only: text fields sit in their own tinted box, so the browser's square
+   focus outline inside it looks broken. */
+@layer base {
+  input:focus,
+  textarea:focus {
+    outline: none;
+  }
+}

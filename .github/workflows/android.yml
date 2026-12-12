@@ -19,6 +19,10 @@ on:
         description: Publish on the website (signed builds from main only)
         type: boolean
         default: false
+      emulator:
+        description: Test build that also runs on the x86_64 phone emulator (never published)
+        type: boolean
+        default: false
   push:
     tags: ['v*']
 
@@ -75,7 +79,9 @@ jobs:
             echo "KIND=test" >> "$GITHUB_ENV"
           fi
           [ -n "$EXPO_PUBLIC_SUPABASE_URL" ] || echo "::warning::No Supabase secrets, so sign-in is off in this build."
-          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a "${SIGN[@]}"
+          ABIS=arm64-v8a,armeabi-v7a
+          [ "${{ inputs.emulator }}" = "true" ] && ABIS=x86_64 && echo "KIND=emulator" >> "$GITHUB_ENV"
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=$ABIS "${SIGN[@]}"
           rm -f "$RUNNER_TEMP/release.keystore" ../google-services.json
           VERSION=$(node -p "require('../app.json').expo.version")
           mv app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/FairShare-$VERSION-$KIND.apk"

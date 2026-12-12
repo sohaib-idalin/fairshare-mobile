@@ -37,7 +37,7 @@ export function ToastHost() {
   }, [id, message, action, hide]);
   if (!message) return null;
   return (
-    <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end', paddingBottom: insets.bottom + 84 }]}>
+    <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end', paddingBottom: insets.bottom + 148 }]}>
       <Animated.View
         key={id}
         entering={FadeInDown.duration(200)}

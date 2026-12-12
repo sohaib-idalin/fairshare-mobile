@@ -115,7 +115,8 @@ export function FriendSharingCard({ friend }: { friend: Friend }) {
             })
           }
         />
-        <Button label={`Share with ${friend.name}`} size="sm" disabled={busy} icon={<Users size={16} color={c.primaryFg} />} onPress={share} />
+        {/* Quieter than the friend's own Add transaction button above it. */}
+        <Button label={`Share with ${friend.name}`} kind="outline" size="sm" disabled={busy} icon={<Users size={16} color={c.fg} />} onPress={share} />
       </ShareCard>
     );
   } else if (friend.tier === 'private') {

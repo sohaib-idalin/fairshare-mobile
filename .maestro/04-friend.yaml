@@ -1,0 +1,36 @@
+# Adds a friend, records a transaction with them, then settles up with Sara.
+appId: com.sohaibidalin.fairshare
+---
+- tapOn: "Friends"
+- tapOn: "Add a friend"
+- inputText: "Nadia"
+- hideKeyboard
+- tapOn: "Add friend"
+- extendedWaitUntil:
+    visible: "Nadia"
+    timeout: 15000
+- takeScreenshot: 11-friend-added
+- tapOn: "Nadia"
+- tapOn: "Add transaction"
+- inputText: "30"
+- hideKeyboard
+- tapOn:
+    text: "Add"
+    below: "Receipts"
+- extendedWaitUntil:
+    visible: ".*30\\.00.*"
+    timeout: 15000
+- takeScreenshot: 12-friend-transaction
+- tapOn: "Back"
+- tapOn: "Sara"
+- tapOn: "Settle up"
+- extendedWaitUntil:
+    visible: "Record payment"
+    timeout: 10000
+- takeScreenshot: 13-settle-sheet
+- tapOn: "Record payment"
+- extendedWaitUntil:
+    notVisible: "Record payment"
+    timeout: 15000
+- takeScreenshot: 14-settled
+- tapOn: "Back"

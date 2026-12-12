@@ -13,8 +13,19 @@ if ! adb install -r "$APK" > "$OUT/install.txt" 2>&1; then
   echo "::error title=Install::$(tr '\n' ' ' < "$OUT/install.txt" | cut -c1-400)"
   exit 1
 fi
-echo "::notice title=Install::APK installed"
+echo "::notice title=Install::APK installed ($(adb shell dumpsys package com.sohaibidalin.fairshare | grep -m1 primaryCpuAbi | tr -d ' '))"
 adb logcat -c
+
+# Start the app once and check it is still running, with the reason if not.
+adb shell monkey -p com.sohaibidalin.fairshare -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
+sleep 20
+if adb shell pidof com.sohaibidalin.fairshare > /dev/null; then
+  echo "::notice title=Launch::the app is running"
+else
+  why=$(adb logcat -d | grep -E 'Fatal signal|AndroidRuntime|FATAL|linker|dlopen|UnsatisfiedLink|SIGILL|SIGSEGV|abort|fairshare' | head -n 12 | tr '\n' ' ' | cut -c1-900)
+  echo "::error title=Launch::the app closed by itself: $why"
+fi
+adb shell am force-stop com.sohaibidalin.fairshare
 
 # What the screen shows right now: every text and accessibility label, in order.
 screen_texts() {
