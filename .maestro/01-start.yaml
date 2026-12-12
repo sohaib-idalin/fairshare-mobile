@@ -1,0 +1,10 @@
+# Opens the app fresh and checks the first screen.
+appId: com.sohaibidalin.fairshare
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "FairShare"
+    timeout: 90000
+- assertVisible: "Overall balance"
+- takeScreenshot: ${MODE}-01-start
