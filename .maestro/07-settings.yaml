@@ -1,6 +1,11 @@
 # Switches to the dark theme and back, and opens the settings pages.
 appId: com.sohaibidalin.fairshare
 ---
+- launchApp
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 20000
+- tapOn: "Settings"
 - scrollUntilVisible:
     element: "Dark"
     direction: UP

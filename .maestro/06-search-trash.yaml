@@ -1,6 +1,10 @@
 # Searches, then removes the demo data and finds it in Trash.
 appId: com.sohaibidalin.fairshare
 ---
+- launchApp
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 20000
 - tapOn: "Home"
 - tapOn: "Search"
 - inputText: "Riad"

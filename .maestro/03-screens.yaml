@@ -1,6 +1,10 @@
 # Walks through every tab, opens a group and the exchange rates page.
 appId: com.sohaibidalin.fairshare
 ---
+- launchApp
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 20000
 - tapOn: "Friends"
 - assertVisible: "Sara"
 - takeScreenshot: 05-friends

@@ -2,6 +2,10 @@
 # payment, and visits the stats, activity and settings tabs.
 appId: com.sohaibidalin.fairshare
 ---
+- launchApp
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 20000
 - tapOn: "Groups"
 - tapOn: "Marrakech Trip"
 - extendedWaitUntil:
