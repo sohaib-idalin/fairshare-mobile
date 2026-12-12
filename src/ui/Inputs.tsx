@@ -93,6 +93,8 @@ export function SwitchRow({ label, hint, value, onChange, disabled }: { label: s
         disabled={!!disabled}
         trackColor={{ true: c.primary, false: c.border }}
         thumbColor={c.surface}
+        // react-native-web paints the thumb teal unless told otherwise.
+        {...({ activeThumbColor: '#ffffff' } as object)}
       />
     </View>
   );

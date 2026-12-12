@@ -10,7 +10,7 @@ import { Text } from '@/ui/Text';
 import { toast } from '@/ui/Toast';
 
 /** A titled group of rows, Android-settings style. */
-export function Panel({ title, children, danger }: { title?: string | undefined; children: ReactNode; danger?: boolean | undefined }) {
+export function Panel({ title, children, danger, bare }: { title?: string | undefined; children: ReactNode; danger?: boolean | undefined; bare?: boolean | undefined }) {
   const { c } = useTheme();
   return (
     <View style={{ gap: space.sm, marginBottom: space.md }}>
@@ -19,7 +19,7 @@ export function Panel({ title, children, danger }: { title?: string | undefined;
           {title}
         </Text>
       ) : null}
-      <View style={{ backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: c.border, overflow: 'hidden' }}>{children}</View>
+      {bare ? children : <View style={{ backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: c.border, overflow: 'hidden' }}>{children}</View>}
     </View>
   );
 }
@@ -59,7 +59,7 @@ export function SwitchLine({ icon, label, hint, value, onChange, first, disabled
   const { c } = useTheme();
   return (
     <Line icon={icon} label={label} hint={hint} first={first}>
-      <Switch accessibilityLabel={label} value={value} disabled={disabled} onValueChange={onChange} trackColor={{ true: c.primary, false: c.muted }} thumbColor="#fff" />
+      <Switch accessibilityLabel={label} value={value} disabled={disabled} onValueChange={onChange} trackColor={{ true: c.primary, false: c.muted }} thumbColor="#fff" {...({ activeThumbColor: "#ffffff" } as object)} />
     </Line>
   );
 }

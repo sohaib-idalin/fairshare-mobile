@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { IconCircle, Row } from '@/components/ui/row';
+import { Text as UIText } from '@/components/ui/text';
 import type { ActivityEntry, ActivityKind } from '@/domain/types';
 import { dayLabel, relativeTime } from '@/shared/lib/dates';
 import { useTheme } from '@/theme/theme';
-import { radius, space } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { Empty } from '@/ui/Empty';
 import {
@@ -25,8 +25,6 @@ import {
   type LucideIcon,
 } from '@/ui/Icon';
 import { Amount } from '@/ui/Money';
-import { PressableScale } from '@/ui/PressableScale';
-import { Text } from '@/ui/Text';
 
 const ICONS: Record<ActivityKind, LucideIcon> = {
   'friend.add': UserPlus,
@@ -79,40 +77,33 @@ export function ActivityFeed({ entries, emptyBody, lastSeen }: { entries: Activi
     else days.push({ day: d, items: [e] });
   }
   return (
-    <View style={{ gap: space.md }}>
+    <View className="gap-4">
       {days.map((grp) => (
-        <View key={grp.day} style={{ gap: space.sm }}>
-          <Text variant="label" tone="muted" accessibilityRole="header" style={{ paddingHorizontal: space.xs }}>
+        <View key={grp.day}>
+          <UIText accessibilityRole="header" className="mb-1.5 px-1 text-[13px] font-semibold text-muted-fg">
             {grp.day}
-          </Text>
-          {grp.items.map((e) => {
-            const Icon = ICONS[e.kind] ?? ActivityIcon;
-            const path = appPath(e.link);
-            const unread = lastSeen !== undefined && e.ts > lastSeen;
-            return (
-              <Animated.View key={e.id}>
-                <PressableScale
-                  disabled={!path}
-                  onPress={() => path && router.push(path as never)}
-                  accessibilityRole={path ? 'link' : 'text'}
-                  style={{ flexDirection: 'row', gap: space.md, alignItems: 'center', backgroundColor: c.surface, borderRadius: radius.lg, padding: space.md }}
-                >
-                  <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: unread ? c.primarySoft : c.muted, alignItems: 'center', justifyContent: 'center' }}>
-                    <Icon size={18} color={unread ? c.primary : c.mutedFg} />
-                  </View>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text variant="bodyStrong" numberOfLines={2}>
-                      {e.title}
-                    </Text>
-                    <Text variant="caption" tone="muted" numberOfLines={1}>
-                      {[e.subtitle, relativeTime(e.ts)].filter(Boolean).join(' · ')}
-                    </Text>
-                  </View>
-                  {e.amountMinor !== undefined && e.currency ? <Amount minor={e.amountMinor} currency={e.currency} /> : null}
-                </PressableScale>
-              </Animated.View>
-            );
-          })}
+          </UIText>
+          <View className="gap-2">
+            {grp.items.map((e) => {
+              const Icon = ICONS[e.kind] ?? ActivityIcon;
+              const path = appPath(e.link);
+              const unread = lastSeen !== undefined && e.ts > lastSeen;
+              return (
+                <Row
+                  key={e.id}
+                  {...(path ? { onPress: () => router.push(path as never) } : {})}
+                  leading={
+                    <IconCircle tone={unread ? 'primary' : 'muted'}>
+                      <Icon size={18} color={unread ? c.primary : c.mutedFg} />
+                    </IconCircle>
+                  }
+                  title={e.title}
+                  subtitle={[e.subtitle, relativeTime(e.ts)].filter(Boolean).join(' · ')}
+                  trailing={e.amountMinor !== undefined && e.currency ? <Amount minor={e.amountMinor} currency={e.currency} /> : undefined}
+                />
+              );
+            })}
+          </View>
         </View>
       ))}
       {entries.length > limit ? <Button label="Show older" kind="ghost" onPress={() => setLimit((l) => l + PAGE)} /> : null}

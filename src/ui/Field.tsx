@@ -84,7 +84,7 @@ export function AmountField({
       </Text>
       <View style={[styles.amountWrap, { backgroundColor: c.input, borderColor: error ? c.debt : 'transparent' }]}>
         <TextInput
-          accessibilityLabel={`${label} in ${symbol}`}
+          accessibilityLabel={label.includes(symbol) ? label : `${label} in ${symbol}`}
           value={value}
           onChangeText={onChangeText}
           keyboardType="numbers-and-punctuation"
@@ -117,5 +117,5 @@ export function AmountField({
 const styles = StyleSheet.create({
   input: { minHeight: 50, borderRadius: radius.md, paddingHorizontal: 14, fontFamily: font.regular, fontSize: 16, borderWidth: 2 },
   amountWrap: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.md, paddingHorizontal: 16, borderWidth: 2, minHeight: 64 },
-  amount: { flex: 1, fontFamily: font.bold, fontSize: 28, paddingVertical: 8 },
+  amount: { flex: 1, minWidth: 0, width: '100%', fontFamily: font.bold, fontSize: 28, paddingVertical: 8 },
 });

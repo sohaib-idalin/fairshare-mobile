@@ -122,7 +122,7 @@ export default function Friends() {
             <View accessibilityLabel="Balance summary" className="overflow-hidden rounded-lg border border-primary/20 bg-primary-soft/25">
               <View className="flex-row items-center justify-between gap-3 px-4 py-3.5">
                 <UIText className="text-label font-semibold text-primary">Total</UIText>
-                <BalanceLines map={global} variant="label" emptyLabel="Settled" />
+                <BalanceLines map={global} variant="heading" emptyLabel="Settled" />
               </View>
               <View className="flex-row border-t border-primary/15">
                 <View className="flex-1 px-4 py-3">

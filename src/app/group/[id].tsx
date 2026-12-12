@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { db } from '@/data/db';
 import { deleteExpense, restoreExpense } from '@/data/repos';
@@ -46,26 +46,9 @@ type Tab = (typeof TABS)[number]['value'];
 const isTab = (v: unknown): v is Tab => TABS.some((t) => t.value === v);
 
 function TabBar({ value, onChange }: { value: Tab; onChange: (t: Tab) => void }) {
-  const { c, reduceMotion } = useTheme();
-  const [boxes, setBoxes] = useState<Partial<Record<Tab, { x: number; w: number }>>>({});
-  const left = useSharedValue(0);
-  const width = useSharedValue(0);
-  const box = boxes[value];
-  useEffect(() => {
-    if (!box) return;
-    const cfg = { duration: reduceMotion ? 0 : 280, easing: Easing.bezier(0.2, 0, 0, 1) };
-    if (width.value === 0) {
-      left.value = box.x;
-      width.value = box.w;
-    } else {
-      left.value = withTiming(box.x, cfg);
-      width.value = withTiming(box.w, cfg);
-    }
-  }, [box, left, width, reduceMotion]);
-  const pill = useAnimatedStyle(() => ({ transform: [{ translateX: left.value }], width: width.value, opacity: width.value ? 1 : 0 }));
+  const { c } = useTheme();
   return (
     <View accessibilityRole="tablist" className="mb-4 flex-row gap-1 rounded-full bg-muted p-1">
-      <Animated.View pointerEvents="none" className="absolute bottom-1 left-0 top-1 rounded-full border border-border/60 bg-surface" style={pill} />
       {TABS.map((t) => {
         const on = t.value === value;
         const Icon = t.icon;
@@ -75,21 +58,19 @@ function TabBar({ value, onChange }: { value: Tab; onChange: (t: Tab) => void })
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             accessibilityLabel={t.label}
-            onLayout={(e) => {
-              const { x, width: w } = e.nativeEvent.layout;
-              setBoxes((prev) => (prev[t.value]?.x === x && prev[t.value]?.w === w ? prev : { ...prev, [t.value]: { x, w } }));
-            }}
             onPress={() => {
               if (!on) haptic.tap();
               onChange(t.value);
             }}
-            className={cn('min-h-10 flex-row items-center justify-center gap-1.5 rounded-full py-2', on ? 'flex-[2.4] px-3' : 'flex-1 px-2.5')}
+            className={cn('h-10 flex-row items-center justify-center gap-1.5 rounded-full', on ? 'flex-1 border border-border/60 bg-surface px-3' : 'w-12 shrink-0')}
           >
             <Icon size={16} color={on ? c.primary : c.mutedFg} />
             {on ? (
-              <UIText numberOfLines={1} className="text-sm font-semibold text-primary">
-                {t.label}
-              </UIText>
+              <Animated.View entering={FadeIn.duration(160)} className="shrink">
+                <UIText numberOfLines={1} className="text-sm font-semibold text-primary">
+                  {t.label}
+                </UIText>
+              </Animated.View>
             ) : null}
           </Pressable>
         );
@@ -154,7 +135,7 @@ export default function GroupScreen() {
           <View className="min-w-0 flex-1">
             <UIText className="text-label font-semibold text-primary">Your balance</UIText>
             <View className="mt-1 items-start">
-              {Object.keys(yours).length === 0 ? <UIText className="text-lg font-bold text-muted-fg">You’re settled up</UIText> : <BalanceLines map={yours} variant="label" align="left" emptyLabel="" />}
+              {Object.keys(yours).length === 0 ? <UIText className="text-lg font-bold text-muted-fg">You’re settled up</UIText> : <BalanceLines map={yours} variant="heading" align="left" emptyLabel="" />}
             </View>
           </View>
           <View className="flex-row">

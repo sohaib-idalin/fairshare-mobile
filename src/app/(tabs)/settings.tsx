@@ -192,15 +192,17 @@ export default function SettingsScreen() {
   return (
     <Screen title="Settings">
       {cloud ? (
-        <Panel title="Account">
-          <View style={{ padding: space.sm }}>
-            <AccountCard />
-          </View>
-          <NavRow icon={Zap} label="Account and sync" hint="Sync status, this phone’s name, safety copies" onPress={() => router.push('/settings/account')} />
+        <>
+        <Panel title="Account" bare>
+          <AccountCard />
+        </Panel>
+        <Panel>
+          <NavRow first icon={Zap} label="Account and sync" hint="Sync status, this phone’s name, safety copies" onPress={() => router.push('/settings/account')} />
           <NavRow icon={CloudUpload} label="Backup and restore" hint="Copies of your data in your account" onPress={() => router.push('/settings/backups')} />
           <NavRow icon={BellRing} label="Notifications" hint={pushSupported() ? 'When others change shared groups or friends' : 'Available in the Android app'} onPress={() => router.push('/settings/notifications')} />
           <NavRow icon={Lock} label="Privacy" hint="Public links you’ve made" onPress={() => router.push('/settings/privacy')} />
         </Panel>
+        </>
       ) : (
         <Panel>
           <Line first icon={ShieldCheck} label="You’re using FairShare offline" hint="Everything is stored privately on this phone. Export under Data is your backup." />
@@ -208,10 +210,8 @@ export default function SettingsScreen() {
       )}
 
       {Platform.OS === 'web' ? (
-        <Panel title="Android app">
-          <View style={{ padding: space.sm }}>
-            <AndroidAppCard />
-          </View>
+        <Panel title="Android app" bare>
+          <AndroidAppCard />
         </Panel>
       ) : null}
 

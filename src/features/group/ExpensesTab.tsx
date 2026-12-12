@@ -84,8 +84,8 @@ export function ExpensesTab({ expenses, members, youId, onOpen, onEdit, onAdd, s
         </Text>
       ) : null}
       {days.map((grp) => (
-        <View key={grp.day} style={{ gap: space.sm }}>
-          <Text variant="label" tone="muted" accessibilityRole="header" style={{ paddingHorizontal: space.xs }}>
+        <View key={grp.day} style={{ gap: 8 }}>
+          <Text variant="label" tone="muted" accessibilityRole="header" style={{ paddingHorizontal: 4, fontSize: 13, fontFamily: 'Inter_600SemiBold' }}>
             {grp.day}
           </Text>
           {grp.items.map((e) => {
@@ -113,10 +113,10 @@ export function ExpensesTab({ expenses, members, youId, onOpen, onEdit, onAdd, s
                     accessibilityLabel={`${title}, ${sub}`}
                     accessibilityHint={sel.active ? 'Tap to pick or unpick' : 'Opens the details. Long press to pick several.'}
                     accessibilityState={sel.active ? { selected: picked } : {}}
-                    style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: c.surface, borderRadius: radius.lg, paddingHorizontal: space.md, paddingVertical: compact ? space.xs + 2 : space.md, borderWidth: 2, borderColor: picked ? c.primary : 'transparent' }}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: c.surface, borderRadius: radius.lg, paddingHorizontal: 16, paddingVertical: compact ? 8 : 14, borderWidth: picked ? 2 : 1, borderColor: picked ? c.primary : c.border }}
                   >
                     {sel.active ? <SelectCheck selected={picked} /> : null}
-                    <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: transfer ? c.primarySoft : income ? c.creditSoft : c.muted, alignItems: 'center', justifyContent: 'center' }}>
+                    <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: transfer ? c.primarySoft : income ? c.creditSoft : c.muted, alignItems: 'center', justifyContent: 'center' }}>
                       {transfer ? <Handshake size={20} color={c.primary} /> : <CategoryIcon category={e.category} color={income ? c.credit : c.fg} />}
                     </View>
                     <View style={{ flex: 1, gap: 3 }}>
