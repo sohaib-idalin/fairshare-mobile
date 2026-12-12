@@ -16,7 +16,7 @@ appId: com.sohaibidalin.fairshare
 - takeScreenshot: 24-dark
 - tapOn: "Light"
 - scrollUntilVisible:
-    element: "Open-source licenses"
+    element: "Send feedback"
     direction: DOWN
     visibilityPercentage: 30
     timeout: 40000
