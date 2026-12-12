@@ -8,6 +8,7 @@ appId: com.sohaibidalin.fairshare
     visible: ".*Riad.*"
     timeout: 15000
 - tapOn: "Add expense"
+- tapOn: "Amount in .*"
 - inputText: "90"
 - tapOn:
     text: "What was it"

@@ -12,6 +12,7 @@ appId: com.sohaibidalin.fairshare
 - takeScreenshot: 11-friend-added
 - tapOn: "Nadia"
 - tapOn: "Add transaction"
+- tapOn: "Amount in .*"
 - inputText: "30"
 - hideKeyboard
 - tapOn: "Add"
