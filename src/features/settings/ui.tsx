@@ -37,7 +37,7 @@ export function Line({ icon: Icon, label, hint, children, first, stack, danger }
     <>
       {first ? null : <Divider />}
       <View style={{ paddingHorizontal: space.md, paddingVertical: space.md, minHeight: 56, gap: space.sm, flexDirection: stack ? 'column' : 'row', alignItems: stack ? 'stretch' : 'center' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, flex: stack ? 0 : 1 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, ...(stack ? {} : { flex: 1 }) }}>
           {Icon ? <Icon size={20} color={danger ? c.debt : c.mutedFg} /> : null}
           <View style={{ flex: 1 }}>
             <Text variant="bodyStrong" {...(danger ? { tone: 'debt' as const } : {})}>

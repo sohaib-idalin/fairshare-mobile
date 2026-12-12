@@ -82,7 +82,6 @@ function QuickAddFab({ bottom }: { bottom: number }) {
       color={c.primaryFg}
       fabStyle={{ backgroundColor: c.primary, borderRadius: 16 }}
       style={{ paddingBottom: bottom - 16, paddingRight: 0 }}
-      backdropColor={c.scrim}
       onStateChange={({ open: o }) => {
         if (o) {
           haptic.light();
