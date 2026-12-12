@@ -1,11 +1,12 @@
-import '@/platform/polyfills';
-import { useEffect, useState } from 'react';
-import { View } from 'react-native';
-import { Stack } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { StatusBar } from 'expo-status-bar';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import "@/platform/polyfills";
+import { useEffect, useState } from "react";
+import { View } from "react-native";
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import {
   useFonts,
   Inter_400Regular,
@@ -13,23 +14,26 @@ import {
   Inter_600SemiBold,
   Inter_700Bold,
   Inter_800ExtraBold,
-} from '@expo-google-fonts/inter';
-import { initAuth } from '@/cloud/auth';
-import { initPush } from '@/cloud/push';
-import { installFileRemover } from '@/platform/files';
-import { db } from '@/data/db';
-import { initSync } from '@/sync/controller';
-import { sqliteBackend } from '@/platform/sqlite-backend';
-import { ThemeProvider, useTheme } from '@/theme/theme';
-import { ToastHost } from '@/ui/Toast';
-import { QuickAddHost } from '@/features/quickadd';
-import { Onboarding } from '@/features/Onboarding';
-import { Text } from '@/ui/Text';
+} from "@expo-google-fonts/inter";
+import { initAuth } from "@/cloud/auth";
+import { initPush } from "@/cloud/push";
+import { installFileRemover } from "@/platform/files";
+import { db } from "@/data/db";
+import { initSync } from "@/sync/controller";
+import { sqliteBackend } from "@/platform/sqlite-backend";
+import { ThemeProvider, useTheme } from "@/theme/theme";
+import { ToastHost } from "@/ui/Toast";
+import { QuickAddHost } from "@/features/quickadd";
+import { Onboarding } from "@/features/Onboarding";
+import { Text } from "@/ui/Text";
 
 void SplashScreen.preventAutoHideAsync();
 
 function useDatabase(): { ready: boolean; error: string | null } {
-  const [state, setState] = useState<{ ready: boolean; error: string | null }>({ ready: db.isOpen, error: null });
+  const [state, setState] = useState<{ ready: boolean; error: string | null }>({
+    ready: db.isOpen,
+    error: null,
+  });
   useEffect(() => {
     if (db.isOpen) return;
     db.open(sqliteBackend())
@@ -42,7 +46,12 @@ function useDatabase(): { ready: boolean; error: string | null } {
           installFileRemover();
         });
       })
-      .catch((e: unknown) => setState({ ready: false, error: e instanceof Error ? e.message : String(e) }));
+      .catch((e: unknown) =>
+        setState({
+          ready: false,
+          error: e instanceof Error ? e.message : String(e),
+        }),
+      );
   }, []);
   return state;
 }
@@ -51,32 +60,50 @@ function Shell() {
   const { c, scheme } = useTheme();
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'slide_from_right' }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="friend/[id]" />
-        <Stack.Screen name="group/[id]" />
-        <Stack.Screen name="expense/[id]" />
-        <Stack.Screen name="join/[token]" />
-        <Stack.Screen name="s/[token]" />
-        <Stack.Screen name="settings/account" />
-        <Stack.Screen name="settings/backups" />
-        <Stack.Screen name="settings/notifications" />
-        <Stack.Screen name="settings/privacy" />
-        <Stack.Screen name="settings/trash" />
-        <Stack.Screen name="settings/rates" />
-        <Stack.Screen name="search" options={{ animation: 'fade_from_bottom' }} />
-        <Stack.Screen name="auth/callback" options={{ animation: 'fade' }} />
-      </Stack>
-      <QuickAddHost />
-      <Onboarding />
+      <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+      <BottomSheetModalProvider>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: c.bg },
+            animation: "slide_from_right",
+          }}
+        >
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="friend/[id]" />
+          <Stack.Screen name="group/[id]" />
+          <Stack.Screen name="expense/[id]" />
+          <Stack.Screen name="join/[token]" />
+          <Stack.Screen name="s/[token]" />
+          <Stack.Screen name="settings/account" />
+          <Stack.Screen name="settings/backups" />
+          <Stack.Screen name="settings/notifications" />
+          <Stack.Screen name="settings/privacy" />
+          <Stack.Screen name="settings/trash" />
+          <Stack.Screen name="settings/rates" />
+          <Stack.Screen
+            name="search"
+            options={{ animation: "fade_from_bottom" }}
+          />
+          <Stack.Screen name="auth/callback" options={{ animation: "fade" }} />
+        </Stack>
+        <QuickAddHost />
+        <Onboarding />
+      </BottomSheetModalProvider>
+      {/* Outside the sheet layer, so a toast shows above an open sheet. */}
       <ToastHost />
     </View>
   );
 }
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold });
+  const [fontsLoaded, fontError] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_800ExtraBold,
+  });
   const { ready, error } = useDatabase();
   const done = (fontsLoaded || !!fontError) && (ready || !!error);
 
@@ -90,7 +117,14 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <ThemeProvider>
           {error ? (
-            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+            <View
+              style={{
+                flex: 1,
+                alignItems: "center",
+                justifyContent: "center",
+                padding: 24,
+              }}
+            >
               <Text variant="heading" center>
                 FairShare couldn’t open its data
               </Text>

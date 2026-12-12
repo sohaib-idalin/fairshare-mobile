@@ -17,6 +17,7 @@ import { confirm } from '@/ui/confirm';
 import { Empty } from '@/ui/Empty';
 import { Archive, Pin, PinOff, Plus, Trash2, UsersRound } from '@/ui/Icon';
 import { IconButton, Screen } from '@/ui/Screen';
+import { ListSkeleton } from '@/ui/Skeleton';
 import { SelectionBar, useMultiSelect } from '@/ui/SelectionBar';
 import { Text } from '@/ui/Text';
 import { toast } from '@/ui/Toast';
@@ -41,7 +42,12 @@ export default function Groups() {
   const [q, setQ] = useState('');
   const sel = useMultiSelect();
 
-  if (!data) return <Screen title="Groups">{null}</Screen>;
+  if (!data)
+    return (
+      <Screen title="Groups">
+        <ListSkeleton />
+      </Screen>
+    );
   const all = activeGroups(data);
   const archived = archivedGroups(data);
   const query = q.trim().toLowerCase();

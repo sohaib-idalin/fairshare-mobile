@@ -19,6 +19,7 @@ import { Empty } from '@/ui/Empty';
 import { Archive, Layers, Pin, PinOff, Trash2, UserPlus, Users } from '@/ui/Icon';
 import { BalanceLines } from '@/ui/Money';
 import { IconButton, Screen } from '@/ui/Screen';
+import { ListSkeleton } from '@/ui/Skeleton';
 import { SelectionBar, useMultiSelect } from '@/ui/SelectionBar';
 import { Text } from '@/ui/Text';
 import { toast } from '@/ui/Toast';
@@ -34,7 +35,12 @@ export default function Friends() {
   const [q, setQ] = useState('');
   const sel = useMultiSelect();
 
-  if (!data) return <Screen title="Friends">{null}</Screen>;
+  if (!data)
+    return (
+      <Screen title="Friends">
+        <ListSkeleton />
+      </Screen>
+    );
   const all = activeFriends(data);
   const archived = archivedFriends(data);
   const query = q.trim().toLowerCase();

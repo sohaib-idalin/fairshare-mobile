@@ -102,7 +102,7 @@ export function Screen({
 export function IconButton({ label, onPress, children }: { label: string; onPress: () => void; children: ReactNode }) {
   const { c } = useTheme();
   return (
-    <PressableScale accessibilityLabel={label} onPress={onPress} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.muted, alignItems: 'center', justifyContent: 'center' }}>
+    <PressableScale accessibilityLabel={label} onPress={onPress} hitSlop={4} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.muted, alignItems: 'center', justifyContent: 'center' }}>
       {children}
     </PressableScale>
   );

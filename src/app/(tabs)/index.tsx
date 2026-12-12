@@ -21,6 +21,7 @@ import { ArrowLeftRight, CategoryIcon, ChevronRight, HandCoins, Receipt, Search,
 import { Amount, CountUpAmount, formatSigned } from '@/ui/Money';
 import { PressableScale } from '@/ui/PressableScale';
 import { IconButton, Screen, SectionLabel } from '@/ui/Screen';
+import { Bone, ListSkeleton } from '@/ui/Skeleton';
 import { Text } from '@/ui/Text';
 import { toast } from '@/ui/Toast';
 import { useQuickAdd } from '@/features/quickadd';
@@ -311,7 +312,7 @@ export default function Home() {
         </IconButton>
       }
     >
-      <Hero />
+      {data ? <Hero /> : <Bone height={170} round={28} />}
       {showNeedsAttention && (oweMe.length > 0 || iOwe.length > 0) ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
           {oweMe.length ? <AttentionChip tone="credit" label={`${oweMe.length} ${oweMe.length === 1 ? 'person owes' : 'people owe'} you`} onPress={() => router.navigate('/friends')} /> : null}
@@ -351,7 +352,7 @@ export default function Home() {
             <BalanceRow key={p.friendId} index={i} name={p.name} color={p.color} net={p.net} onPress={() => router.push(`/friend/${p.friendId}`)} />
           ))}
         </>
-      ) : !empty ? (
+      ) : data && !empty ? (
         <Text tone="muted" center style={{ marginTop: space.sm }}>
           Everyone’s settled up.
         </Text>
@@ -364,6 +365,7 @@ export default function Home() {
           ))}
         </>
       ) : null}
+      {!data ? <ListSkeleton rows={3} /> : null}
       {showInsights && data ? <MonthInsights data={data} /> : null}
     </Screen>
   );
