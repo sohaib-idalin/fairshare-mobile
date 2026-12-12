@@ -115,4 +115,23 @@ describe('minidex', () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(calls).toBe(1);
   });
+
+  it('waits for a transaction to end before notifying, without spinning', async () => {
+    let calls = 0;
+    db.subscribe(() => calls++);
+    let ticks = 0;
+    const timer = setInterval(() => ticks++, 1);
+    await db.transaction('rw', db.items, async () => {
+      await db.items.put({ id: 'a' });
+      // A real wait inside the transaction: timers must still run meanwhile.
+      await new Promise((r) => setTimeout(r, 20));
+      expect(calls).toBe(0);
+      await db.items.put({ id: 'b' });
+    });
+    clearInterval(timer);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(ticks).toBeGreaterThan(0);
+    expect(calls).toBe(1);
+  });
 });
+

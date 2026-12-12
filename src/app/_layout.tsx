@@ -16,10 +16,13 @@ import {
   Inter_700Bold,
   Inter_800ExtraBold,
 } from "@expo-google-fonts/inter";
-import { initAuth } from "@/cloud/auth";
+import { initAuth, useAuth } from "@/cloud/auth";
 import { initPush } from "@/cloud/push";
 import { installFileRemover } from "@/platform/files";
 import { db } from "@/data/db";
+import { setDisplayNameProvider } from "@/data/envelope";
+import { purgeOldTrash } from "@/data/repos";
+import { useSettings } from "@/state/settings";
 import { initSync } from "@/sync/controller";
 import { sqliteBackend } from "@/platform/sqlite-backend";
 import { ThemeProvider, useTheme } from "@/theme/theme";
@@ -29,6 +32,10 @@ import { Onboarding } from "@/features/Onboarding";
 import { Text } from "@/ui/Text";
 
 void SplashScreen.preventAutoHideAsync();
+
+// Edits and comments carry the editor's name, so people in a shared group see
+// who changed what instead of "You" on every line. Same order as the sync code.
+setDisplayNameProvider(() => useSettings.getState().displayName || useAuth.getState().user?.name || "You");
 
 function useDatabase(): { ready: boolean; error: string | null } {
   const [state, setState] = useState<{ ready: boolean; error: string | null }>({
@@ -40,6 +47,8 @@ function useDatabase(): { ready: boolean; error: string | null } {
     db.open(sqliteBackend())
       .then(() => {
         setState({ ready: true, error: null });
+        // Trash promises 90 days; this is where older items finally go.
+        void purgeOldTrash().catch((e: unknown) => console.warn("[trash] sweep failed", e));
         // Sign-in and sync start only once the data on the phone is loaded.
         void initAuth().then(() => {
           initSync();

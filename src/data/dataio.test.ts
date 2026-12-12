@@ -6,11 +6,11 @@ const valid = {
   app: 'fairshare',
   schemaVersion: 2,
   exportedAt: '2026-07-25T00:00:00.000Z',
-  friends: [rec('f1')],
-  friendTransactions: [],
-  groups: [rec('g1')],
-  groupMembers: [rec('m1')],
-  expenses: [],
+  friends: [{ id: 'f1', name: 'Sara' }],
+  friendTransactions: [{ id: 't1', friendId: 'f1', type: 'give', amountMinor: 1200, currency: 'MAD' }],
+  groups: [{ id: 'g1', name: 'Trip', currency: 'MAD' }],
+  groupMembers: [{ id: 'm1', groupId: 'g1' }],
+  expenses: [{ id: 'e1', groupId: 'g1', amountMinor: 500, currency: 'MAD', payers: [{ memberId: 'm1', amountMinor: 500 }], splits: [{ memberId: 'm1', shareMinor: 500 }] }],
 };
 
 describe('parseBundle', () => {
@@ -64,5 +64,16 @@ describe('parseBundle', () => {
     expect(() => parseBundle(JSON.stringify({ ...valid, friends: [{ name: 'no id' }] }))).toThrow(/friends/);
     expect(() => parseBundle(JSON.stringify({ ...valid, groups: [{ id: 42 }] }))).toThrow(/groups/);
     expect(() => parseBundle(JSON.stringify({ ...valid, expenses: [null] }))).toThrow(/expenses/);
+  });
+
+  it('rejects records whose money or links are broken', () => {
+    const txn = valid.friendTransactions[0]!;
+    const exp = valid.expenses[0]!;
+    expect(() => parseBundle(JSON.stringify({ ...valid, friendTransactions: [{ ...txn, amountMinor: '1200' }] }))).toThrow(/friendTransactions/);
+    expect(() => parseBundle(JSON.stringify({ ...valid, friendTransactions: [{ ...txn, amountMinor: 12.5 }] }))).toThrow(/friendTransactions/);
+    expect(() => parseBundle(JSON.stringify({ ...valid, friendTransactions: [{ ...txn, type: 'gift' }] }))).toThrow(/friendTransactions/);
+    expect(() => parseBundle(JSON.stringify({ ...valid, groups: [{ id: 'g1', name: 'Trip' }] }))).toThrow(/groups/);
+    expect(() => parseBundle(JSON.stringify({ ...valid, expenses: [{ ...exp, splits: undefined }] }))).toThrow(/expenses/);
+    expect(() => parseBundle(JSON.stringify({ ...valid, expenses: [{ ...exp, payers: [{ memberId: 'm1' }] }] }))).toThrow(/expenses/);
   });
 });

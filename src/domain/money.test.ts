@@ -99,3 +99,16 @@ describe('currency conversion (Money_Specification example E)', () => {
     expect(out.minor).toBe(1500);
   });
 });
+
+describe('comma as the decimal mark', () => {
+  it('reads one comma with 1 or 2 digits after it as a decimal point', () => {
+    expect(parseAmount('12,50', 'MAD')).toBe(1250);
+    expect(parseAmount('12,5', 'EUR')).toBe(1250);
+    expect(parseAmount('0,99', 'USD')).toBe(99);
+  });
+  it('still reads commas as thousands elsewhere', () => {
+    expect(parseAmount('1,000', 'USD')).toBe(100000);
+    expect(parseAmount('1,234.56', 'USD')).toBe(123456);
+    expect(parseAmount('1,234,567', 'USD')).toBe(123456700);
+  });
+});

@@ -111,6 +111,9 @@ export function TransactionEditor({ visible, onClose, friend, editing, initialTy
       haptic.success();
       sfx.tap();
       onClose();
+    } catch {
+      haptic.warn();
+      toast('Couldn’t save the transaction. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -125,6 +128,9 @@ export function TransactionEditor({ visible, onClose, friend, editing, initialTy
       haptic.success();
       sfx.tap();
       onClose();
+    } catch {
+      haptic.warn();
+      toast('Couldn’t copy the transaction. Please try again.');
     } finally {
       setSaving(false);
     }

@@ -193,6 +193,9 @@ export function ExpenseEditor({ visible, onClose, group, editing }: { visible: b
       haptic.success();
       sfx.tap();
       onClose();
+    } catch {
+      haptic.warn();
+      toast('Couldn’t save the expense. Please try again.');
     } finally {
       setBusy(false);
     }
@@ -218,6 +221,7 @@ export function ExpenseEditor({ visible, onClose, group, editing }: { visible: b
 
   const saveAsTemplate = async () => {
     if (total == null || !shares) return;
+    try {
     await saveTemplate({
       groupId: group.id,
       name: d.title.trim() || getCategory(d.category).label,
@@ -228,6 +232,11 @@ export function ExpenseEditor({ visible, onClose, group, editing }: { visible: b
       ...(d.category ? { category: d.category } : {}),
       amountMinor: total,
     });
+    } catch {
+      haptic.warn();
+      toast('Couldn’t save the template. Please try again.');
+      return;
+    }
     haptic.success();
     sfx.tap();
     toast('Saved as a template. Tap it next time to fill this in.');

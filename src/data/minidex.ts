@@ -311,6 +311,8 @@ export class Minidex {
   private flushTimer: ReturnType<typeof setTimeout> | null = null;
   private flushing: Promise<void> = Promise.resolve();
   private notifyScheduled = false;
+  /** A write happened inside the open transaction; tell listeners when it ends. */
+  private notifyAfterTxn = false;
   private backend: Backend = memoryBackend;
   private opened = false;
   private openPromise: Promise<void> | null = null;
@@ -377,6 +379,7 @@ export class Minidex {
       const result = await fn();
       this.journal = null;
       this.scheduleFlush();
+      if (this.notifyAfterTxn) this.scheduleNotify();
       return result;
     } catch (e) {
       const journal = this.journal ?? [];
@@ -387,7 +390,7 @@ export class Minidex {
         else j.table.rows.set(j.key, j.before);
       }
       this.pending.length = pendingBefore;
-      this.scheduleNotify();
+      if (this.notifyAfterTxn) this.scheduleNotify();
       throw e;
     }
   }
@@ -412,12 +415,19 @@ export class Minidex {
   }
 
   private scheduleNotify(): void {
+    // Inside a transaction, wait for it to end instead of re-queueing a
+    // microtask over and over, which kept the CPU busy for the whole transaction.
+    if (this.journal) {
+      this.notifyAfterTxn = true;
+      return;
+    }
+    this.notifyAfterTxn = false;
     if (this.notifyScheduled) return;
     this.notifyScheduled = true;
     queueMicrotask(() => {
       this.notifyScheduled = false;
-      if (!this.journal) this.notify();
-      else this.scheduleNotify();
+      if (this.journal) this.notifyAfterTxn = true;
+      else this.notify();
     });
   }
 

@@ -125,8 +125,10 @@ export async function deleteFriend(id: string): Promise<Guarded> {
       name = f.name;
       await db.friends.put({ ...touchEnvelope(f), deletedAt: now });
     }
+    // Only live rows get this delete's time. Rows deleted earlier keep their own
+    // time, so restoring the friend doesn't bring them back.
     const txns = await db.friendTransactions.where('friendId').equals(id).toArray();
-    for (const t of txns) await db.friendTransactions.put({ ...touchEnvelope(t), deletedAt: now });
+    for (const t of txns) if (!t.deletedAt) await db.friendTransactions.put({ ...touchEnvelope(t), deletedAt: now });
   });
   if (name) {
     void logActivity({ kind: 'friend.delete', title: `Deleted ${name}`, subtitle: 'Restorable from Trash' });
@@ -142,9 +144,12 @@ export async function restoreFriend(id: string): Promise<Guarded> {
   const conflict = await friendNameConflict(f.name, id);
   if (conflict) return { ok: false, reason: `${conflict} Rename one of them first.` };
   await db.transaction('rw', db.friends, db.friendTransactions, async () => {
+    const deletedAt = f.deletedAt;
     await db.friends.put({ ...touchEnvelope(f), deletedAt: null });
+    // Bring back only what went to Trash with the friend, not transactions that
+    // were deleted one by one before that.
     const txns = await db.friendTransactions.where('friendId').equals(id).toArray();
-    for (const t of txns) await db.friendTransactions.put({ ...touchEnvelope(t), deletedAt: null });
+    for (const t of txns) if (t.deletedAt && t.deletedAt === deletedAt) await db.friendTransactions.put({ ...touchEnvelope(t), deletedAt: null });
   });
   return { ok: true };
 }
@@ -393,8 +398,9 @@ export async function deleteGroup(id: string): Promise<void> {
       name = g.name;
       await db.groups.put({ ...touchEnvelope(g), deletedAt: now });
     }
+    // As with friends: earlier deletions keep their own time.
     const exps = await db.expenses.where('groupId').equals(id).toArray();
-    for (const e of exps) await db.expenses.put({ ...touchEnvelope(e), deletedAt: now });
+    for (const e of exps) if (!e.deletedAt) await db.expenses.put({ ...touchEnvelope(e), deletedAt: now });
   });
   if (name) {
     void logActivity({ kind: 'group.delete', title: `Deleted ${name}`, subtitle: 'Restorable from Trash' });
@@ -515,9 +521,11 @@ export async function restoreGroup(id: string): Promise<Guarded> {
   }
   await db.transaction('rw', db.groups, db.expenses, db.groupMembers, db.friends, async () => {
     const g = await db.groups.get(id);
+    const deletedAt = g?.deletedAt ?? null;
     if (g) await db.groups.put({ ...touchEnvelope(g), deletedAt: null });
+    // Only the expenses that went to Trash with the group come back.
     const exps = await db.expenses.where('groupId').equals(id).toArray();
-    for (const e of exps) if (e.deletedAt) await db.expenses.put({ ...touchEnvelope(e), deletedAt: null });
+    for (const e of exps) if (e.deletedAt && e.deletedAt === deletedAt) await db.expenses.put({ ...touchEnvelope(e), deletedAt: null });
     // A live group may not reference deleted or archived friends, so bring the
     // linked ones back too — the mirror of the un-archive cascade.
     const members = await db.groupMembers.where('groupId').equals(id).toArray();
@@ -565,11 +573,14 @@ export async function purgeExpense(id: string): Promise<void> {
 /** Startup sweep: permanently remove tombstones older than `days` (default 90). */
 export async function purgeOldTrash(days = 90): Promise<void> {
   const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
-  const isOld = (d: string | null) => d != null && new Date(d).getTime() < cutoff;
-  for (const f of await db.friends.toArray()) if (isOld(f.deletedAt)) await purgeFriend(f.id);
-  for (const g of await db.groups.toArray()) if (isOld(g.deletedAt)) await purgeGroup(g.id);
-  for (const t of await db.friendTransactions.toArray()) if (isOld(t.deletedAt)) await db.friendTransactions.delete(t.id);
-  for (const e of await db.expenses.toArray()) if (isOld(e.deletedAt)) await db.expenses.delete(e.id);
+  // A cloud row whose delete hasn't reached the server yet stays until it has;
+  // purging it now would let the next sync bring it back.
+  const isOld = (row: Pick<Envelope, 'deletedAt' | 'tier' | 'updatedAt' | 'syncedUpdatedAt'>) =>
+    row.deletedAt != null && new Date(row.deletedAt).getTime() < cutoff && (row.tier === 'local' || row.updatedAt === row.syncedUpdatedAt);
+  for (const f of await db.friends.toArray()) if (isOld(f)) await purgeFriend(f.id);
+  for (const g of await db.groups.toArray()) if (isOld(g)) await purgeGroup(g.id);
+  for (const t of await db.friendTransactions.toArray()) if (isOld(t)) await purgeTransaction(t.id);
+  for (const e of await db.expenses.toArray()) if (isOld(e)) await purgeExpense(e.id);
 }
 
 // ---------- helpers ----------

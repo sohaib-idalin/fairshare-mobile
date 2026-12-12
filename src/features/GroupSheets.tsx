@@ -120,6 +120,9 @@ export function GroupFormSheet({ visible, onClose, editing, onCreated }: { visib
       toast(`Created ${res.value.name}`);
       onClose();
       onCreated?.(res.value);
+    } catch {
+      haptic.warn();
+      toast('Couldn’t save the group. Please try again.');
     } finally {
       setBusy(false);
     }

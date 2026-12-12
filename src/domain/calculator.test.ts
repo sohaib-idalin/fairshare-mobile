@@ -43,3 +43,14 @@ describe('calculator (safe, no eval, no floats)', () => {
     expect(tryEvaluate('a + b').ok).toBe(false);
   });
 });
+
+describe('calculator with a comma decimal mark', () => {
+  it('reads "12,50" as twelve and a half', () => {
+    expect(evaluateToMinor('12,50', 'MAD')).toBe(1250);
+    expect(evaluateToMinor('12,5 + 0,5', 'EUR')).toBe(1300);
+  });
+  it('keeps commas as thousands separators', () => {
+    expect(evaluateToMinor('1,000', 'USD')).toBe(100000);
+    expect(evaluateToMinor('1,234.56 + 1', 'USD')).toBe(123556);
+  });
+});

@@ -18,6 +18,17 @@ export const USD_PER_UNIT: Record<string, number> = {
 };
 
 /**
+ * True for a typed rate the converter can use: a plain positive decimal such as
+ * "10.8", "0.093" or "11.". Half-typed or mistyped text ("", ".", "1.2.3",
+ * "0x10", "0") is ignored so the bundled rate is used instead of crashing.
+ */
+export function isValidRate(text: string): boolean {
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(text)) return false;
+  const n = Number(text);
+  return Number.isFinite(n) && n > 0;
+}
+
+/**
  * The rate to convert 1 unit of `from` into `to`, as a decimal string.
  * Prefers a user override (value of 1 `from`-unit in the DEFAULT currency) when
  * `to` is the default currency; otherwise uses the bundled USD-pivot snapshot.
@@ -30,10 +41,11 @@ export function rateString(
   overrides: Record<string, string> = {},
 ): string | null {
   if (from === to) return '1';
-  if (to === defaultCurrency && overrides[from]) return overrides[from];
-  if (from === defaultCurrency && overrides[to]) {
-    const r = Number(overrides[to]);
-    if (r > 0) return String(1 / r);
+  const fromOverride = overrides[from];
+  if (to === defaultCurrency && fromOverride !== undefined && isValidRate(fromOverride)) return fromOverride;
+  const toOverride = overrides[to];
+  if (from === defaultCurrency && toOverride !== undefined && isValidRate(toOverride)) {
+    return String(1 / Number(toOverride));
   }
   const uFrom = USD_PER_UNIT[from];
   const uTo = USD_PER_UNIT[to];

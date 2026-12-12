@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { convertMapTo, magnitudeIn, rateString } from './rates';
+import { convertMapTo, isValidRate, magnitudeIn, rateString } from './rates';
 
 describe('rateString', () => {
   it('is 1 for the same currency', () => {
@@ -75,5 +75,19 @@ describe('convertMapTo', () => {
     const { total } = convertMapTo({ USD: 10_000, EUR: -10_000 }, 'USD');
     expect(total).toBeLessThan(0);
     expect(total).toBeGreaterThan(-2000);
+  });
+});
+
+describe('typed rate overrides', () => {
+  it('accepts plain positive decimals', () => {
+    for (const ok of ['10', '10.8', '0.093', '11.', '.5']) expect(isValidRate(ok)).toBe(true);
+    for (const bad of ['', '.', '0', '0.0', '1.2.3', '0x10', '-1', 'abc', '1e5']) expect(isValidRate(bad)).toBe(false);
+  });
+
+  it('ignores a half-typed override instead of crashing the converted total', () => {
+    expect(rateString('EUR', 'MAD', 'MAD', { EUR: '.' })).toBe(String(1.08 / 0.1));
+    expect(() => convertMapTo({ EUR: 1000, MAD: 500 }, 'MAD', { EUR: '1.2.3' })).not.toThrow();
+    expect(rateString('EUR', 'MAD', 'MAD', { EUR: '11' })).toBe('11');
+    expect(rateString('MAD', 'EUR', 'MAD', { EUR: '10' })).toBe('0.1');
   });
 });

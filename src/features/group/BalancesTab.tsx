@@ -64,6 +64,9 @@ export function BalancesTab({ group, members, expenses, onSettle, onCelebrate }:
       sfx.success();
       onCelebrate();
       toast(`Recorded ${plan.length} payments. Everyone’s square.`);
+    } catch {
+      haptic.warn();
+      toast('Couldn’t record the payments. Please try again.');
     } finally {
       setBusy(false);
     }
