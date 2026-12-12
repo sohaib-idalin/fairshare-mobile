@@ -1,0 +1,121 @@
+import type { ReactNode } from 'react';
+import { RefreshControl, ScrollView, View } from 'react-native';
+import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, interpolate, Extrapolation } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
+import { useTheme } from '@/theme/theme';
+import { space } from '@/theme/tokens';
+import { PressableScale } from './PressableScale';
+import { Text } from './Text';
+import { ChevronLeft } from './Icon';
+
+const AScroll = Animated.createAnimatedComponent(ScrollView);
+
+/**
+ * A page: big title that shrinks into a small one in the top bar as you
+ * scroll, optional back button and right-side actions, content below.
+ */
+export function Screen({
+  title,
+  subtitle,
+  back,
+  right,
+  children,
+  tabPadding = true,
+  onRefresh,
+}: {
+  title: string;
+  subtitle?: string | undefined;
+  back?: boolean;
+  right?: ReactNode;
+  children: ReactNode;
+  tabPadding?: boolean;
+  onRefresh?: () => void;
+}) {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const y = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    y.set(e.contentOffset.y);
+  });
+  const smallTitle = useAnimatedStyle(() => ({ opacity: interpolate(y.get(), [30, 60], [0, 1], Extrapolation.CLAMP) }));
+  const bigTitle = useAnimatedStyle(() => ({
+    opacity: interpolate(y.get(), [0, 50], [1, 0], Extrapolation.CLAMP),
+    transform: [{ translateY: interpolate(y.get(), [-100, 0, 60], [20, 0, -12], Extrapolation.CLAMP) }],
+  }));
+  const bar = useAnimatedStyle(() => ({ borderBottomColor: y.get() > 60 ? c.border : 'transparent' }));
+
+  return (
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <Animated.View style={[{ paddingTop: insets.top, backgroundColor: c.bg, borderBottomWidth: 1, zIndex: 2 }, bar]}>
+        <View style={{ height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.sm, gap: space.xs }}>
+          {back ? (
+            <PressableScale
+              accessibilityLabel="Back"
+              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+              style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+            >
+              <ChevronLeft size={26} color={c.fg} />
+            </PressableScale>
+          ) : (
+            <View style={{ width: space.sm }} />
+          )}
+          <Animated.View style={[{ flex: 1 }, smallTitle]}>
+            <Text variant="bodyStrong" numberOfLines={1}>
+              {title}
+            </Text>
+          </Animated.View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingRight: space.sm }}>{right}</View>
+        </View>
+      </Animated.View>
+      <AScroll
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={onRefresh ? <RefreshControl refreshing={false} onRefresh={onRefresh} tintColor={c.primary} /> : undefined}
+        contentContainerStyle={{
+          paddingHorizontal: space.lg,
+          paddingBottom: insets.bottom + (tabPadding ? 110 : space.xl),
+          gap: space.md,
+          width: '100%',
+          maxWidth: 760,
+          alignSelf: 'center',
+        }}
+      >
+        <Animated.View style={[{ paddingTop: space.xs, paddingBottom: space.sm }, bigTitle]}>
+          <Text variant="display" accessibilityRole="header" numberOfLines={2}>
+            {title}
+          </Text>
+          {subtitle ? (
+            <Text tone="muted" style={{ marginTop: 2 }}>
+              {subtitle}
+            </Text>
+          ) : null}
+        </Animated.View>
+        {children}
+      </AScroll>
+    </View>
+  );
+}
+
+/** A small round icon button for the top bar. */
+export function IconButton({ label, onPress, children }: { label: string; onPress: () => void; children: ReactNode }) {
+  const { c } = useTheme();
+  return (
+    <PressableScale accessibilityLabel={label} onPress={onPress} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.muted, alignItems: 'center', justifyContent: 'center' }}>
+      {children}
+    </PressableScale>
+  );
+}
+
+/** A heading over a list section. */
+export function SectionLabel({ children, right }: { children: string; right?: ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: space.sm }}>
+      <Text variant="label" tone="muted" style={{ flex: 1, textTransform: 'uppercase', letterSpacing: 0.6 }}>
+        {children}
+      </Text>
+      {right}
+    </View>
+  );
+}

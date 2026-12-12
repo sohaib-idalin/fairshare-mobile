@@ -1,56 +1,42 @@
-# Welcome to your Expo app 👋
+# FairShare (mobile)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The FairShare app for Android, built with Expo and React Native, with the same
+code also running as a web app. It splits costs with friends and groups the same
+way the FairShare web app does.
 
-## Get started
+The web app at https://github.com/sohaib-idalin/FairShare-App stays live while
+this one grows.
 
-1. Install dependencies
+## What's here
 
-   ```bash
-   npm install
-   ```
+- `src/domain`: the money maths (splits, balances, settle-up plans, the inline
+  calculator), copied unchanged from the web app with its tests, so totals match.
+- `src/data`: the local store and its repositories. `minidex.ts` is a small
+  in-memory database with the same calls the web app's Dexie code uses, saved to
+  SQLite on the phone (and SQLite-in-the-browser on the web build).
+- `src/ui`: the building blocks (sheets, buttons, amounts that count up,
+  swipe-to-delete rows, toasts, confetti) with spring animations and haptics.
+- `src/app`: the screens (Expo Router): Home, Friends, Groups, Activity,
+  Settings, a friend and a group.
 
-2. Start the app
+## Commands
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```sh
+npm install
+npx expo start          # run on a phone with Expo Go, or press w for web
+npm test                # money maths and data tests
+npm run typecheck
+npm run lint
+npm run export:web      # static web build in dist/
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+The web build uses SQLite through WebAssembly, so its host has to send
+`Cross-Origin-Opener-Policy: same-origin` and
+`Cross-Origin-Embedder-Policy: credentialless` (set in `metro.config.js` for
+development and `vercel.json` for hosting).
 
-### Other setup steps
+## Not yet
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Sign-in and sync with the shared Supabase backend.
+- Google sign-in and push notifications on Android.
+- A signed release APK and a download page.

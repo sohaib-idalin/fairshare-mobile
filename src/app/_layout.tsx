@@ -1,18 +1,81 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import '@/platform/polyfills';
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import {
+  useFonts,
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_800ExtraBold,
+} from '@expo-google-fonts/inter';
+import { db } from '@/data/db';
+import { sqliteBackend } from '@/platform/sqlite-backend';
+import { ThemeProvider, useTheme } from '@/theme/theme';
+import { ToastHost } from '@/ui/Toast';
+import { Text } from '@/ui/Text';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+void SplashScreen.preventAutoHideAsync();
 
-SplashScreen.preventAutoHideAsync();
+function useDatabase(): { ready: boolean; error: string | null } {
+  const [state, setState] = useState<{ ready: boolean; error: string | null }>({ ready: db.isOpen, error: null });
+  useEffect(() => {
+    if (db.isOpen) return;
+    db.open(sqliteBackend())
+      .then(() => setState({ ready: true, error: null }))
+      .catch((e: unknown) => setState({ ready: false, error: e instanceof Error ? e.message : String(e) }));
+  }, []);
+  return state;
+}
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+function Shell() {
+  const { c, scheme } = useTheme();
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'slide_from_right' }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="friend/[id]" />
+        <Stack.Screen name="group/[id]" />
+      </Stack>
+      <ToastHost />
+    </View>
+  );
+}
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold });
+  const { ready, error } = useDatabase();
+  const done = (fontsLoaded || !!fontError) && (ready || !!error);
+
+  useEffect(() => {
+    if (done) void SplashScreen.hideAsync();
+  }, [done]);
+
+  if (!done) return null;
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          {error ? (
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+              <Text variant="heading" center>
+                FairShare couldn’t open its data
+              </Text>
+              <Text tone="muted" center>
+                {error}
+              </Text>
+            </View>
+          ) : (
+            <Shell />
+          )}
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

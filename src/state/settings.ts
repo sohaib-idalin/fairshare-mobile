@@ -1,0 +1,85 @@
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import Storage from 'expo-sqlite/kv-store';
+import { detectDefaultCurrency } from '@/domain/currency';
+import { setLocaleOverride } from '@/domain/money';
+
+export type ThemePref = 'light' | 'dark' | 'system';
+
+/** Brand accent. Every hue stays clear of the red/green used for money. */
+export type AccentPref = 'indigo' | 'ocean' | 'violet' | 'magenta' | 'graphite';
+
+export const ACCENTS: { value: AccentPref; label: string }[] = [
+  { value: 'indigo', label: 'Indigo' },
+  { value: 'ocean', label: 'Ocean' },
+  { value: 'violet', label: 'Violet' },
+  { value: 'magenta', label: 'Magenta' },
+  { value: 'graphite', label: 'Graphite' },
+];
+
+export type NumberFormatPref = 'auto' | (string & {});
+
+export const NUMBER_FORMATS: { value: string; label: string }[] = [
+  { value: 'auto', label: 'Auto (device)' },
+  { value: 'en-US', label: 'English (US)' },
+  { value: 'en-GB', label: 'English (UK)' },
+  { value: 'fr-FR', label: 'French' },
+  { value: 'de-DE', label: 'German' },
+  { value: 'es-ES', label: 'Spanish' },
+  { value: 'ar-MA', label: 'Arabic (Morocco)' },
+];
+
+export function resolveNumberFormat(pref: NumberFormatPref): string | null {
+  return pref === 'auto' ? null : pref;
+}
+
+export interface SettingsState {
+  defaultCurrency: string;
+  theme: ThemePref;
+  accent: AccentPref;
+  displayName: string;
+  onboarded: boolean;
+  roundBalances: boolean;
+  convertTotals: boolean;
+  numberFormat: NumberFormatPref;
+  sounds: boolean;
+  haptics: boolean;
+  /** Fewer, shorter animations (on top of the system "remove animations"). */
+  reduceMotion: boolean;
+  weekStart: 0 | 1 | 6;
+  rates: Record<string, string>;
+  set: (patch: Partial<Omit<SettingsState, 'set'>>) => void;
+}
+
+/** Same field names and defaults as the web app's settings, where they overlap. */
+export const useSettings = create<SettingsState>()(
+  persist(
+    (set) => ({
+      defaultCurrency: detectDefaultCurrency(),
+      theme: 'system',
+      accent: 'indigo',
+      displayName: 'You',
+      onboarded: false,
+      roundBalances: false,
+      convertTotals: true,
+      numberFormat: 'auto',
+      sounds: true,
+      haptics: true,
+      reduceMotion: false,
+      weekStart: 1,
+      rates: {},
+      set: (patch) => {
+        if (patch.numberFormat !== undefined) setLocaleOverride(resolveNumberFormat(patch.numberFormat));
+        set(patch);
+      },
+    }),
+    {
+      name: 'fairshare.settings',
+      storage: createJSONStorage(() => Storage),
+      partialize: ({ set: _set, ...rest }) => rest,
+      onRehydrateStorage: () => (state) => {
+        if (state) setLocaleOverride(resolveNumberFormat(state.numberFormat));
+      },
+    },
+  ),
+);
