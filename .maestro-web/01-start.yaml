@@ -12,7 +12,16 @@ appId: com.sohaibidalin.fairshare.web
     visible: "Skip"
     timeout: 90000
 - takeScreenshot: 01-welcome
-- tapOn: "Skip"
+- waitForAnimationToEnd:
+    timeout: 5000
+- repeat:
+    while:
+      visible: "Next"
+    times: 5
+    commands:
+      - tapOn: "Skip"
+      - waitForAnimationToEnd:
+          timeout: 3000
 - extendedWaitUntil:
     visible: ".*Try a demo.*"
     timeout: 20000

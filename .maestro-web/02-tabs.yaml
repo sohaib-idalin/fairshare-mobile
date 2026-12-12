@@ -8,8 +8,19 @@ appId: com.sohaibidalin.fairshare.web
     commands:
       - tapOn: "Wait"
 - extendedWaitUntil:
-    visible: "Overall balance"
+    visible: "Home"
     timeout: 60000
+- repeat:
+    while:
+      visible: "Next"
+    times: 5
+    commands:
+      - tapOn: "Skip"
+      - waitForAnimationToEnd:
+          timeout: 3000
+- extendedWaitUntil:
+    visible: "Overall balance"
+    timeout: 20000
 - tapOn: "Friends"
 - waitForAnimationToEnd:
     timeout: 3000
