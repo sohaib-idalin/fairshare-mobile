@@ -1,6 +1,8 @@
 import { FriendForm } from '@/features/friends/FriendForm';
 import { TransactionForm } from '@/features/friends/TransactionForm';
 import { SettleForm } from '@/features/friends/SettleForm';
+import { GroupForm } from '@/features/groups/GroupForm';
+import { router } from 'expo-router';
 import { useAppData } from '@/data/useData';
 import { directNetFor } from '@/data/select';
 import type { QuickAddFlow } from './store';
@@ -11,6 +13,8 @@ export function FormHost({ flow, onClose }: { flow: QuickAddFlow; onClose: () =>
   switch (flow?.type) {
     case 'newFriend':
       return <FriendForm onClose={onClose} />;
+    case 'newGroup':
+      return <GroupForm onClose={onClose} onCreated={(id) => router.push(`/group/${id}`)} />;
     case 'txn': {
       const friend = data.friends.find((f) => f.id === flow.friendId && !f.deletedAt);
       return friend ? <TransactionForm key={flow.friendId} friend={friend} onClose={onClose} /> : null;

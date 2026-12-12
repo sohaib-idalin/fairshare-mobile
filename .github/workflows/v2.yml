@@ -56,6 +56,11 @@ jobs:
         run: |
           ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
           mv app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/FairShare.apk"
+      - name: Free disk space for the emulator
+        run: |
+          rm -rf android/app/build/intermediates android/app/build/tmp android/build node_modules/.cache
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /usr/local/lib/android/sdk/ndk "$AGENT_TOOLSDIRECTORY/CodeQL"
+          df -h /
       - name: Install Maestro and image tools
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash

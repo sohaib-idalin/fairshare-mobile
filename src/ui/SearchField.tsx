@@ -1,16 +1,30 @@
 import { TextInput, View } from 'react-native';
+import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import { Search, X } from 'lucide-react-native';
 import { Icon } from './Icon';
 import { Pressable } from './Pressable';
 import { useTheme } from './theme/ThemeProvider';
 
 /** A rounded search pill with a clear button once there is text. */
-export function SearchField({ value, onChange, placeholder, testID }: { value: string; onChange: (v: string) => void; placeholder: string; testID?: string }) {
+export function SearchField({
+  value,
+  onChange,
+  placeholder,
+  testID,
+  inSheet,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder: string;
+  testID?: string;
+  inSheet?: boolean;
+}) {
   const { c } = useTheme();
+  const Input = (inSheet ? BottomSheetTextInput : TextInput) as typeof TextInput;
   return (
     <View className="h-12 flex-row items-center gap-2 rounded-full bg-muted px-4">
       <Icon icon={Search} size={18} tone="muted-fg" />
-      <TextInput
+      <Input
         value={value}
         onChangeText={onChange}
         placeholder={placeholder}
