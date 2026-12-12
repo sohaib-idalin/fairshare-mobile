@@ -20,22 +20,22 @@ import type { OutboxEntry, SafetyExport } from '@/sync/types';
  * way. See minidex.ts for how it is kept in memory and saved to SQLite.
  */
 export class FairShareDB extends Minidex {
-  friends: Table<Friend> = this.table('friends');
-  friendTransactions: Table<FriendTransaction> = this.table('friendTransactions');
-  groups: Table<Group> = this.table('groups');
-  groupMembers: Table<GroupMember> = this.table('groupMembers');
-  expenses: Table<Expense> = this.table('expenses');
-  attachments: Table<Attachment> = this.table('attachments');
-  activity: Table<ActivityEntry> = this.table('activity');
-  customCategories: Table<CustomCategory> = this.table('customCategories', 'key');
-  expenseTemplates: Table<ExpenseTemplate> = this.table('expenseTemplates');
-  editHistory: Table<EditHistoryEntry> = this.table('editHistory');
-  meta: Table<{ key: string; value: unknown }> = this.table('meta', 'key');
-  comments: Table<ExpenseComment> = this.table('comments');
+  friends: Table<Friend> = this.define('friends');
+  friendTransactions: Table<FriendTransaction> = this.define('friendTransactions');
+  groups: Table<Group> = this.define('groups');
+  groupMembers: Table<GroupMember> = this.define('groupMembers');
+  expenses: Table<Expense> = this.define('expenses');
+  attachments: Table<Attachment> = this.define('attachments');
+  activity: Table<ActivityEntry> = this.define('activity');
+  customCategories: Table<CustomCategory> = this.define('customCategories', 'key');
+  expenseTemplates: Table<ExpenseTemplate> = this.define('expenseTemplates');
+  editHistory: Table<EditHistoryEntry> = this.define('editHistory');
+  meta: Table<{ key: string; value: unknown }> = this.define('meta', 'key');
+  comments: Table<ExpenseComment> = this.define('comments');
   /** Sync problems per row (the pending queue itself is the rows' envelopes). */
-  outbox: Table<OutboxEntry> = this.table('outbox', 'key');
+  outbox: Table<OutboxEntry> = this.define('outbox', 'key');
   /** Automatic JSON exports taken before a tier change or a restore. */
-  safetyExports: Table<SafetyExport> = this.table('safetyExports');
+  safetyExports: Table<SafetyExport> = this.define('safetyExports');
 
   constructor(name = 'fairshare') {
     super(name);

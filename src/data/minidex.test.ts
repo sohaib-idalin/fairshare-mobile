@@ -4,8 +4,8 @@ import { Minidex, type Backend, type Table, type WriteOp } from './minidex';
 interface Row { id: string; groupId?: string; kind?: string; ts?: number; n?: number }
 
 class TestDB extends Minidex {
-  items: Table<Row> = this.table('items');
-  meta: Table<{ key: string; value: unknown }> = this.table('meta', 'key');
+  items: Table<Row> = this.define('items');
+  meta: Table<{ key: string; value: unknown }> = this.define('meta', 'key');
 }
 
 function recordingBackend(initial: Record<string, unknown[]> = {}) {

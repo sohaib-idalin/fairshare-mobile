@@ -47,6 +47,10 @@ export interface SettingsState {
   /** Fewer, shorter animations (on top of the system "remove animations"). */
   reduceMotion: boolean;
   weekStart: 0 | 1 | 6;
+  /** Sync after every change while signed in (off: only "Sync now"). */
+  autoSync: boolean;
+  /** How this device is named in the account's device list. */
+  deviceName: string;
   rates: Record<string, string>;
   set: (patch: Partial<Omit<SettingsState, 'set'>>) => void;
 }
@@ -67,6 +71,8 @@ export const useSettings = create<SettingsState>()(
       haptics: true,
       reduceMotion: false,
       weekStart: 1,
+      autoSync: true,
+      deviceName: '',
       rates: {},
       set: (patch) => {
         if (patch.numberFormat !== undefined) setLocaleOverride(resolveNumberFormat(patch.numberFormat));

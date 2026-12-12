@@ -5,6 +5,7 @@
  */
 import { getRandomValues } from 'expo-crypto';
 import 'expo-sqlite/localStorage/install';
+import 'react-native-url-polyfill/auto';
 
 const g = globalThis as { crypto?: { getRandomValues?: unknown } };
 if (!g.crypto) g.crypto = {};

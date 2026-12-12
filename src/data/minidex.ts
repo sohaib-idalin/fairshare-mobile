@@ -317,11 +317,18 @@ export class Minidex {
 
   constructor(readonly name: string) {}
 
-  protected table<T>(name: string, primaryKey = 'id'): Table<T> {
+  protected define<T>(name: string, primaryKey = 'id'): Table<T> {
     const t = new Table<T>(this, name, primaryKey);
     this.tables.push(t as unknown as RowStore);
     return t;
   }
+  /** A table by name, like Dexie's db.table(name). */
+  table<T = unknown>(name: string): Table<T> {
+    const t = this.tables.find((x) => x.name === name);
+    if (!t) throw new Error(`No table named ${name}`);
+    return t as unknown as Table<T>;
+  }
+
 
   /** Attach storage and load every table into memory. Safe to call twice. */
   open(backend: Backend): Promise<void> {

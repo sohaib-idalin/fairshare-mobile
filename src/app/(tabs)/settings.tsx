@@ -10,6 +10,8 @@ import { Screen, SectionLabel } from '@/ui/Screen';
 import { Segmented } from '@/ui/Segmented';
 import { Text } from '@/ui/Text';
 import { CurrencyChips } from '@/features/rows';
+import { AccountCard } from '@/features/Cloud';
+import { isCloudConfigured } from '@/cloud/config';
 
 function Toggle({ label, hint, value, onChange }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void }) {
   const { c } = useTheme();
@@ -33,6 +35,8 @@ export default function SettingsScreen() {
   const { c } = useTheme();
   return (
     <Screen title="Settings">
+      {isCloudConfigured() ? <SectionLabel>Account</SectionLabel> : null}
+      <AccountCard />
       <SectionLabel>You</SectionLabel>
       <Card style={{ gap: space.md }}>
         <Field label="Your name" value={s.displayName} onChangeText={(t) => s.set({ displayName: t })} placeholder="You" />
@@ -73,9 +77,10 @@ export default function SettingsScreen() {
         <Toggle label="Haptics" hint="Small taps when you press things" value={s.haptics} onChange={(haptics) => s.set({ haptics })} />
         <Toggle label="Reduce motion" hint="Fewer and shorter animations" value={s.reduceMotion} onChange={(reduceMotion) => s.set({ reduceMotion })} />
         <Toggle label="Round balances" hint="Show whole amounts" value={s.roundBalances} onChange={(roundBalances) => s.set({ roundBalances })} />
+        {isCloudConfigured() ? <Toggle label="Sync automatically" hint="Send and fetch changes in the background" value={s.autoSync} onChange={(autoSync) => s.set({ autoSync })} /> : null}
       </Card>
       <Text variant="caption" tone="muted" center style={{ marginTop: space.lg }}>
-        FairShare for Android · early build. Everything stays on this phone for now.
+        FairShare for Android · early build.
       </Text>
     </Screen>
   );

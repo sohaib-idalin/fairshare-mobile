@@ -14,7 +14,9 @@ import {
   Inter_700Bold,
   Inter_800ExtraBold,
 } from '@expo-google-fonts/inter';
+import { initAuth } from '@/cloud/auth';
 import { db } from '@/data/db';
+import { initSync } from '@/sync/controller';
 import { sqliteBackend } from '@/platform/sqlite-backend';
 import { ThemeProvider, useTheme } from '@/theme/theme';
 import { ToastHost } from '@/ui/Toast';
@@ -27,7 +29,11 @@ function useDatabase(): { ready: boolean; error: string | null } {
   useEffect(() => {
     if (db.isOpen) return;
     db.open(sqliteBackend())
-      .then(() => setState({ ready: true, error: null }))
+      .then(() => {
+        setState({ ready: true, error: null });
+        // Sign-in and sync start only once the data on the phone is loaded.
+        void initAuth().then(initSync);
+      })
       .catch((e: unknown) => setState({ ready: false, error: e instanceof Error ? e.message : String(e) }));
   }, []);
   return state;
@@ -42,6 +48,7 @@ function Shell() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="friend/[id]" />
         <Stack.Screen name="group/[id]" />
+        <Stack.Screen name="auth/callback" options={{ animation: 'fade' }} />
       </Stack>
       <ToastHost />
     </View>

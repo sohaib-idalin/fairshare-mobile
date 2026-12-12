@@ -20,6 +20,7 @@ import { SwipeRow } from '@/ui/SwipeRow';
 import { Text } from '@/ui/Text';
 import { toast } from '@/ui/Toast';
 import { SettleSheet, TransactionSheet } from '@/features/FriendSheets';
+import { FriendSyncCard } from '@/features/Cloud';
 import { enter, layout } from '@/features/rows';
 import { PressableScale } from '@/ui/PressableScale';
 
@@ -71,6 +72,8 @@ export default function FriendScreen() {
           <Button style={{ flex: 1 }} kind="tonal" label={`${friend.name} paid`} icon={<ArrowDownLeft size={18} color={c.primary} />} onPress={() => setSheet('receive')} />
         </View>
         {Object.keys(direct).length ? <Button label="Settle up" icon={<Handshake size={18} color={c.primaryFg} />} onPress={() => setSheet('settle')} /> : null}
+
+        <FriendSyncCard friend={friend} />
 
         {groups.length ? <SectionLabel>In groups</SectionLabel> : null}
         {groups.map((g, i) => (
