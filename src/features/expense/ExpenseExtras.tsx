@@ -16,6 +16,7 @@ import { History, Send, Trash2 } from '@/ui/Icon';
 import { PressableScale } from '@/ui/PressableScale';
 import { SectionLabel } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
+import { toast } from '@/ui/Toast';
 
 const FIELD_LABELS: Record<string, string> = {
   amountMinor: 'Amount',
@@ -52,6 +53,9 @@ export function ExpenseComments({ expenseId }: { expenseId: string }) {
         setText('');
         haptic.light();
       }
+    } catch {
+      haptic.warn();
+      toast('Couldn’t post the comment. Please try again.');
     } finally {
       setBusy(false);
     }

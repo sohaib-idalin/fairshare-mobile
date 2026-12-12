@@ -1,6 +1,7 @@
+// eslint-disable-next-line import/no-named-as-default -- big.js has one export, named Big
 import Big from 'big.js';
 import { currencyExponent } from './currency';
-import { roundMinorHalfEven } from './money';
+import { normalizeNumber, roundMinorHalfEven } from './money';
 
 /**
  * A safe arithmetic evaluator for amount fields. Supports + - * / % ( ) and
@@ -32,7 +33,7 @@ Big.RM = 2; // half-even
 function tokenize(input: string): Tok[] {
   const tokens: Tok[] = [];
   let i = 0;
-  const s = input.replace(/,/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+  const s = input.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
   let prevType: Tok['t'] | 'start' = 'start';
   while (i < s.length) {
     const c = s[i]!;
@@ -40,10 +41,12 @@ function tokenize(input: string): Tok[] {
       i++;
       continue;
     }
-    if (/[0-9.]/.test(c)) {
-      let num = '';
-      while (i < s.length && /[0-9.]/.test(s[i]!)) num += s[i++];
-      if ((num.match(/\./g) || []).length > 1) throw new Error('Malformed number');
+    if (/[0-9.,]/.test(c)) {
+      let raw = '';
+      while (i < s.length && /[0-9.,]/.test(s[i]!)) raw += s[i++];
+      // "12,50" is twelve and a half on a French keyboard; "1,000" is a thousand.
+      const num = normalizeNumber(raw);
+      if (num === '' || (num.match(/\./g) || []).length > 1) throw new Error('Malformed number');
       tokens.push({ t: 'num', v: new Big(num === '.' ? '0' : num) });
       prevType = 'num';
       continue;

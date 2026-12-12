@@ -46,6 +46,9 @@ export function TypeToConfirm({ visible, onClose, title, message, word, confirmL
             setBusy(true);
             try {
               await onConfirm();
+            } catch {
+              haptic.warn();
+              toast('That didn’t work. Please try again.');
             } finally {
               setBusy(false);
             }

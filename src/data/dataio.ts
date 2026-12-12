@@ -3,6 +3,7 @@ import { uniqueName, type Named } from './names';
 import type { Table } from './minidex';
 import { newEnvelope } from './envelope';
 import { uuidv7 } from '@/domain/ids';
+import { format } from 'date-fns';
 import { todayISO } from '@/shared/lib/dates';
 import { computeSplit } from '@/domain/split';
 import type {
@@ -165,7 +166,36 @@ export function parseBundle(text: string): ExportBundle {
     }
   }
 
+  checkRows(data, 'friends', (r) => isText(r.name));
+  checkRows(data, 'friendTransactions', (r) =>
+    isText(r.friendId) && isMinor(r.amountMinor) && isText(r.currency) && ['give', 'receive', 'settlement'].includes(r.type as string),
+  );
+  checkRows(data, 'groups', (r) => isText(r.name) && isText(r.currency));
+  checkRows(data, 'groupMembers', (r) => isText(r.groupId));
+  checkRows(data, 'expenses', (r) =>
+    isText(r.groupId) &&
+    isMinor(r.amountMinor) &&
+    isText(r.currency) &&
+    Array.isArray(r.payers) &&
+    r.payers.every((p: unknown) => isRecord(p) && isText(p.memberId) && isMinor(p.amountMinor)) &&
+    Array.isArray(r.splits) &&
+    r.splits.every((x: unknown) => isRecord(x) && isText(x.memberId) && isMinor(x.shareMinor)),
+  );
+
   return data as unknown as ExportBundle;
+}
+
+// Money and links are checked row by row: a hand-edited amount of "12" or a
+// missing split would otherwise import fine and then break every balance.
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
+const isText = (v: unknown): boolean => typeof v === 'string' && v.length > 0;
+const isMinor = (v: unknown): boolean => typeof v === 'number' && Number.isSafeInteger(v);
+function checkRows(data: Record<string, unknown>, table: string, ok: (row: Record<string, unknown>) => boolean): void {
+  const rows = data[table];
+  if (!Array.isArray(rows)) return;
+  for (const row of rows) {
+    if (!ok(row as Record<string, unknown>)) throw new Error(`This backup has a malformed record in “${table}”.`);
+  }
 }
 
 export async function previewImport(bundle: ExportBundle): Promise<ImportPreview> {
@@ -336,7 +366,8 @@ export async function seedDemo(youName: string, currency: string): Promise<void>
   const daysAgo = (n: number) => {
     const d = new Date();
     d.setDate(d.getDate() - n);
-    return d.toISOString().slice(0, 10);
+    // Local calendar date: toISOString() is UTC and can land on the wrong day.
+    return format(d, 'yyyy-MM-dd');
   };
 
   // Demo names are suffixed if the user already has a friend by that name —
@@ -362,9 +393,9 @@ export async function seedDemo(youName: string, currency: string): Promise<void>
   // Group: Marrakech Trip with You, Sara, Youssef and Karim.
   const group = mkGroup(uniqueName(await db.groups.toArray(), 'Marrakech Trip'), currency, '🏖️');
   const you = mkMember(group.id, youName, 'you', undefined, 'owner');
-  const saraM = mkMember(group.id, 'Sara', 'friend', sara.id);
-  const youssefM = mkMember(group.id, 'Youssef', 'friend', youssef.id);
-  const karimM = mkMember(group.id, 'Karim', 'friend', karim.id);
+  const saraM = mkMember(group.id, sara.name, 'friend', sara.id);
+  const youssefM = mkMember(group.id, youssef.name, 'friend', youssef.id);
+  const karimM = mkMember(group.id, karim.name, 'friend', karim.id);
   await db.groups.add(group);
   await db.groupMembers.bulkAdd([you, saraM, youssefM, karimM]);
 

@@ -2,7 +2,7 @@ import { TextInput, View } from 'react-native';
 import { usedCurrencies } from '@/data/select';
 import { useAppData } from '@/data/useData';
 import { getCurrency } from '@/domain/currency';
-import { USD_PER_UNIT } from '@/domain/rates';
+import { USD_PER_UNIT, isValidRate } from '@/domain/rates';
 import { Note, Panel } from '@/features/settings/ui';
 import { useSettings } from '@/state/settings';
 import { useTheme } from '@/theme/theme';
@@ -46,6 +46,11 @@ export default function RatesPage() {
                     {getCurrency(cur).name}
                     {rates[cur] !== undefined ? ' · custom' : ''}
                   </Text>
+                  {rates[cur] !== undefined && !isValidRate(rates[cur]) ? (
+                    <Text variant="caption" tone="warn">
+                      Not a valid rate, so the default is used
+                    </Text>
+                  ) : null}
                 </View>
                 <Text tone="muted">=</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, width: 140, borderWidth: 1, borderColor: c.border, borderRadius: radius.md, paddingHorizontal: space.sm, minHeight: 44 }}>
@@ -53,7 +58,7 @@ export default function RatesPage() {
                     accessibilityLabel={`Rate for ${cur}`}
                     keyboardType="decimal-pad"
                     value={rates[cur] ?? defaultRate(cur, defaultCurrency)}
-                    onChangeText={(t) => set({ ...rates, [cur]: t.replace(',', '.') })}
+                    onChangeText={(t) => set({ ...rates, [cur]: t.replace(/,/g, '.').replace(/[^0-9.]/g, '') })}
                     style={{ flex: 1, textAlign: 'right', color: c.fg, fontSize: 16, fontVariant: ['tabular-nums'] }}
                   />
                   <Text variant="caption" tone="muted">

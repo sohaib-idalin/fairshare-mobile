@@ -68,6 +68,9 @@ export function FriendFormSheet({ visible, onClose, editing, onCreated }: { visi
       }
       haptic.success();
       onClose();
+    } catch {
+      haptic.warn();
+      toast('Couldn’t save the friend. Please try again.');
     } finally {
       setBusy(false);
     }
@@ -194,6 +197,9 @@ export function MergeFriendSheet({ visible, onClose, friend, data }: { visible: 
       haptic.success();
       toast(`Merged into ${survivorName}`);
       close();
+    } catch {
+      haptic.warn();
+      toast('Couldn’t merge them. Please try again.');
     } finally {
       setBusy(false);
     }

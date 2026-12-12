@@ -10,6 +10,7 @@ import { space } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { AmountField } from '@/ui/Field';
 import { haptic } from '@/ui/haptics';
+import { toast } from '@/ui/Toast';
 import { sfx } from '@/ui/sound';
 import { Sheet } from '@/ui/Sheet';
 import { Text } from '@/ui/Text';
@@ -52,10 +53,17 @@ export function SettleSheet({ visible, onClose, friend, directNet, onSettled }: 
   const save = async () => {
     if (rows.some((r) => r.error) || rows.length === 0) return;
     setBusy(true);
-    for (const r of rows) {
-      await addTransaction({ friendId: friend.id, type: 'settlement', settlementPayer: r.net > 0 ? 'friend' : 'you', amountMinor: r.minor, currency: r.cur, occurredOn: todayISO(), note: 'Settlement' });
+    try {
+      for (const r of rows) {
+        await addTransaction({ friendId: friend.id, type: 'settlement', settlementPayer: r.net > 0 ? 'friend' : 'you', amountMinor: r.minor, currency: r.cur, occurredOn: todayISO(), note: 'Settlement' });
+      }
+    } catch {
+      haptic.warn();
+      toast('Couldn’t record the payment. Please try again.');
+      return;
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
     haptic.success();
     sfx.success();
     onClose();

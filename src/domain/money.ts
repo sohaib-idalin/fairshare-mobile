@@ -1,3 +1,4 @@
+// eslint-disable-next-line import/no-named-as-default -- big.js has one export, named Big
 import Big from 'big.js';
 import { currencyExponent, getCurrency } from './currency';
 
@@ -90,7 +91,7 @@ const HALF_EVEN = 2 as const;
  */
 export function parseAmount(input: string, currency: string): number {
   const exp = currencyExponent(currency);
-  const cleaned = input.replace(/[\s,]/g, '').trim();
+  const cleaned = normalizeNumber(input.replace(/\s/g, '').trim());
   if (cleaned === '' || cleaned === '-' || cleaned === '.') return 0;
   if (!/^-?\d*\.?\d*$/.test(cleaned)) {
     throw new Error(`Not a valid amount: "${input}"`);
@@ -98,6 +99,18 @@ export function parseAmount(input: string, currency: string): number {
   const big = new Big(cleaned);
   const scaled = big.times(new Big(10).pow(exp));
   return Number(scaled.round(0, HALF_EVEN).toFixed(0));
+}
+
+/**
+ * Turns one typed number into a plain "1234.56" string. Phones set to French or
+ * Arabic (Morocco) type a comma as the decimal mark, so a single comma with one
+ * or two digits after it ("12,5", "12,50") is the decimal point. Otherwise
+ * commas group thousands ("1,000", "1,234.56") and are dropped.
+ */
+export function normalizeNumber(token: string): string {
+  if (!token.includes(',')) return token;
+  if (!token.includes('.') && /^-?\d*,\d{1,2}$/.test(token)) return token.replace(',', '.');
+  return token.replace(/,/g, '');
 }
 
 /** Convert minor units to a plain decimal string (no currency symbol, no grouping). */

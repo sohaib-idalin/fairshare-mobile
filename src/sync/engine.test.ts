@@ -11,10 +11,8 @@ import type { WireContext } from './wire';
 const ALICE = '11111111-1111-4111-8111-111111111111';
 const BOB = '22222222-2222-4222-8222-222222222222';
 
-let n = 0;
 const dbs: FairShareDB[] = [];
 function device(): FairShareDB {
-  ++n;
   const db = new FairShareDB();
   dbs.push(db);
   return db;

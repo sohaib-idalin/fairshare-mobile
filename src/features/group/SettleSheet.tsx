@@ -84,6 +84,9 @@ export function SettleSheet({ visible, onClose, group, members, initial, onDone 
       toast(`${nameOf(byId.get(from))} paid ${nameOf(byId.get(to))} ${formatMinor(minor, currency)}`);
       onClose();
       onDone?.();
+    } catch {
+      haptic.warn();
+      toast('Couldn’t record the payment. Please try again.');
     } finally {
       setBusy(false);
     }
