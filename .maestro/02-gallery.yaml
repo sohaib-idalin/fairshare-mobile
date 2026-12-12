@@ -2,6 +2,9 @@
 appId: com.sohaibidalin.fairshare
 ---
 - launchApp
+- extendedWaitUntil:
+    visible: "Overall balance"
+    timeout: 30000
 - openLink: fairshare://gallery?page=type
 - extendedWaitUntil:
     visible: "Gallery: type"

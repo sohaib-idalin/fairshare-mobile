@@ -21,10 +21,15 @@ failed=0
 for MODE in light dark; do
   if [ "$MODE" = dark ]; then adb shell cmd uimode night yes; else adb shell cmd uimode night no; fi
   sleep 2
-  for flow in "$FLOWS"/*.yaml; do
+  # Each mode gets its own copy of the flows with ${MODE} filled in, so the
+  # screenshot names and typed text don't depend on Maestro's variables.
+  dir="$OUT/$MODE"
+  mkdir -p "$dir"
+  for src in "$FLOWS"/*.yaml; do sed "s/\${MODE}/$MODE/g" "$src" > "$dir/$(basename "$src")"; done
+  for flow in "$dir"/*.yaml; do
     name=$(basename "$flow" .yaml)
     log="$OUT/$MODE-$name.log"
-    if (cd "$OUT" && maestro test -e MODE="$MODE" "$flow" > "$log" 2>&1); then
+    if (cd "$dir" && maestro test --test-output-dir "$dir/debug-$name" "$flow" > "$log" 2>&1); then
       echo "::notice title=$MODE $name::passed"
     else
       failed=1
@@ -35,6 +40,13 @@ for MODE in light dark; do
     cat "$log"
   done
 done
+
+# Screenshots can land beside the flow or in the working folder; keep only
+# the ones the flows took (Maestro's own debug pictures stay out).
+find "$OUT" -path '*/debug-*' -prune -o -name '*.png' -print | while read -r f; do
+  [ "$(dirname "$f")" = "$OUT" ] || mv "$f" "$OUT/"
+done
+rm -rf "$OUT"/light/debug-* "$OUT"/dark/debug-*
 
 adb logcat -d -b crash > "$OUT/crash.txt" 2>&1
 if grep -qE "FATAL EXCEPTION|Fatal signal|backtrace:" "$OUT/crash.txt"; then
