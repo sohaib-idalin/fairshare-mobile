@@ -32,7 +32,8 @@ appId: com.sohaibidalin.fairshare
 - scrollUntilVisible:
     element: "Exchange rates"
     direction: DOWN
-    centerElement: true
+    visibilityPercentage: 30
+    timeout: 30000
 - tapOn: "Exchange rates"
 - extendedWaitUntil:
     visible: ".*Original amounts are always exact.*"

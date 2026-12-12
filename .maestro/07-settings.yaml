@@ -15,9 +15,11 @@ appId: com.sohaibidalin.fairshare
 - tapOn: "Dark"
 - takeScreenshot: 24-dark
 - tapOn: "Light"
-- scroll
-- scroll
-- scroll
+- scrollUntilVisible:
+    element: "Open-source licenses"
+    direction: DOWN
+    visibilityPercentage: 30
+    timeout: 40000
 - tapOn: "How FairShare works"
 - takeScreenshot: 25-how-it-works
 - tapOn: "Back"

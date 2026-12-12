@@ -28,7 +28,8 @@ appId: com.sohaibidalin.fairshare
 - scrollUntilVisible:
     element: "Remove demo data"
     direction: DOWN
-    centerElement: true
+    visibilityPercentage: 30
+    timeout: 30000
 - tapOn: "Remove"
 - tapOn:
     id: "android:id/button1"
@@ -38,7 +39,8 @@ appId: com.sohaibidalin.fairshare
 - scrollUntilVisible:
     element: "Trash"
     direction: DOWN
-    centerElement: true
+    visibilityPercentage: 30
+    timeout: 30000
 - tapOn: "Trash"
 - extendedWaitUntil:
     visible: ".*Marrakech Trip.*"
