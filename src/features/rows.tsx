@@ -9,7 +9,8 @@ import { Avatar } from '@/ui/Avatar';
 import { BalanceLines } from '@/ui/Money';
 import { PressableScale } from '@/ui/PressableScale';
 import { Text } from '@/ui/Text';
-import { ChevronRight } from '@/ui/Icon';
+import { ChevronRight, Pin } from '@/ui/Icon';
+import { SelectCheck } from '@/ui/SelectionBar';
 
 /** Rows slide in one after another the first time a list shows. */
 export function enter(i: number, reduceMotion: boolean) {
@@ -27,6 +28,11 @@ export function BalanceRow({
   subtitle,
   net,
   onPress,
+  onLongPress,
+  selecting,
+  selected,
+  pinned,
+  badge,
 }: {
   index: number;
   name: string;
@@ -35,6 +41,13 @@ export function BalanceRow({
   subtitle?: string | undefined;
   net: CurrencyMap;
   onPress: () => void;
+  onLongPress?: () => void;
+  /** Multi-select is on: a check replaces the arrow. */
+  selecting?: boolean;
+  selected?: boolean;
+  pinned?: boolean;
+  /** A small icon after the name (for example, "includes group balances"). */
+  badge?: ReactNode;
 }) {
   const { c, reduceMotion } = useTheme();
   const owed = Object.values(net).some((v) => v > 0);
@@ -44,22 +57,28 @@ export function BalanceRow({
     <Animated.View entering={enter(index, reduceMotion)} layout={layout}>
       <PressableScale
         onPress={onPress}
-        accessibilityLabel={`${name}${hint ? `, ${hint.toLowerCase()}` : ', settled up'}`}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, paddingHorizontal: space.md, backgroundColor: c.surface, borderRadius: 18 }}
+        {...(onLongPress ? { onLongPress, delayLongPress: 350 } : {})}
+        accessibilityLabel={`${name}${pinned ? ', pinned' : ''}${hint ? `, ${hint.toLowerCase()}` : ', settled up'}`}
+        {...(selecting ? { accessibilityRole: 'checkbox' as const, accessibilityState: { checked: !!selected } } : {})}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, paddingHorizontal: space.md, backgroundColor: selected ? c.primarySoft : c.surface, borderRadius: 18, borderWidth: 2, borderColor: selected ? c.primary : 'transparent' }}
       >
         {leading ?? <Avatar name={name} color={color} />}
         <View style={{ flex: 1, gap: 2 }}>
-          <Text variant="bodyStrong" numberOfLines={1}>
-            {name}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            {pinned ? <Pin size={13} color={c.primary} /> : null}
+            <Text variant="bodyStrong" numberOfLines={1} style={{ flexShrink: 1 }}>
+              {name}
+            </Text>
+            {badge}
+          </View>
           {subtitle || hint ? (
             <Text variant="caption" tone="muted" numberOfLines={1}>
               {subtitle ?? hint}
             </Text>
           ) : null}
         </View>
-        <BalanceLines map={net} />
-        <ChevronRight size={18} color={c.mutedFg} />
+        {selecting ? null : <BalanceLines map={net} />}
+        {selecting ? <SelectCheck selected={!!selected} /> : <ChevronRight size={18} color={c.mutedFg} />}
       </PressableScale>
     </Animated.View>
   );

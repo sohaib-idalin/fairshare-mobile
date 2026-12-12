@@ -62,8 +62,16 @@ export interface SettingsState {
   dismissed: Record<string, boolean>;
   /** When the Activity tab was last opened (epoch ms), for the unread badge. */
   activitySeenAt: number;
+  /** How the Friends and Groups lists are ordered and filtered. */
+  friendsSort: ListSort;
+  friendsFilter: ListFilter;
+  groupsSort: ListSort;
+  groupsFilter: ListFilter;
   set: (patch: Partial<Omit<SettingsState, 'set'>>) => void;
 }
+
+export type ListSort = 'balance' | 'name' | 'recent';
+export type ListFilter = 'all' | 'owesMe' | 'iOwe';
 
 /** Same field names and defaults as the web app's settings, where they overlap. */
 export const useSettings = create<SettingsState>()(
@@ -89,6 +97,10 @@ export const useSettings = create<SettingsState>()(
       lastCategory: {},
       dismissed: {},
       activitySeenAt: 0,
+      friendsSort: 'balance',
+      friendsFilter: 'all',
+      groupsSort: 'recent',
+      groupsFilter: 'all',
       set: (patch) => {
         if (patch.numberFormat !== undefined) setLocaleOverride(resolveNumberFormat(patch.numberFormat));
         set(patch);
