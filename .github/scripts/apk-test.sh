@@ -16,6 +16,14 @@ fi
 echo "::notice title=Install::APK installed"
 adb logcat -c
 
+# What the screen shows right now: every text and accessibility label, in order.
+screen_texts() {
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  adb pull /sdcard/ui.xml "$OUT/$1-ui.xml" > /dev/null 2>&1
+  texts=$(grep -oE '(text|content-desc)="[^"]+"' "$OUT/$1-ui.xml" | sed -E 's/^[a-z-]+="//; s/"$//' | awk '!seen[$0]++' | tr '\n' '|' | cut -c1-1500)
+  echo "::notice title=$1 screen::$texts"
+}
+
 failed=0
 for flow in .maestro/*.yaml; do
   name=$(basename "$flow" .yaml)
@@ -23,8 +31,9 @@ for flow in .maestro/*.yaml; do
     echo "::notice title=$name::passed"
   else
     failed=1
-    msg=$(grep -vE '^\s*$' "$OUT/$name.log" | tail -n 6 | tr '\n' ' ' | cut -c1-500)
+    msg=$(grep -E 'FAILED|❌|not found|is false|Error|Exception' "$OUT/$name.log" | head -n 4 | tr '\n' ' ' | cut -c1-700)
     echo "::error title=$name::failed: $msg"
+    screen_texts "$name"
   fi
   cat "$OUT/$name.log"
 done
