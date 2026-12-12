@@ -7,10 +7,18 @@ type Theme = { scheme: Scheme; accent: Accent; c: (name: string, alpha?: number)
 
 const ThemeContext = createContext<Theme | null>(null);
 
-/** Sets the colour variables for the whole app. Theme and accent settings come in a later stage. */
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const scheme: Scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
-  const accent: Accent = 'indigo';
+/** Sets the colour variables for the whole app from the theme and accent settings. */
+export function ThemeProvider({
+  children,
+  theme = 'system',
+  accent = 'indigo',
+}: {
+  children: ReactNode;
+  theme?: 'light' | 'dark' | 'system';
+  accent?: Accent;
+}) {
+  const system = useColorScheme();
+  const scheme: Scheme = theme === 'system' ? (system === 'dark' ? 'dark' : 'light') : theme;
   const value = useMemo(() => {
     const p = palette(scheme, accent);
     const style = vars(Object.fromEntries(Object.entries(p).map(([k, v]) => [`--${k}`, v])));

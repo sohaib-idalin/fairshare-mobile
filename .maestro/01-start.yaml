@@ -1,10 +1,40 @@
-# Opens the app fresh and checks the first screen.
+# First start: the welcome slides, demo data, then each tab.
 appId: com.sohaibidalin.fairshare
 ---
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: "FairShare"
+    visible: "Works offline"
     timeout: 90000
-- assertVisible: "Overall balance"
-- takeScreenshot: ${MODE}-01-start
+- takeScreenshot: ${MODE}-01a-welcome
+- tapOn:
+    id: "welcome-next"
+- tapOn:
+    id: "welcome-next"
+- tapOn:
+    id: "welcome-next"
+- assertVisible: "You’re all set"
+- tapOn:
+    id: "welcome-name"
+- inputText: "Sohaib"
+- hideKeyboard
+- takeScreenshot: ${MODE}-01b-all-set
+- tapOn:
+    id: "welcome-demo"
+- extendedWaitUntil:
+    visible: "Overall balance"
+    timeout: 20000
+- takeScreenshot: ${MODE}-01c-home
+- tapOn:
+    id: "tab-friends"
+- assertVisible: "Sara"
+- takeScreenshot: ${MODE}-01d-friends
+- tapOn:
+    id: "tab-groups"
+- takeScreenshot: ${MODE}-01e-groups
+- tapOn:
+    id: "tab-activity"
+- takeScreenshot: ${MODE}-01f-activity
+- tapOn:
+    id: "tab-settings"
+- takeScreenshot: ${MODE}-01g-settings

@@ -1,0 +1,56 @@
+import { View } from 'react-native';
+import { Redirect, Tabs } from 'expo-router';
+import { Bell, Boxes, Home, Settings, Users } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TabBar, type TabItem } from '@/ui/TabBar';
+import { QuickAddFab } from '@/features/quickadd/QuickAddFab';
+import { QuickAddHost } from '@/features/quickadd/QuickAddHost';
+import { useSettings } from '@/features/settings/store';
+import { useUnreadActivity } from '@/features/activity/unread';
+import { db } from '@/data/db';
+
+const TABS: Omit<TabItem, 'badge'>[] = [
+  { name: 'index', label: 'Home', icon: Home },
+  { name: 'friends', label: 'Friends', icon: Users },
+  { name: 'groups', label: 'Groups', icon: Boxes },
+  { name: 'activity', label: 'Activity', icon: Bell },
+  { name: 'settings', label: 'Settings', icon: Settings },
+];
+
+export default function TabsLayout() {
+  const onboarded = useSettings((s) => s.onboarded);
+  const set = useSettings((s) => s.set);
+  const unread = useUnreadActivity();
+  const insets = useSafeAreaInsets();
+  if (!onboarded) {
+    // A phone that already holds data isn't starting for the first time.
+    if ((db.friends.allSync().length || db.groups.allSync().length) > 0) set({ onboarded: true });
+    else return <Redirect href="/welcome" />;
+  }
+  const items = TABS.map((t) => (t.name === 'activity' ? { ...t, badge: unread } : t));
+  return (
+    <View className="flex-1 bg-bg">
+      <Tabs
+        screenOptions={{ headerShown: false, animation: 'fade' }}
+        tabBar={(p) => (
+          <TabBar
+            items={items}
+            activeName={p.state.routes[p.state.index]?.name ?? 'index'}
+            onSelect={(name) => {
+              const r = p.state.routes.find((x) => x.name === name);
+              if (r) p.navigateToTab(r.key);
+            }}
+          />
+        )}
+      >
+        {TABS.map((t) => (
+          <Tabs.Screen key={t.name} name={t.name} options={{ title: t.label }} />
+        ))}
+      </Tabs>
+      <View pointerEvents="box-none" className="absolute inset-0">
+        <QuickAddFab bottomInset={80 + insets.bottom} />
+      </View>
+      <QuickAddHost />
+    </View>
+  );
+}

@@ -1,0 +1,39 @@
+# The Add button: its menu, the new friend sheet and the currency list.
+appId: com.sohaibidalin.fairshare
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Overall balance"
+    timeout: 30000
+- tapOn:
+    id: "quick-add"
+- assertVisible: "New friend"
+- takeScreenshot: ${MODE}-03a-menu
+- tapOn:
+    id: "quick-newFriend"
+- extendedWaitUntil:
+    visible: "Add friend"
+    timeout: 5000
+- inputText: "Nadia ${MODE}"
+- hideKeyboard
+- takeScreenshot: ${MODE}-03b-friend-form
+- tapOn: "Moroccan Dirham|US Dollar|Euro"
+- extendedWaitUntil:
+    visible: "Search currencies"
+    timeout: 5000
+- takeScreenshot: ${MODE}-03c-currency
+- tapOn: "EUR"
+- tapOn:
+    id: "friend-save"
+- tapOn:
+    id: "tab-friends"
+- assertVisible: "Nadia ${MODE}"
+- takeScreenshot: ${MODE}-03d-friend-added
+- tapOn:
+    id: "quick-add"
+- tapOn:
+    id: "quick-pickGroup"
+- extendedWaitUntil:
+    visible: "Add an expense to"
+    timeout: 5000
+- takeScreenshot: ${MODE}-03e-pick-group
