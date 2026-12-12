@@ -33,7 +33,6 @@ import { Screen } from '@/ui/Screen';
 import { SelectionBar, useMultiSelect } from '@/ui/SelectionBar';
 import { Text } from '@/ui/Text';
 import { haptic } from '@/ui/haptics';
-import { motion } from '@/ui/motion';
 import { toast } from '@/ui/Toast';
 
 const TABS = [
@@ -83,7 +82,7 @@ function TabBar({ value, onChange }: { value: Tab; onChange: (t: Tab) => void })
 export default function GroupScreen() {
   const { id, tab: tabParam } = useLocalSearchParams<{ id: string; tab?: string }>();
   const data = useAppData();
-  const { c, reduceMotion } = useTheme();
+  const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<Tab>(isTab(tabParam) ? tabParam : 'expenses');
   const [adding, setAdding] = useState(false);
@@ -153,13 +152,13 @@ export default function GroupScreen() {
           </View>
         </View>
         <TabBar value={tab} onChange={changeTab} />
-        <Animated.View key={tab} entering={motion(FadeIn.duration(180), reduceMotion)} style={{ gap: space.md, paddingBottom: tab === 'expenses' ? 88 : 0 }}>
+        <View style={{ gap: space.md, paddingBottom: tab === 'expenses' ? 88 : 0 }}>
           {tab === 'expenses' ? <ExpensesTab expenses={expenses} members={members} youId={youId} onOpen={(e) => router.push({ pathname: '/expense/[id]', params: { id: e.id } })} onEdit={setEditing} onAdd={() => setAdding(true)} sel={sel} /> : null}
           {tab === 'balances' ? <BalancesTab group={group} members={members} expenses={expenses} onSettle={(init) => setSettle(init)} onCelebrate={() => setParty((n) => n + 1)} /> : null}
           {tab === 'stats' ? <StatsTab group={group} members={members} expenses={expenses} /> : null}
           {tab === 'activity' ? activity ? <ActivityFeed entries={activity} emptyBody={`Expenses and payments in ${group.name} show up here.`} /> : null : null}
           {tab === 'settings' ? <GroupSettingsTab group={group} members={members} expenses={expenses} onEdit={() => setEditGroup(true)} sharing={<GroupSharingCard group={group} members={members} />} /> : null}
-        </Animated.View>
+        </View>
       </Screen>
       {tab === 'expenses' && !sel.active && expenses.length > 0 ? (
         <Animated.View style={{ position: 'absolute', right: space.lg, bottom: insets.bottom + space.lg }}>

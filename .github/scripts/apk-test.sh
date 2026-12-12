@@ -32,7 +32,11 @@ screen_texts() {
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
   adb pull /sdcard/ui.xml "$OUT/$1-ui.xml" > /dev/null 2>&1
   texts=$(grep -oE '(text|content-desc)="[^"]+"' "$OUT/$1-ui.xml" | sed -E 's/^[a-z-]+="//; s/"$//' | awk '!seen[$0]++' | tr '\n' '|' | cut -c1-1500)
-  echo "::notice title=$1 screen::$texts"
+  running=no; adb shell pidof com.sohaibidalin.fairshare > /dev/null && running=yes
+  front=$(adb shell dumpsys window | grep -m1 -E 'mCurrentFocus' | sed -E 's/.*\{[^ ]+ [^ ]+ //; s/\}.*//')
+  why=$(adb logcat -d | grep -E 'Fatal signal|FATAL EXCEPTION|E AndroidRuntime|E ReactNativeJS|Process com.sohaibidalin.fairshare .* has died|ANR in' | tail -n 6 | tr '\n' ' ' | cut -c1-700)
+  echo "::notice title=$1 screen::app running: $running, in front: $front | $texts"
+  [ -n "$why" ] && echo "::notice title=$1 log::$why"
 }
 
 failed=0
@@ -51,9 +55,9 @@ done
 
 adb logcat -d -b crash > "$OUT/crash.txt" 2>&1
 adb logcat -d '*:E' > "$OUT/errors.txt" 2>&1
-if grep -q "FATAL EXCEPTION" "$OUT/crash.txt"; then
+if grep -qE "FATAL EXCEPTION|Fatal signal|backtrace:" "$OUT/crash.txt"; then
   failed=1
-  echo "::error title=Crash::$(grep -A4 'FATAL EXCEPTION' "$OUT/crash.txt" | tr '\n' ' ' | cut -c1-500)"
+  echo "::error title=Crash::$(grep -m1 -A6 -E 'FATAL EXCEPTION|Fatal signal|Abort message' "$OUT/crash.txt" | tr '\n' ' ' | cut -c1-700)"
 else
   echo "::notice title=Crash::no app crash in the log"
 fi

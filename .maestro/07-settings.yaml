@@ -1,17 +1,23 @@
 # Switches to the dark theme and back, and opens the settings pages.
 appId: com.sohaibidalin.fairshare
 ---
-- scrollUntilVisible:
-    element: "Dark"
-    direction: UP
+- launchApp
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 20000
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn: "Settings"
+      - extendedWaitUntil:
+          visible: "Appearance"
+          timeout: 5000
 - tapOn: "Dark"
 - takeScreenshot: 24-dark
 - tapOn: "Light"
-- scrollUntilVisible:
-    element: "How FairShare works"
-    direction: DOWN
+- scroll
+- scroll
+- scroll
 - tapOn: "How FairShare works"
 - takeScreenshot: 25-how-it-works
 - tapOn: "Back"
-- tapOn: "Home"
-- takeScreenshot: 26-home-end

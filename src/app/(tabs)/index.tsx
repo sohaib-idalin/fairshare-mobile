@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import { seedDemo } from '@/data/dataio';
 import { activeFriends, allPeopleBalances, overallTotals } from '@/data/select';
 import type { AppData } from '@/data/useData';
@@ -277,7 +276,7 @@ function MonthInsights({ data }: { data: AppData }) {
         <ChevronRight size={16} color={c.mutedFg} style={{ transform: [{ rotate: open ? '90deg' : '0deg' }] }} />
       </Pressable>
       {open ? (
-        <Animated.View entering={FadeIn.duration(180)}>
+        <View>
           <Card className="gap-4 p-4">
             <Text className="text-[11px] leading-4 text-muted-fg">Approximate. Amounts in other currencies are converted at the current rates.</Text>
             <View className="flex-row items-center justify-between gap-3">
@@ -298,7 +297,7 @@ function MonthInsights({ data }: { data: AppData }) {
               <MiniBar label="Received" value={stats.received} max={max} currency={currency} tone="credit" />
             </View>
           </Card>
-        </Animated.View>
+        </View>
       ) : null}
     </View>
   );

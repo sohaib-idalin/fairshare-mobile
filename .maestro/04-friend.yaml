@@ -1,6 +1,10 @@
 # Adds a friend, records a transaction with them, then settles up with Sara.
 appId: com.sohaibidalin.fairshare
 ---
+- launchApp
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 20000
 - tapOn: "Friends"
 - tapOn: "Add a friend"
 - inputText: "Nadia"
@@ -12,6 +16,7 @@ appId: com.sohaibidalin.fairshare
 - takeScreenshot: 11-friend-added
 - tapOn: "Nadia"
 - tapOn: "Add transaction"
+- tapOn: "Amount in .*"
 - inputText: "30"
 - hideKeyboard
 - tapOn: "Add"

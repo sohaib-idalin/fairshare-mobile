@@ -2,12 +2,18 @@
 # payment, and visits the stats, activity and settings tabs.
 appId: com.sohaibidalin.fairshare
 ---
+- launchApp
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 20000
 - tapOn: "Groups"
 - tapOn: "Marrakech Trip"
-- extendedWaitUntil:
-    visible: ".*Riad.*"
+- scrollUntilVisible:
+    element: ".*Riad.*"
+    direction: DOWN
     timeout: 15000
 - tapOn: "Add expense"
+- tapOn: "Amount in .*"
 - inputText: "90"
 - tapOn:
     text: "What was it"
@@ -18,23 +24,41 @@ appId: com.sohaibidalin.fairshare
 - takeScreenshot: 15-expense-form
 - tapOn: "Add expense"
 - extendedWaitUntil:
-    visible: "Groceries run"
+    visible: "Balances"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Groceries run"
+    direction: DOWN
     timeout: 15000
 - takeScreenshot: 16-expense-saved
+- scrollUntilVisible:
+    element: "Balances"
+    direction: UP
+    timeout: 15000
 - tapOn: "Balances"
-- extendedWaitUntil:
-    visible: "Simplify debts"
-    timeout: 10000
+- scrollUntilVisible:
+    element: "Simplify debts"
+    direction: DOWN
+    timeout: 15000
 - takeScreenshot: 17-balances
+- scrollUntilVisible:
+    element: "Record a different payment"
+    direction: DOWN
+    timeout: 15000
 - tapOn: "Record a different payment"
 - extendedWaitUntil:
     visible: "Record payment"
     timeout: 10000
+- tapOn: "Amount in .*"
 - inputText: "10"
 - hideKeyboard
 - tapOn: "Record payment"
 - extendedWaitUntil:
     notVisible: "Record payment"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Stats"
+    direction: UP
     timeout: 15000
 - tapOn: "Stats"
 - takeScreenshot: 18-stats

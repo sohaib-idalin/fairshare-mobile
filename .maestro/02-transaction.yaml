@@ -1,6 +1,10 @@
 # Adds a transaction typed with a comma decimal ("12,50") and checks it saves as 12.50.
 appId: com.sohaibidalin.fairshare
 ---
+- launchApp
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 20000
 - tapOn: "Transaction"
 - tapOn: "Lina"
 - tapOn: "Amount in .*"
@@ -9,6 +13,11 @@ appId: com.sohaibidalin.fairshare
 - takeScreenshot: 03-transaction-form
 - tapOn: "Add"
 - extendedWaitUntil:
-    visible: ".*12\\.50.*"
+    visible: "Overall balance"
     timeout: 15000
+- scrollUntilVisible:
+    element: "Lina, .*"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: ".*12\\.50.*"
 - takeScreenshot: 04-transaction-saved

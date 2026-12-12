@@ -1,7 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import { db } from '@/data/db';
 import { deleteFriend, deleteTransaction, restoreTransaction, setFriendArchived } from '@/data/repos';
 import { archiveFriendBlocker, combinedNetFor, deleteFriendBlocker, directNetFor, friendGroupDerived, friendTxns, type FriendGroupDerived } from '@/data/select';
@@ -388,7 +387,7 @@ function GroupCard({ derived, data }: { derived: FriendGroupDerived; data: AppDa
         {open ? <ChevronDown size={18} color={c.mutedFg} /> : <ChevronRight size={18} color={c.mutedFg} />}
       </Pressable>
       {open ? (
-        <Animated.View entering={FadeIn.duration(160)} className="border-t border-border">
+        <View className="border-t border-border">
           {lines.map((line) => {
             const exp = data.expenses.find((e) => e.id === line.expenseId);
             if (!exp) return null;
@@ -419,7 +418,7 @@ function GroupCard({ derived, data }: { derived: FriendGroupDerived; data: AppDa
             <UIText className="text-sm font-medium text-primary">Settle in group</UIText>
             <ChevronRight size={16} color={c.primary} />
           </Pressable>
-        </Animated.View>
+        </View>
       ) : null}
     </View>
   );
