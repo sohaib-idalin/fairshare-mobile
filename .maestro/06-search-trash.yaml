@@ -5,33 +5,43 @@ appId: com.sohaibidalin.fairshare
 - extendedWaitUntil:
     visible: "Home"
     timeout: 20000
-- tapOn: "Home"
 - tapOn: "Search"
+- extendedWaitUntil:
+    visible: "Friends, groups, expenses or actions"
+    timeout: 10000
+- tapOn: "Friends, groups, expenses or actions"
 - inputText: "Riad"
 - extendedWaitUntil:
     visible: ".*Riad.*"
     timeout: 10000
 - takeScreenshot: 21-search
-- hideKeyboard
-- tapOn: "Back"
+- launchApp
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 20000
 - tapOn: "Activity"
 - extendedWaitUntil:
-    visible: "Added demo data"
+    visible: "Added demo data.*"
     timeout: 10000
 - takeScreenshot: 22-activity
 - tapOn: "Settings"
 - scrollUntilVisible:
     element: "Remove demo data"
     direction: DOWN
+    centerElement: true
 - tapOn: "Remove"
 - tapOn:
     id: "android:id/button1"
 - extendedWaitUntil:
     visible: "Demo removed.*"
     timeout: 10000
+- scrollUntilVisible:
+    element: "Trash"
+    direction: DOWN
+    centerElement: true
 - tapOn: "Trash"
 - extendedWaitUntil:
-    visible: "Marrakech Trip"
+    visible: ".*Marrakech Trip.*"
     timeout: 10000
 - takeScreenshot: 23-trash
 - tapOn: "Restore Marrakech Trip"

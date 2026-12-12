@@ -13,6 +13,11 @@ appId: com.sohaibidalin.fairshare
 - takeScreenshot: 03-transaction-form
 - tapOn: "Add"
 - extendedWaitUntil:
-    visible: ".*12\\.50.*"
+    visible: "Overall balance"
     timeout: 15000
+- scrollUntilVisible:
+    element: "Lina, .*"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: ".*12\\.50.*"
 - takeScreenshot: 04-transaction-saved

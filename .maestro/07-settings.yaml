@@ -5,18 +5,21 @@ appId: com.sohaibidalin.fairshare
 - extendedWaitUntil:
     visible: "Home"
     timeout: 20000
-- tapOn: "Settings"
-- scrollUntilVisible:
-    element: "Dark"
-    direction: UP
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn: "Settings"
+      - extendedWaitUntil:
+          visible: "Appearance"
+          timeout: 5000
 - tapOn: "Dark"
 - takeScreenshot: 24-dark
 - tapOn: "Light"
 - scrollUntilVisible:
     element: "How FairShare works"
     direction: DOWN
+    centerElement: true
+    visibilityPercentage: 50
 - tapOn: "How FairShare works"
 - takeScreenshot: 25-how-it-works
 - tapOn: "Back"
-- tapOn: "Home"
-- takeScreenshot: 26-home-end

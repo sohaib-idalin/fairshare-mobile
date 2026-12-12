@@ -1,4 +1,4 @@
-# Walks through every tab, opens a group and the exchange rates page.
+# Walks through every tab, opens a friend, a group and the exchange rates page.
 appId: com.sohaibidalin.fairshare
 ---
 - launchApp
@@ -9,19 +9,21 @@ appId: com.sohaibidalin.fairshare
 - assertVisible: "Sara"
 - takeScreenshot: 05-friends
 - tapOn: "Sara"
-- extendedWaitUntil:
-    visible: ".*Concert tickets.*"
+- scrollUntilVisible:
+    element: ".*Concert tickets.*"
+    direction: DOWN
     timeout: 15000
 - takeScreenshot: 06-friend-sara
-- back
+- tapOn: "Back"
 - tapOn: "Groups"
 - assertVisible: "Marrakech Trip"
 - tapOn: "Marrakech Trip"
-- extendedWaitUntil:
-    visible: ".*Riad.*"
+- scrollUntilVisible:
+    element: ".*Riad.*"
+    direction: DOWN
     timeout: 15000
 - takeScreenshot: 07-group
-- back
+- tapOn: "Back"
 - tapOn: "Activity"
 - takeScreenshot: 08-activity
 - tapOn: "Settings"
@@ -30,9 +32,10 @@ appId: com.sohaibidalin.fairshare
 - scrollUntilVisible:
     element: "Exchange rates"
     direction: DOWN
+    centerElement: true
 - tapOn: "Exchange rates"
 - extendedWaitUntil:
     visible: ".*Original amounts are always exact.*"
     timeout: 15000
 - takeScreenshot: 10-rates
-- back
+- tapOn: "Back"
