@@ -78,6 +78,7 @@ export class Table<T extends object> {
     return {
       equals: (value: string) => ({
         toArray: async () => this.allSync(eq(col, value)),
+        allSync: () => this.allSync(eq(col, value)),
         primaryKeys: async () => this.allSync(eq(col, value)).map((r) => this.keyOf(r)),
         delete: async () => {
           this.db.delete(this.table).where(eq(col, value)).run();
@@ -97,6 +98,7 @@ export class Table<T extends object> {
         const cond = and(eq(ca, x), eq(cb, y));
         return {
           toArray: async () => this.allSync(cond),
+          allSync: () => this.allSync(cond),
           sortBy: async (field: keyof T & string) => sortRows(this.allSync(cond), field),
           delete: async () => {
             this.db.delete(this.table).where(cond).run();

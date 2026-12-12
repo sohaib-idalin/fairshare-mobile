@@ -1,5 +1,7 @@
 import { View } from 'react-native';
-import { formatMinor } from '@/domain/money';
+import { formatMinor, resolveLocale } from '@/domain/money';
+import { convertMapTo } from '@/domain/rates';
+import { getCurrency } from '@/domain/currency';
 import { Text, type TextProps, type TextTone } from './Text';
 
 export type MoneyTone = 'signed' | 'plain';
@@ -54,4 +56,78 @@ export function BalanceLines({
       ))}
     </View>
   );
+}
+
+/**
+ * A net total. With one currency (or conversion off) it shows the originals;
+ * otherwise the total converted to the default currency, marked ≈, with the
+ * originals small underneath.
+ */
+export function NetTotal({
+  map,
+  defaultCurrency,
+  rates,
+  convert = true,
+  variant = 'title-lg',
+  emptyLabel = 'Settled up',
+  align = 'right',
+}: {
+  map: Record<string, number>;
+  defaultCurrency: string;
+  rates: Record<string, string>;
+  convert?: boolean;
+  variant?: TextProps['variant'];
+  emptyLabel?: string;
+  align?: 'left' | 'right';
+}) {
+  const entries = Object.entries(map).filter(([, v]) => v !== 0);
+  const items = align === 'right' ? 'items-end' : 'items-start';
+  if (entries.length === 0)
+    return (
+      <Text variant={variant === 'label' ? 'label' : 'body'} tone="muted" weight="normal">
+        {emptyLabel}
+      </Text>
+    );
+  const single = entries.length === 1;
+  const only = entries[0]![0];
+  if (!convert || (single && only === defaultCurrency)) return <BalanceLines map={map} variant={variant} align={align} />;
+  const { total, exact } = convertMapTo(map, defaultCurrency, rates);
+  return (
+    <View className={items}>
+      <View className="flex-row items-baseline gap-1">
+        {!exact || !single ? (
+          <Text variant="label" tone="muted" weight="normal">
+            ≈
+          </Text>
+        ) : null}
+        <Money minor={total} currency={defaultCurrency} tone="signed" variant={variant} />
+      </View>
+      <View className={`flex-row flex-wrap gap-x-2 ${align === 'right' ? 'justify-end' : ''}`}>
+        {entries.map(([cur, v]) => (
+          <Money key={cur} minor={v} currency={cur} tone="signed" showPlus variant="caption" />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** "Sara owes you 120 dirhams", for screen readers. Positive = the subject owes you. */
+export function balanceSentence(map: Record<string, number>, subject: string): string {
+  const entries = Object.entries(map).filter(([, v]) => v !== 0);
+  if (entries.length === 0) return `${subject}: settled up`;
+  return entries
+    .map(([cur, v]) => {
+      const amount = formatMinor(Math.abs(v), cur, undefined, { signDisplay: 'never' });
+      return v > 0 ? `${subject} owes you ${amount}` : `You owe ${subject} ${amount}`;
+    })
+    .join('; ');
+}
+
+/** A compact signed number with no symbol, in the default currency: "+80". */
+export function compactSigned(map: Record<string, number>, defaultCurrency: string, rates: Record<string, string>): string {
+  const { total } = convertMapTo(map, defaultCurrency, rates);
+  const exp = getCurrency(defaultCurrency).exponent;
+  const val = Math.abs(total) / Math.pow(10, exp);
+  const num = new Intl.NumberFormat(resolveLocale(), { minimumFractionDigits: 0, maximumFractionDigits: exp }).format(val);
+  return (total < 0 ? '−' : '+') + num;
 }

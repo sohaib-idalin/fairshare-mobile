@@ -52,7 +52,7 @@ export function Chip({
   label: string;
   selected?: boolean;
   onPress?: () => void;
-  icon?: LucideIcon;
+  icon?: LucideIcon | undefined;
   count?: number;
 }) {
   return (

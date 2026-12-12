@@ -22,8 +22,8 @@ export interface PickerItem {
  */
 export const PickerSheet = forwardRef<
   BottomSheetModal,
-  { title: string; items: PickerItem[]; value?: string; onPick: (value: string) => void; searchPlaceholder?: string; footer?: ReactNode }
->(function PickerSheet({ title, items, value, onPick, searchPlaceholder = 'Search', footer }, ref) {
+  { title: string; items: PickerItem[]; value?: string; onPick: (value: string) => void; searchPlaceholder?: string; footer?: ReactNode; onDismiss?: () => void }
+>(function PickerSheet({ title, items, value, onPick, searchPlaceholder = 'Search', footer, onDismiss }, ref) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const [q, setQ] = useState('');
@@ -42,7 +42,10 @@ export const PickerSheet = forwardRef<
       snapPoints={['88%']}
       enableDynamicSizing={false}
       backdropComponent={backdrop}
-      onDismiss={() => setQ('')}
+      onDismiss={() => {
+        setQ('');
+        onDismiss?.();
+      }}
       keyboardBehavior="extend"
       android_keyboardInputMode="adjustResize"
       backgroundStyle={{ backgroundColor: c('surface'), borderRadius: 28 }}

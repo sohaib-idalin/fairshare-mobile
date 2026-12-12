@@ -1,11 +1,24 @@
 import { FriendForm } from '@/features/friends/FriendForm';
+import { TransactionForm } from '@/features/friends/TransactionForm';
+import { SettleForm } from '@/features/friends/SettleForm';
+import { useAppData } from '@/data/useData';
+import { directNetFor } from '@/data/select';
 import type { QuickAddFlow } from './store';
 
 /** The form sheet for a quick-add flow. Each form opens itself and calls onClose when dismissed. */
 export function FormHost({ flow, onClose }: { flow: QuickAddFlow; onClose: () => void }) {
+  const data = useAppData();
   switch (flow?.type) {
     case 'newFriend':
       return <FriendForm onClose={onClose} />;
+    case 'txn': {
+      const friend = data.friends.find((f) => f.id === flow.friendId && !f.deletedAt);
+      return friend ? <TransactionForm key={flow.friendId} friend={friend} onClose={onClose} /> : null;
+    }
+    case 'settleFriend': {
+      const friend = data.friends.find((f) => f.id === flow.friendId && !f.deletedAt);
+      return friend ? <SettleForm key={flow.friendId} friend={friend} directNet={directNetFor(data, friend.id)} onClose={onClose} /> : null;
+    }
     default:
       return null;
   }

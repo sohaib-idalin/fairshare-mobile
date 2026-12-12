@@ -45,6 +45,8 @@ export interface Settings {
   rates: Record<string, string>;
   autoSync: boolean;
   deviceName: string;
+  /** Sort and filter choices on list screens, by key ("friends.sort"). */
+  lists: Record<string, string>;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -65,6 +67,7 @@ export const DEFAULT_SETTINGS: Settings = {
   rates: {},
   autoSync: true,
   deviceName: '',
+  lists: {},
 };
 
 const KEY = 'settings';
@@ -115,4 +118,11 @@ export const useSettings = create<SettingsState>()((set, get) => ({
 export function initSettings(): void {
   useSettings.getState().reload();
   setDisplayNameProvider(() => useSettings.getState().displayName || 'You');
+}
+
+/** A list screen's remembered choice, such as its sort order. */
+export function useListPref<T extends string>(key: string, fallback: T): [T, (v: T) => void] {
+  const value = useSettings((s) => s.lists[key]) as T | undefined;
+  const set = useSettings((s) => s.set);
+  return [value ?? fallback, (v: T) => set({ lists: { ...useSettings.getState().lists, [key]: v } })];
 }

@@ -50,6 +50,7 @@ export function QuickAddHost() {
       <PickerSheet
         ref={friendSheet}
         title="Add a transaction with"
+        onDismiss={() => useQuickAdd.getState().flow?.type === 'pickFriend' && close()}
         items={friends}
         searchPlaceholder="Search friends"
         onPick={(id) => {
@@ -71,6 +72,7 @@ export function QuickAddHost() {
       <PickerSheet
         ref={groupSheet}
         title="Add an expense to"
+        onDismiss={() => useQuickAdd.getState().flow?.type === 'pickGroup' && close()}
         items={groups}
         searchPlaceholder="Search groups"
         onPick={(id) => {
