@@ -4,6 +4,7 @@ name: Android APK
 # Repository secrets it reads:
 #   EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_ANON_KEY  sign-in and sync
 #   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD       release signing (key alias "fairshare")
+#   GOOGLE_SERVICES_JSON                                    Firebase config for push (the whole file)
 # Without the signing secrets it makes a test build signed with a throwaway
 # debug key, which has to be uninstalled before a release build goes on.
 on:
@@ -21,6 +22,7 @@ jobs:
       EXPO_PUBLIC_PUBLIC_ORIGIN: https://fair-share-lac.vercel.app
       KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       KEYSTORE_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,6 +34,14 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm ci
+      - name: Firebase config
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > google-services.json
+            node -e "JSON.parse(require('fs').readFileSync('google-services.json','utf8'))"
+          else
+            echo "::warning::No GOOGLE_SERVICES_JSON secret, so push notifications are off in this build."
+          fi
       - run: npx expo prebuild --platform android --no-install
       - name: Build
         working-directory: android
@@ -50,7 +60,7 @@ jobs:
           fi
           [ -n "$EXPO_PUBLIC_SUPABASE_URL" ] || echo "::warning::No Supabase secrets, so sign-in is off in this build."
           ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a "${SIGN[@]}"
-          rm -f "$RUNNER_TEMP/release.keystore"
+          rm -f "$RUNNER_TEMP/release.keystore" ../google-services.json
           VERSION=$(node -p "require('../app.json').expo.version")
           mv app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/FairShare-$VERSION-$KIND.apk"
       - uses: actions/upload-artifact@v4

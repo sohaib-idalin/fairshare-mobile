@@ -15,6 +15,7 @@ import {
   Inter_800ExtraBold,
 } from '@expo-google-fonts/inter';
 import { initAuth } from '@/cloud/auth';
+import { initPush } from '@/cloud/push';
 import { db } from '@/data/db';
 import { initSync } from '@/sync/controller';
 import { sqliteBackend } from '@/platform/sqlite-backend';
@@ -32,7 +33,10 @@ function useDatabase(): { ready: boolean; error: string | null } {
       .then(() => {
         setState({ ready: true, error: null });
         // Sign-in and sync start only once the data on the phone is loaded.
-        void initAuth().then(initSync);
+        void initAuth().then(() => {
+          initSync();
+          initPush();
+        });
       })
       .catch((e: unknown) => setState({ ready: false, error: e instanceof Error ? e.message : String(e) }));
   }, []);

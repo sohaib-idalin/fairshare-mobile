@@ -46,3 +46,6 @@ example
 /android
 /ios
 .env
+
+# Firebase config, written by the Android workflow from a secret
+google-services.json

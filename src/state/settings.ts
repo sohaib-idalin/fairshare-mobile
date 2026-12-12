@@ -49,6 +49,8 @@ export interface SettingsState {
   weekStart: 0 | 1 | 6;
   /** Sync after every change while signed in (off: only "Sync now"). */
   autoSync: boolean;
+  /** Push notifications on this phone (the server also needs its device row). */
+  pushEnabled: boolean;
   /** How this device is named in the account's device list. */
   deviceName: string;
   rates: Record<string, string>;
@@ -72,6 +74,7 @@ export const useSettings = create<SettingsState>()(
       reduceMotion: false,
       weekStart: 1,
       autoSync: true,
+      pushEnabled: false,
       deviceName: '',
       rates: {},
       set: (patch) => {

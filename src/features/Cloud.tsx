@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { signInWithGoogle, signOut, useAuth } from '@/cloud/auth';
+import { forgetThisDevice } from '@/cloud/push';
 import { isCloudConfigured } from '@/cloud/config';
 import type { Friend } from '@/domain/types';
 import { useSettings } from '@/state/settings';
@@ -106,7 +107,10 @@ export function AccountCard() {
       ) : null}
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         <Button style={{ flex: 1 }} kind="tonal" size="sm" label="Sync now" icon={<RefreshCw size={16} color={c.primary} />} busy={sync.state === 'syncing'} onPress={() => void run(syncNow)} />
-        <Button style={{ flex: 1 }} kind="ghost" size="sm" label="Sign out" icon={<LogOut size={16} color={c.fg} />} disabled={busy} onPress={() => void run(signOut)} />
+        <Button style={{ flex: 1 }} kind="ghost" size="sm" label="Sign out" icon={<LogOut size={16} color={c.fg} />} disabled={busy} onPress={() => void run(async () => {
+          await forgetThisDevice();
+          await signOut();
+        })} />
       </View>
     </Card>
   );

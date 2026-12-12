@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Switch, View } from 'react-native';
 import { ACCENTS, useSettings, type AccentPref, type ThemePref } from '@/state/settings';
 import { useTheme } from '@/theme/theme';
@@ -12,6 +13,9 @@ import { Text } from '@/ui/Text';
 import { CurrencyChips } from '@/features/rows';
 import { AccountCard } from '@/features/Cloud';
 import { isCloudConfigured } from '@/cloud/config';
+import { useAuth } from '@/cloud/auth';
+import { disablePush, enablePush, getPushPrefs, PUSH_PREFS, pushSupported, setPushPref, type PushPref } from '@/cloud/push';
+import { toast } from '@/ui/Toast';
 
 function Toggle({ label, hint, value, onChange }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void }) {
   const { c } = useTheme();
@@ -30,6 +34,72 @@ function Toggle({ label, hint, value, onChange }: { label: string; hint?: string
   );
 }
 
+/** Push on this phone, and which shared changes to hear about (same prefs as the web app). */
+function NotificationsCard() {
+  const user = useAuth((a) => a.user);
+  const enabled = useSettings((st) => st.pushEnabled);
+  const [busy, setBusy] = useState(false);
+  const [prefs, setPrefs] = useState<Record<PushPref, boolean> | null>(null);
+
+  useEffect(() => {
+    if (!enabled || !user) return;
+    let live = true;
+    getPushPrefs()
+      .then((p) => {
+        if (live) setPrefs(p);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [enabled, user]);
+
+  if (!pushSupported() || !user) return null;
+
+  const toggle = async (on: boolean) => {
+    setBusy(true);
+    try {
+      if (on) await enablePush();
+      else await disablePush();
+    } catch (e) {
+      toast(e instanceof Error && e.message ? e.message : 'Something went wrong. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const changePref = async (key: PushPref, on: boolean) => {
+    if (!prefs) return;
+    const before = prefs;
+    setPrefs({ ...prefs, [key]: on });
+    try {
+      await setPushPref(key, on);
+    } catch {
+      setPrefs(before);
+      toast('Couldn’t save that. Try again when you’re online.');
+    }
+  };
+
+  return (
+    <>
+      <SectionLabel>Notifications</SectionLabel>
+      <Card>
+        <Toggle
+          label="Notifications on this phone"
+          hint={busy ? 'One moment…' : 'When someone changes a shared friend or group'}
+          value={enabled}
+          onChange={(on) => void toggle(on)}
+        />
+        {enabled && prefs
+          ? PUSH_PREFS.map((p) => (
+              <Toggle key={p.key} label={p.label} hint={p.hint} value={prefs[p.key]} onChange={(on) => void changePref(p.key, on)} />
+            ))
+          : null}
+      </Card>
+    </>
+  );
+}
+
 export default function SettingsScreen() {
   const s = useSettings();
   const { c } = useTheme();
@@ -37,6 +107,7 @@ export default function SettingsScreen() {
     <Screen title="Settings">
       {isCloudConfigured() ? <SectionLabel>Account</SectionLabel> : null}
       <AccountCard />
+      <NotificationsCard />
       <SectionLabel>You</SectionLabel>
       <Card style={{ gap: space.md }}>
         <Field label="Your name" value={s.displayName} onChangeText={(t) => s.set({ displayName: t })} placeholder="You" />
