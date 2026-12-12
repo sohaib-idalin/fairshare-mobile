@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { FAB } from 'react-native-paper';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { db } from '@/data/db';
@@ -162,17 +163,14 @@ export default function GroupScreen() {
       </Screen>
       {tab === 'expenses' && !sel.active && expenses.length > 0 ? (
         <Animated.View style={{ position: 'absolute', right: space.lg, bottom: insets.bottom + space.lg }}>
-          <Pressable
-            accessibilityRole="button"
+          <FAB
+            label="Add expense"
             accessibilityLabel="Add expense"
             onPress={() => setAdding(true)}
-            android_ripple={{ color: 'rgba(255,255,255,0.18)', foreground: true }}
-            className="h-14 flex-row items-center gap-2 overflow-hidden rounded-[18px] bg-primary px-5"
-            style={{ shadowColor: c.shadow, shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 6 }}
-          >
-            <Plus size={22} color={c.primaryFg} />
-            <UIText className="font-semibold text-primary-fg">Add expense</UIText>
-          </Pressable>
+            icon={({ size, color }) => <Plus size={size} color={color} />}
+            color={c.primaryFg}
+            style={{ backgroundColor: c.primary, borderRadius: 16 }}
+          />
         </Animated.View>
       ) : null}
       <SelectionBar sel={sel} total={expenses.length} onSelectAll={() => sel.setAll(expenses.map((e) => e.id))}>

@@ -2,8 +2,7 @@ import type { ReactNode } from 'react';
 import { View, type AccessibilityRole } from 'react-native';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
-import { PressableScale } from './PressableScale';
-import { Text } from './Text';
+import { Chip as PaperChip } from 'react-native-paper';
 
 /** A rounded choice. `active` fills it with the brand colour. */
 export function Chip({
@@ -24,33 +23,24 @@ export function Chip({
   tone?: 'default' | 'soft';
 }) {
   const { c } = useTheme();
-  const fg = active ? (tone === 'soft' ? c.primary : c.primaryFg) : c.fg;
-  const bg = active ? (tone === 'soft' ? c.primarySoft : c.primary) : c.muted;
+  const fg = active ? c.primary : c.fg;
+  // Paper variant: a Material You filter chip (outlined, tonal when selected).
   return (
-    <PressableScale
+    <PaperChip
+      mode={active ? 'flat' : 'outlined'}
+      selected={!!active}
+      showSelectedCheck={false}
+      onPress={onPress}
       accessibilityRole={role}
       accessibilityState={role === 'checkbox' ? { checked: !!active } : { selected: !!active }}
       accessibilityLabel={accessibilityLabel ?? label}
-      onPress={onPress}
-      scaleTo={0.95}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        minHeight: 38,
-        paddingHorizontal: 13,
-        paddingVertical: 7,
-        borderRadius: 999,
-        backgroundColor: bg,
-        borderWidth: tone === 'soft' ? 1.5 : 0,
-        borderColor: active ? c.primary : 'transparent',
-      }}
+      {...(icon ? { icon: ({ color }: { color: string }) => (typeof icon === 'function' ? icon(active ? c.primary : color) : icon) } : {})}
+      style={{ backgroundColor: active ? c.primarySoft : 'transparent', borderColor: active ? c.primarySoft : c.border, borderRadius: 10 }}
+      textStyle={{ fontFamily: 'Inter_500Medium', fontSize: 13, color: fg, marginVertical: 6 }}
+      compact
     >
-      {typeof icon === 'function' ? icon(fg) : icon}
-      <Text variant="label" style={{ color: fg }} numberOfLines={1}>
-        {label}
-      </Text>
-    </PressableScale>
+      {label}
+    </PaperChip>
   );
 }
 

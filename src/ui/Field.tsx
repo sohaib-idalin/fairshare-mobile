@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { View, type TextInputProps } from 'react-native';
+import { HelperText, TextInput as PaperInput } from 'react-native-paper';
 import { useTheme } from '@/theme/theme';
-import { font, radius } from '@/theme/tokens';
+import { font } from '@/theme/tokens';
 import { Text } from './Text';
 import { evaluateToMinor, tryEvaluate } from '@/domain/calculator';
 import { formatMinor } from '@/domain/money';
@@ -13,41 +13,29 @@ export interface FieldProps extends TextInputProps {
   hint?: string | undefined;
 }
 
-/** A labelled text field; the label is the field's accessible name. */
-export function Field({ label, error, hint, style, onFocus, onBlur, ...rest }: FieldProps) {
+/** Paper variant: an outlined Material You text field with a floating label. */
+export function Field({ label, error, hint, style, ...rest }: FieldProps) {
   const { c } = useTheme();
-  const [focused, setFocused] = useState(false);
   return (
-    <View style={{ gap: 6 }}>
-      <Text variant="label" tone="muted">
-        {label}
-      </Text>
-      <TextInput
+    <View>
+      <PaperInput
+        mode="outlined"
+        label={label}
         accessibilityLabel={label}
-        placeholderTextColor={c.mutedFg}
-        {...rest}
-        onFocus={(e) => {
-          setFocused(true);
-          onFocus?.(e);
-        }}
-        onBlur={(e) => {
-          setFocused(false);
-          onBlur?.(e);
-        }}
-        style={[
-          styles.input,
-          { backgroundColor: c.input, color: c.fg, borderColor: error ? c.debt : focused ? c.ring : 'transparent' },
-          style,
-        ]}
+        error={!!error}
+        outlineColor={c.border}
+        outlineStyle={{ borderRadius: 12 }}
+        style={[{ backgroundColor: c.surface, fontFamily: font.regular, fontSize: 16 }, style] as never}
+        {...(rest as object)}
       />
       {error ? (
-        <Text variant="caption" tone="debt" accessibilityLiveRegion="polite">
+        <HelperText type="error" visible accessibilityLiveRegion="polite">
           {error}
-        </Text>
+        </HelperText>
       ) : hint ? (
-        <Text variant="caption" tone="muted">
+        <HelperText type="info" visible>
           {hint}
-        </Text>
+        </HelperText>
       ) : null}
     </View>
   );
@@ -78,29 +66,26 @@ export function AmountField({
   const preview = result && result.ok && isExpression ? `= ${formatMinor(evaluateToMinor(value, currency), currency)}` : null;
   const symbol = getCurrency(currency).code;
   return (
-    <View style={{ gap: 6 }}>
-      <Text variant="label" tone="muted">
-        {label}
-      </Text>
-      <View style={[styles.amountWrap, { backgroundColor: c.input, borderColor: error ? c.debt : 'transparent' }]}>
-        <TextInput
-          accessibilityLabel={label.includes(symbol) ? label : `${label} in ${symbol}`}
-          value={value}
-          onChangeText={onChangeText}
-          keyboardType="numbers-and-punctuation"
-          placeholder="0.00"
-          placeholderTextColor={c.mutedFg}
-          autoFocus={autoFocus ?? false}
-          style={[styles.amount, { color: c.fg }]}
-        />
-        <Text variant="bodyStrong" tone="muted">
-          {symbol}
-        </Text>
-      </View>
+    <View>
+      <PaperInput
+        mode="outlined"
+        label={label}
+        accessibilityLabel={label.includes(symbol) ? label : `${label} in ${symbol}`}
+        value={value}
+        onChangeText={onChangeText}
+        keyboardType="numbers-and-punctuation"
+        placeholder="0.00"
+        autoFocus={autoFocus ?? false}
+        error={!!error}
+        outlineColor={c.border}
+        outlineStyle={{ borderRadius: 12 }}
+        right={<PaperInput.Affix text={symbol} textStyle={{ fontFamily: font.semibold, color: c.mutedFg }} />}
+        style={{ backgroundColor: c.surface, fontFamily: font.bold, fontSize: 28, minHeight: 68 }}
+      />
       {error ? (
-        <Text variant="caption" tone="debt" accessibilityLiveRegion="polite">
+        <HelperText type="error" visible accessibilityLiveRegion="polite">
           {error}
-        </Text>
+        </HelperText>
       ) : preview ? (
         <Text variant="caption" tone="primary">
           {preview}
@@ -114,8 +99,3 @@ export function AmountField({
   );
 }
 
-const styles = StyleSheet.create({
-  input: { minHeight: 50, borderRadius: radius.md, paddingHorizontal: 14, fontFamily: font.regular, fontSize: 16, borderWidth: 2 },
-  amountWrap: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.md, paddingHorizontal: 16, borderWidth: 2, minHeight: 64 },
-  amount: { flex: 1, minWidth: 0, width: '100%', fontFamily: font.bold, fontSize: 28, paddingVertical: 8 },
-});

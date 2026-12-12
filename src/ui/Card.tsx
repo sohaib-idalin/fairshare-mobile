@@ -1,30 +1,28 @@
 import type { ReactNode } from 'react';
-import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { Surface, TouchableRipple } from 'react-native-paper';
 import { cn } from '@/lib/cn';
 import { useTheme } from '@/theme/theme';
 
-const CARD = 'rounded-lg border border-border/60 bg-surface';
-
-/** A tonal surface, the same as the web app's `.card`. */
+/** Paper variant: a Material You surface card, with a ripple when it can be tapped. */
 export function Card({ children, style, onPress, accessibilityLabel, className }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accessibilityLabel?: string; className?: string }) {
-  const { scheme } = useTheme();
-  if (onPress) {
-    return (
-      <Pressable
-        accessibilityRole="button"
-        onPress={onPress}
-        android_ripple={{ color: scheme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(15,20,40,0.06)', foreground: true }}
-        className={cn(CARD, 'overflow-hidden p-4 active:bg-muted/60', className)}
-        style={style}
-        {...(accessibilityLabel ? { accessibilityLabel } : {})}
-      >
-        {children}
-      </Pressable>
-    );
-  }
+  const { c, scheme } = useTheme();
+  const inner = <View className={cn('p-4', className)}>{children}</View>;
   return (
-    <View className={cn(CARD, 'p-4', className)} style={style}>
-      {children}
-    </View>
+    <Surface elevation={1} mode="flat" style={[{ borderRadius: 16, overflow: 'hidden', backgroundColor: c.surface }, style]}>
+      {onPress ? (
+        <TouchableRipple
+          accessibilityRole="button"
+          onPress={onPress}
+          borderless
+          rippleColor={scheme === 'dark' ? 'rgba(255,255,255,0.10)' : 'rgba(15,20,40,0.08)'}
+          {...(accessibilityLabel ? { accessibilityLabel } : {})}
+        >
+          {inner}
+        </TouchableRipple>
+      ) : (
+        inner
+      )}
+    </Surface>
   );
 }

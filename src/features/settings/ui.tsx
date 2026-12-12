@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Switch, View } from 'react-native';
+import { View } from 'react-native';
+import { Surface, Switch } from 'react-native-paper';
 import { signInWithGoogle, useAuth } from '@/cloud/auth';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
@@ -19,7 +20,7 @@ export function Panel({ title, children, danger, bare }: { title?: string | unde
           {title}
         </Text>
       ) : null}
-      {bare ? children : <View style={{ backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: c.border, overflow: 'hidden' }}>{children}</View>}
+      {bare ? children : <Surface elevation={1} mode="flat" style={{ backgroundColor: c.surface, borderRadius: radius.lg, overflow: 'hidden' }}>{children}</Surface>}
     </View>
   );
 }
@@ -59,7 +60,7 @@ export function SwitchLine({ icon, label, hint, value, onChange, first, disabled
   const { c } = useTheme();
   return (
     <Line icon={icon} label={label} hint={hint} first={first}>
-      <Switch accessibilityLabel={label} value={value} disabled={disabled} onValueChange={onChange} trackColor={{ true: c.primary, false: c.muted }} thumbColor="#fff" {...({ activeThumbColor: "#ffffff" } as object)} />
+      <Switch accessibilityLabel={label} value={value} disabled={!!disabled} onValueChange={onChange} />
     </Line>
   );
 }

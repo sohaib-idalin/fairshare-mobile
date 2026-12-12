@@ -1,10 +1,14 @@
 import { View, type ViewProps } from 'react-native';
+import { Surface } from 'react-native-paper';
 import { cn } from '@/lib/cn';
+import { useTheme } from '@/theme/theme';
 
-/**
- * A tonal surface, as on the web app: the tone does the separating, the faint
- * hairline only keeps white-on-near-white crisp in the light theme.
- */
-export function Card({ className, ...props }: ViewProps & { className?: string }) {
-  return <View className={cn('rounded-lg border border-border/60 bg-surface', className)} {...props} />;
+/** Paper variant: a Material You surface (tonal elevation 1, 16px corners). */
+export function Card({ className, children, style, ...props }: ViewProps & { className?: string }) {
+  const { c } = useTheme();
+  return (
+    <Surface elevation={1} mode="flat" style={[{ borderRadius: 16, backgroundColor: c.surface }, style]} {...(props as object)}>
+      <View className={cn(className)}>{children}</View>
+    </Surface>
+  );
 }

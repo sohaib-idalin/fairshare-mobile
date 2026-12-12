@@ -1,21 +1,9 @@
 import type { ComponentProps } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Tabs } from "expo-router";
-import Animated, {
-  Easing,
-  FadeIn,
-  FadeInDown,
-  FadeOut,
-  useAnimatedStyle,
-  withTiming,
-} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BlurView } from "expo-blur";
+import { BottomNavigation, FAB } from "react-native-paper";
 import { useTheme } from "@/theme/theme";
-import { radius } from "@/theme/tokens";
-import { PressableScale } from "@/ui/PressableScale";
-import { Text as AppText } from "@/ui/Text";
-import { Text } from "@/components/ui/text";
 import { useState } from "react";
 import {
   Activity,
@@ -27,6 +15,7 @@ import {
   UserPlus,
   Users,
   UsersRound,
+  X,
 } from "@/ui/Icon";
 import { haptic } from "@/ui/haptics";
 import { sfx } from "@/ui/sound";
@@ -39,7 +28,6 @@ type TabBarProps = Parameters<
   NonNullable<ComponentProps<typeof Tabs>["tabBar"]>
 >[0];
 
-const EASE = { duration: 220, easing: Easing.bezier(0.2, 0, 0, 1) };
 
 const ICONS: Record<string, typeof Home> = {
   index: Home,
@@ -66,207 +54,96 @@ function useUnreadActivity(): number {
   return count ?? 0;
 }
 
-function TabItem({
-  name,
-  focused,
-  onPress,
-  badge = 0,
-}: {
-  name: string;
-  focused: boolean;
-  onPress: () => void;
-  badge?: number;
-}) {
-  const { c, reduceMotion } = useTheme();
-  const Icon = ICONS[name] ?? Home;
-  const pill = useAnimatedStyle(() => ({
-    opacity: reduceMotion ? (focused ? 1 : 0) : withTiming(focused ? 1 : 0, EASE),
-    transform: [
-      {
-        scaleX: reduceMotion ? 1 : withTiming(focused ? 1 : 0.6, EASE),
-      },
-    ],
-  }));
-  return (
-    <PressableScale
-      accessibilityRole="tab"
-      accessibilityState={{ selected: focused }}
-      accessibilityLabel={
-        badge ? `${LABELS[name] ?? name}, ${badge} new` : (LABELS[name] ?? name)
-      }
-      onPress={onPress}
-      style={styles.item}
-    >
-      <View style={styles.iconWrap}>
-        <Animated.View
-          style={[
-            StyleSheet.absoluteFill,
-            { backgroundColor: c.primarySoft, borderRadius: radius.pill },
-            pill,
-          ]}
-        />
-        <View>
-          <Icon
-            size={22}
-            color={focused ? c.primary : c.mutedFg}
-            strokeWidth={focused ? 2.4 : 2}
-          />
-        </View>
-        {badge > 0 ? (
-          <View
-            style={[
-              styles.badge,
-              { backgroundColor: c.debt, borderColor: c.surface },
-            ]}
-          >
-            <AppText
-              variant="caption"
-              style={{
-                color: "#fff",
-                fontSize: 10,
-                lineHeight: 13,
-                fontWeight: "700",
-              }}
-            >
-              {badge > 9 ? "9+" : badge}
-            </AppText>
-          </View>
-        ) : null}
-      </View>
-      <AppText
-        variant="caption"
-        style={{ color: focused ? c.fg : c.mutedFg, fontSize: 12, fontFamily: focused ? "Inter_600SemiBold" : "Inter_500Medium" }}
-      >
-        {LABELS[name] ?? name}
-      </AppText>
-    </PressableScale>
-  );
-}
-
 /**
- * The "Add" button above the tab bar, as on the web app: a labelled pill that
- * opens the four quick actions stacked above it, over a dimmed page.
+ * Paper variant: the quick add button is a Material You FAB group, with the
+ * four quick actions above it over a dimmed page.
  */
 function QuickAddFab({ bottom }: { bottom: number }) {
   const { c } = useTheme();
   const quick = useQuickAdd((s) => s.open);
   const [open, setOpen] = useState(false);
-  const pick = (flow: Parameters<typeof quick>[0]) => {
-    setOpen(false);
-    quick(flow);
-  };
+  const icon = (I: typeof Home) =>
+    function FabIcon({ color, size }: { color: string; size: number }) {
+      return <I size={size} color={color} />;
+    };
   const actions = [
-    { label: "Add expense", hint: "Split a bill in a group", Icon: Receipt, flow: "pickGroup" as const },
-    { label: "Add transaction", hint: "Money between you and a friend", Icon: ArrowLeftRight, flow: "pickFriend" as const },
-    { label: "New friend", hint: "Someone to track a balance with", Icon: UserPlus, flow: "newFriend" as const },
-    { label: "New group", hint: "A trip, a flat, an event", Icon: UsersRound, flow: "newGroup" as const },
+    { label: "Add expense", Icon: Receipt, flow: "pickGroup" as const },
+    { label: "Add transaction", Icon: ArrowLeftRight, flow: "pickFriend" as const },
+    { label: "New friend", Icon: UserPlus, flow: "newFriend" as const },
+    { label: "New group", Icon: UsersRound, flow: "newGroup" as const },
   ];
   return (
-    <>
-      {open ? (
-        <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(140)} style={StyleSheet.absoluteFill} className="z-10">
-          <Pressable accessibilityLabel="Close quick add" onPress={() => setOpen(false)} className="flex-1 bg-scrim/50" />
-          <View className="absolute right-4 w-[272px] items-stretch gap-2.5" style={{ bottom: bottom + 72 }} accessibilityRole="menu">
-            {actions.map((a, i) => (
-              <Animated.View key={a.label} entering={FadeInDown.duration(200).delay((actions.length - 1 - i) * 30)}>
-                <Pressable
-                  accessibilityRole="menuitem"
-                  onPress={() => pick(a.flow)}
-                  android_ripple={{ color: "rgba(127,127,127,0.12)", foreground: true }}
-                  className="min-h-14 flex-row items-center gap-3 overflow-hidden rounded-2xl border border-border/50 bg-elevated py-2 pl-2 pr-5"
-                  style={{ elevation: 6, shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } }}
-                >
-                  <View className="h-10 w-10 items-center justify-center rounded-full bg-primary-soft">
-                    <a.Icon size={19} color={c.primary} />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-sm font-semibold">{a.label}</Text>
-                    <Text className="text-xs text-muted-fg">{a.hint}</Text>
-                  </View>
-                </Pressable>
-              </Animated.View>
-            ))}
-          </View>
-        </Animated.View>
-      ) : null}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={open ? "Close quick add" : "Quick add"}
-        accessibilityState={{ expanded: open }}
-        onPress={() => {
-          if (!open) {
-            haptic.light();
-            sfx.pop();
-          }
-          setOpen(!open);
-        }}
-        android_ripple={{ color: "rgba(255,255,255,0.2)", foreground: true }}
-        className={open ? "absolute right-4 z-20 h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-primary" : "absolute right-4 z-20 h-14 flex-row items-center justify-center gap-2 overflow-hidden rounded-[18px] bg-primary px-5"}
-        style={{ bottom, elevation: 6, shadowColor: c.primary, shadowOpacity: 0.4, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}
-      >
-        <View style={{ transform: [{ rotate: open ? "45deg" : "0deg" }] }}>
-          <Plus size={24} color={c.primaryFg} strokeWidth={2.4} />
-        </View>
-        {open ? null : <Text className="text-[15px] font-semibold text-primary-fg">Add</Text>}
-      </Pressable>
-    </>
+    <FAB.Group
+      open={open}
+      visible
+      label={open ? "" : "Add"}
+      icon={open ? icon(X) : icon(Plus)}
+      accessibilityLabel={open ? "Close quick add" : "Quick add"}
+      color={c.primaryFg}
+      fabStyle={{ backgroundColor: c.primary, borderRadius: 16 }}
+      style={{ paddingBottom: bottom - 16, paddingRight: 0 }}
+      backdropColor={c.scrim}
+      onStateChange={({ open: o }) => {
+        if (o) {
+          haptic.light();
+          sfx.pop();
+        }
+        setOpen(o);
+      }}
+      actions={actions.map((a) => ({
+        label: a.label,
+        accessibilityLabel: a.label,
+        icon: icon(a.Icon),
+        color: c.primary,
+        style: { backgroundColor: c.primarySoft },
+        labelTextColor: c.fg,
+        onPress: () => quick(a.flow),
+      }))}
+    />
   );
 }
 
 function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
-  const { c, scheme } = useTheme();
+  const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const unread = useUnreadActivity();
   const current = state.routes[state.index]?.name;
   const showFab = current !== "settings";
+  // Paper variant: Material You navigation bar.
   return (
     <>
-      {showFab ? (
-        <QuickAddFab bottom={Math.max(insets.bottom, 10) + 74} />
-      ) : null}
-      <View
-        style={[
-          styles.bar,
-          {
-            paddingBottom: Math.max(insets.bottom, 10),
-            borderTopColor: c.border,
-          },
-        ]}
-      >
-        <BlurView
-          intensity={40}
-          tint={scheme === "dark" ? "dark" : "light"}
-          style={StyleSheet.absoluteFill}
+      <View style={styles.bar}>
+        <BottomNavigation.Bar
+          navigationState={{
+            index: state.index,
+            routes: state.routes.map((r) => ({
+              key: r.key,
+              title: LABELS[r.name] ?? r.name,
+              name: r.name,
+              ...(r.name === "activity" && current !== "activity" && unread ? { badge: unread } : {}),
+            })),
+          }}
+          safeAreaInsets={{ bottom: insets.bottom }}
+          style={{ backgroundColor: c.surface, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border }}
+          activeIndicatorStyle={{ backgroundColor: c.primarySoft }}
+          activeColor={c.primary}
+          inactiveColor={c.mutedFg}
+          renderIcon={({ route, color }) => {
+            const I = ICONS[(route as { name?: string }).name ?? ""] ?? Home;
+            return <I size={22} color={color} />;
+          }}
+          getAccessibilityLabel={({ route }) => {
+            const r = route as { title?: string; badge?: number };
+            return r.badge ? `${r.title}, ${r.badge} new` : (r.title ?? "");
+          }}
+          onTabPress={({ route, preventDefault }) => {
+            const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+            if (event.defaultPrevented) preventDefault();
+            else if (state.routes[state.index]?.key !== route.key) navigateToTab(route.key);
+          }}
         />
-        <View
-          style={[
-            StyleSheet.absoluteFill,
-            { backgroundColor: c.surface, opacity: 0.88 },
-          ]}
-        />
-        <View style={styles.row} accessibilityRole="tablist">
-          {state.routes.map((route, i) => {
-            const focused = state.index === i;
-            return (
-              <TabItem
-                key={route.key}
-                name={route.name}
-                focused={focused}
-                badge={route.name === "activity" && !focused ? unread : 0}
-                onPress={() => {
-                  const event = emitter.emit({
-                    type: "tabPress",
-                    target: route.key,
-                    canPreventDefault: true,
-                  });
-                  if (!focused && !event.defaultPrevented)
-                    navigateToTab(route.key);
-                }}
-              />
-            );
-          })}
-        </View>
       </View>
+      {showFab ? <QuickAddFab bottom={Math.max(insets.bottom, 0) + 80} /> : null}
     </>
   );
 }
@@ -287,52 +164,5 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  bar: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    overflow: "hidden",
-  },
-  row: {
-    flexDirection: "row",
-    paddingTop: 8,
-    maxWidth: 640,
-    width: "100%",
-    alignSelf: "center",
-  },
-  item: { flex: 1, alignItems: "center", gap: 3 },
-  iconWrap: {
-    width: 60,
-    height: 32,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  fab: {
-    position: "absolute",
-    right: 20,
-    width: 58,
-    height: 58,
-    borderRadius: 20,
-    alignItems: "center",
-    justifyContent: "center",
-    elevation: 6,
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
-    zIndex: 3,
-  },
-  badge: {
-    position: "absolute",
-    top: -3,
-    right: 8,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 2,
-    paddingHorizontal: 3,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  bar: { position: "absolute", left: 0, right: 0, bottom: 0 },
 });

@@ -23,6 +23,7 @@ import { db } from "@/data/db";
 import { initSync } from "@/sync/controller";
 import { sqliteBackend } from "@/platform/sqlite-backend";
 import { ThemeProvider, useTheme } from "@/theme/theme";
+import { FairSharePaperProvider } from "@/theme/paper";
 import { ToastHost } from "@/ui/Toast";
 import { QuickAddHost } from "@/features/quickadd";
 import { Onboarding } from "@/features/Onboarding";
@@ -117,6 +118,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ThemeProvider>
+          <FairSharePaperProvider>
           {error ? (
             <View
               style={{
@@ -136,6 +138,7 @@ export default function RootLayout() {
           ) : (
             <Shell />
           )}
+          </FairSharePaperProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { StyleSheet, Switch, TextInput, View, type KeyboardTypeOptions } from 'react-native';
+import { StyleSheet, TextInput, View, type KeyboardTypeOptions } from 'react-native';
+import { Switch } from 'react-native-paper';
 import { useTheme } from '@/theme/theme';
 import { font, radius, space } from '@/theme/tokens';
 import { PressableScale } from './PressableScale';
@@ -86,16 +87,7 @@ export function SwitchRow({ label, hint, value, onChange, disabled }: { label: s
           </Text>
         ) : null}
       </View>
-      <Switch
-        accessibilityLabel={label}
-        value={value}
-        onValueChange={onChange}
-        disabled={!!disabled}
-        trackColor={{ true: c.primary, false: c.border }}
-        thumbColor={c.surface}
-        // react-native-web paints the thumb teal unless told otherwise.
-        {...({ activeThumbColor: '#ffffff' } as object)}
-      />
+      <Switch accessibilityLabel={label} value={value} onValueChange={onChange} disabled={!!disabled} />
     </View>
   );
 }

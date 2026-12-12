@@ -1,74 +1,73 @@
-import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, type PressableProps } from 'react-native';
-import { cva, type VariantProps } from 'class-variance-authority';
+import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
+import { Button as PaperButton } from 'react-native-paper';
+import { View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import { cn } from '@/lib/cn';
 import { useTheme } from '@/theme/theme';
-import { TextClassContext } from './text';
 
 /*
- * The web app's emphasis ladder: primary (filled) for the one action you are
- * meant to take next, tonal for strong secondary ones, secondary and outline
- * for the rest, ghost for toolbar actions. Full pills.
+ * Paper variant: a Material You button. Children stay as on the NativeWind
+ * version (an icon element and a Text), so screens don't change: the icon is
+ * re-coloured by Paper and the Text becomes the label.
  */
-export const buttonVariants = cva('flex-row items-center justify-center rounded-full', {
-  variants: {
-    variant: {
-      primary: 'bg-primary',
-      tonal: 'bg-primary-soft',
-      secondary: 'bg-muted',
-      outline: 'border border-border',
-      ghost: '',
-      danger: 'bg-debt',
-    },
-    size: {
-      sm: 'h-9 gap-1.5 px-3.5',
-      md: 'h-11 gap-2 px-5',
-      lg: 'h-12 gap-2 px-6',
-      icon: 'h-11 w-11',
-    },
-  },
-  defaultVariants: { variant: 'primary', size: 'md' },
-});
+export type ButtonVariant = 'primary' | 'tonal' | 'secondary' | 'outline' | 'ghost' | 'danger';
 
-const textVariants = cva('font-semibold', {
-  variants: {
-    variant: {
-      primary: 'text-primary-fg',
-      tonal: 'text-primary',
-      secondary: 'text-fg',
-      outline: 'text-fg',
-      ghost: 'text-fg',
-      danger: 'text-white',
-    },
-    size: { sm: 'text-sm', md: 'text-sm', lg: 'text-[15px]', icon: 'text-sm' },
-  },
-  defaultVariants: { variant: 'primary', size: 'md' },
-});
-
-export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>['variant']>;
-
-export interface ButtonProps extends Omit<PressableProps, 'children'>, VariantProps<typeof buttonVariants> {
+export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
+  variant?: ButtonVariant | null;
+  size?: 'sm' | 'md' | 'lg' | 'icon' | null;
   className?: string;
   loading?: boolean;
+  style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }
 
-export function Button({ variant, size, className, loading, disabled, children, ...props }: ButtonProps) {
-  const { c, scheme } = useTheme();
-  const off = !!(disabled || loading);
-  const onFill = variant === 'primary' || variant === 'danger' || variant == null;
-  return (
-    <TextClassContext.Provider value={textVariants({ variant, size })}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: off, busy: !!loading }}
-        disabled={off}
-        android_ripple={{ color: onFill ? 'rgba(255,255,255,0.18)' : scheme === 'dark' ? 'rgba(255,255,255,0.10)' : 'rgba(15,20,40,0.08)', foreground: true }}
-        className={cn(buttonVariants({ variant, size }), 'overflow-hidden', off && 'opacity-50', 'web:active:opacity-80', className)}
-        {...props}
-      >
-        {loading ? <ActivityIndicator size="small" color={onFill ? c.primaryFg : c.primary} /> : children}
-      </Pressable>
-    </TextClassContext.Provider>
+function split(children: ReactNode): { icon: ReactElement<{ color?: string; size?: number }> | null; label: string } {
+  let icon: ReactElement<{ color?: string; size?: number }> | null = null;
+  let label = '';
+  Children.forEach(children, (ch) => {
+    if (typeof ch === 'string' || typeof ch === 'number') label += String(ch);
+    else if (isValidElement(ch)) {
+      const inner = (ch.props as { children?: unknown }).children;
+      if (typeof inner === 'string' || typeof inner === 'number') label += String(inner);
+      else if (Array.isArray(inner) && inner.every((x) => typeof x === 'string' || typeof x === 'number')) label += inner.join('');
+      else icon = ch as ReactElement<{ color?: string; size?: number }>;
+    }
+  });
+  return { icon, label };
+}
+
+const MODE = {
+  primary: 'contained',
+  tonal: 'contained-tonal',
+  secondary: 'outlined',
+  outline: 'outlined',
+  ghost: 'text',
+  danger: 'contained',
+} as const;
+
+export function Button({ variant, size, className, loading, disabled, children, onPress, onLongPress, accessibilityHint, accessibilityLabel, style }: ButtonProps) {
+  const { c } = useTheme();
+  const v = variant ?? 'primary';
+  const { icon, label } = split(children);
+  const button = (
+    <PaperButton
+      mode={MODE[v]}
+      compact={size === 'sm'}
+      loading={!!loading}
+      disabled={!!disabled || !!loading}
+      {...(onPress ? { onPress: (e) => onPress(e) } : {})}
+      {...(onLongPress ? { onLongPress: (e) => onLongPress(e) } : {})}
+      {...(accessibilityHint ? { accessibilityHint } : {})}
+      {...(accessibilityLabel ? { accessibilityLabel } : {})}
+      {...(v === 'danger' ? { buttonColor: c.debt, textColor: '#ffffff' } : {})}
+      {...(v === 'secondary' || v === 'ghost' || v === 'outline' ? { textColor: v === 'ghost' ? c.fg : c.primary } : {})}
+      {...(icon ? { icon: ({ color, size: s }: { color: string; size: number }) => cloneElement(icon!, { color, size: s }) } : {})}
+      style={style}
+      contentStyle={{ height: size === 'lg' ? 48 : size === 'sm' ? 36 : 44, paddingHorizontal: size === 'sm' ? 4 : 8 }}
+      labelStyle={{ fontFamily: 'Inter_600SemiBold', fontSize: 14, letterSpacing: 0.1, marginVertical: 0 }}
+    >
+      {label}
+    </PaperButton>
   );
+  // Paper parts don't read NativeWind classes, so layout classes go on a wrapper.
+  return className ? <View className={cn(className)}>{button}</View> : button;
 }
