@@ -4,6 +4,8 @@
 set -u
 APK="$1"
 OUT="$2"
+APP_ID="${APP_ID:-com.sohaibidalin.fairshare}"
+FLOWS="${FLOWS:-.maestro}"
 mkdir -p "$OUT"
 export PATH="$HOME/.maestro/bin:$PATH"
 
@@ -13,34 +15,34 @@ if ! adb install -r "$APK" > "$OUT/install.txt" 2>&1; then
   echo "::error title=Install::$(tr '\n' ' ' < "$OUT/install.txt" | cut -c1-400)"
   exit 1
 fi
-echo "::notice title=Install::APK installed ($(adb shell dumpsys package com.sohaibidalin.fairshare | grep -m1 primaryCpuAbi | tr -d ' '))"
+echo "::notice title=Install::APK installed ($(adb shell dumpsys package $APP_ID | grep -m1 primaryCpuAbi | tr -d ' '))"
 adb logcat -c
 
 # Start the app once and check it is still running, with the reason if not.
-adb shell monkey -p com.sohaibidalin.fairshare -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
+adb shell monkey -p $APP_ID -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
 sleep 20
-if adb shell pidof com.sohaibidalin.fairshare > /dev/null; then
+if adb shell pidof $APP_ID > /dev/null; then
   echo "::notice title=Launch::the app is running"
 else
   why=$(adb logcat -d | grep -E 'Fatal signal|AndroidRuntime|FATAL|linker|dlopen|UnsatisfiedLink|SIGILL|SIGSEGV|abort|fairshare' | head -n 12 | tr '\n' ' ' | cut -c1-900)
   echo "::error title=Launch::the app closed by itself: $why"
 fi
-adb shell am force-stop com.sohaibidalin.fairshare
+adb shell am force-stop $APP_ID
 
 # What the screen shows right now: every text and accessibility label, in order.
 screen_texts() {
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
   adb pull /sdcard/ui.xml "$OUT/$1-ui.xml" > /dev/null 2>&1
   texts=$(grep -oE '(text|content-desc)="[^"]+"' "$OUT/$1-ui.xml" | sed -E 's/^[a-z-]+="//; s/"$//' | awk '!seen[$0]++' | tr '\n' '|' | cut -c1-1500)
-  running=no; adb shell pidof com.sohaibidalin.fairshare > /dev/null && running=yes
+  running=no; adb shell pidof $APP_ID > /dev/null && running=yes
   front=$(adb shell dumpsys window | grep -m1 -E 'mCurrentFocus' | sed -E 's/.*\{[^ ]+ [^ ]+ //; s/\}.*//')
-  why=$(adb logcat -d | grep -E 'Fatal signal|FATAL EXCEPTION|E AndroidRuntime|E ReactNativeJS|Process com.sohaibidalin.fairshare .* has died|ANR in' | tail -n 6 | tr '\n' ' ' | cut -c1-700)
+  why=$(adb logcat -d | grep -E "Fatal signal|FATAL EXCEPTION|E AndroidRuntime|E ReactNativeJS|Process $APP_ID .* has died|ANR in" | tail -n 6 | tr '\n' ' ' | cut -c1-700)
   echo "::notice title=$1 screen::app running: $running, in front: $front | $texts"
   [ -n "$why" ] && echo "::notice title=$1 log::$why"
 }
 
 failed=0
-for flow in .maestro/*.yaml; do
+for flow in "$FLOWS"/*.yaml; do
   name=$(basename "$flow" .yaml)
   if maestro test --test-output-dir "$OUT" "$flow" > "$OUT/$name.log" 2>&1; then
     echo "::notice title=$name::passed"

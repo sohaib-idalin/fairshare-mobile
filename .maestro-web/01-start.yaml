@@ -1,0 +1,18 @@
+# Opens the app fresh, skips the welcome screens and loads the demo data.
+appId: com.sohaibidalin.fairshare.web
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Skip"
+    timeout: 90000
+- takeScreenshot: 01-welcome
+- tapOn: "Skip"
+- extendedWaitUntil:
+    visible: ".*Try a demo.*"
+    timeout: 20000
+- tapOn: ".*Try a demo.*"
+- extendedWaitUntil:
+    visible: "Overall balance"
+    timeout: 30000
+- takeScreenshot: 02-home-demo

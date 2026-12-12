@@ -1,0 +1,24 @@
+# Visits each main section and opens a friend and a group.
+appId: com.sohaibidalin.fairshare.web
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Overall balance"
+    timeout: 60000
+- tapOn: "Friends"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 03-friends
+- tapOn: "Groups"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 04-groups
+- tapOn: "Activity"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 05-activity
+- tapOn: "Your profile and settings"
+- extendedWaitUntil:
+    visible: ".*Add demo data.*"
+    timeout: 15000
+- takeScreenshot: 06-settings

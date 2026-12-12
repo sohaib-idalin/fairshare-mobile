@@ -13,13 +13,16 @@ on:
       which:
         description: Which APK to test
         type: choice
-        options: [both, main, paper]
+        options: [both, main, paper, web]
         default: both
       main_run_id:
         description: Run id of the Android APK run that built the NativeWind APK
         default: ''
       paper_run_id:
         description: Run id of the Android APK run that built the Paper APK
+        default: ''
+      web_run_id:
+        description: Run id of the "Android app (old web app)" run (emulator build), for which=web
         default: ''
 
 permissions:
@@ -31,23 +34,31 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [main, paper]
+        variant: [main, paper, web]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - name: Skip unless chosen
         id: pick
         run: |
-          if [ "${{ inputs.which }}" = both ] || [ "${{ inputs.which }}" = "${{ matrix.variant }}" ]; then echo "run=1" >> "$GITHUB_OUTPUT"; fi
+          if [ "${{ inputs.which }}" = "${{ matrix.variant }}" ] || { [ "${{ inputs.which }}" = both ] && [ "${{ matrix.variant }}" != web ]; }; then echo "run=1" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
         if: steps.pick.outputs.run
       - name: Built APK
-        if: steps.pick.outputs.run && (matrix.variant == 'paper' && inputs.paper_run_id || matrix.variant == 'main' && inputs.main_run_id)
+        if: steps.pick.outputs.run && matrix.variant != 'web' && (matrix.variant == 'paper' && inputs.paper_run_id || matrix.variant == 'main' && inputs.main_run_id)
         uses: actions/download-artifact@v4
         with:
           name: FairShare-apk
           path: built-apk
           run-id: ${{ matrix.variant == 'paper' && inputs.paper_run_id || inputs.main_run_id }}
+          github-token: ${{ github.token }}
+      - name: Built web APK
+        if: steps.pick.outputs.run && matrix.variant == 'web'
+        uses: actions/download-artifact@v4
+        with:
+          name: FairShare-web-apk
+          path: built-apk
+          run-id: ${{ inputs.web_run_id }}
           github-token: ${{ github.token }}
       - name: Pick the APK
         if: steps.pick.outputs.run
@@ -83,6 +94,9 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash .github/scripts/apk-test.sh "$APK" "screens-${{ matrix.variant }}"
+        env:
+          APP_ID: ${{ matrix.variant == 'web' && 'com.sohaibidalin.fairshare.web' || 'com.sohaibidalin.fairshare' }}
+          FLOWS: ${{ matrix.variant == 'web' && '.maestro-web' || '.maestro' }}
       - uses: actions/upload-artifact@v4
         if: always() && steps.pick.outputs.run
         with:
