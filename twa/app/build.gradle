@@ -1,0 +1,44 @@
+// FairShare's Android app: the live web app (fair-share-lac.vercel.app) opened
+// full screen in Chrome as a Trusted Web Activity. Google sign-in, offline use
+// and notifications work as they do in Chrome. The address bar is hidden once
+// the site's /.well-known/assetlinks.json lists this app's signing key.
+plugins {
+    id 'com.android.application'
+}
+
+def host = 'fair-share-lac.vercel.app'
+
+android {
+    namespace 'com.sohaibidalin.fairshare.web'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.sohaibidalin.fairshare.web'
+        minSdk 21
+        targetSdk 35
+        versionCode((project.findProperty('versionCode') ?: '1') as int)
+        versionName '0.6.0'
+        manifestPlaceholders = [
+            hostName  : host,
+            defaultUrl: "https://${host}/",
+            // "customtabs" opens the app in Chrome (the real thing). The emulator
+            // test build uses "webview", because the test emulator has no Chrome.
+            fallback  : (project.findProperty('fallback') ?: 'customtabs'),
+        ]
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}
