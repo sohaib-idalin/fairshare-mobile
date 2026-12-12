@@ -1,28 +1,30 @@
 import type { ReactNode } from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { cn } from '@/lib/cn';
 import { useTheme } from '@/theme/theme';
-import { radius } from '@/theme/tokens';
-import { PressableScale } from './PressableScale';
 
-export function Card({ children, style, onPress, accessibilityLabel }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accessibilityLabel?: string }) {
-  const { c, scheme } = useTheme();
-  const base: ViewStyle = {
-    backgroundColor: c.surface,
-    borderRadius: radius.lg,
-    borderWidth: scheme === 'dark' ? 1 : 0,
-    borderColor: c.border,
-    shadowColor: c.shadow,
-    shadowOpacity: scheme === 'dark' ? 0 : 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: scheme === 'dark' ? 0 : 1,
-  };
+const CARD = 'rounded-lg border border-border/60 bg-surface';
+
+/** A tonal surface, the same as the web app's `.card`. */
+export function Card({ children, style, onPress, accessibilityLabel, className }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accessibilityLabel?: string; className?: string }) {
+  const { scheme } = useTheme();
   if (onPress) {
     return (
-      <PressableScale onPress={onPress} scaleTo={0.985} style={[base, style]} {...(accessibilityLabel ? { accessibilityLabel } : {})}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={onPress}
+        android_ripple={{ color: scheme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(15,20,40,0.06)', foreground: true }}
+        className={cn(CARD, 'overflow-hidden p-4 active:bg-muted/60', className)}
+        style={style}
+        {...(accessibilityLabel ? { accessibilityLabel } : {})}
+      >
         {children}
-      </PressableScale>
+      </Pressable>
     );
   }
-  return <View style={[base, style]}>{children}</View>;
+  return (
+    <View className={cn(CARD, 'p-4', className)} style={style}>
+      {children}
+    </View>
+  );
 }

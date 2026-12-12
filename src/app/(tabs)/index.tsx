@@ -1,127 +1,165 @@
-import { motion } from '@/ui/motion';
 import { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
-import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
-import { LinearGradient } from 'expo-linear-gradient';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { seedDemo } from '@/data/dataio';
 import { activeFriends, allPeopleBalances, overallTotals } from '@/data/select';
 import type { AppData } from '@/data/useData';
+import { useAppData } from '@/data/useData';
+import { formatMinor } from '@/domain/money';
 import { convertMapTo } from '@/domain/rates';
 import { getCategory } from '@/shared/lib/categories';
-import { humaneDate, relativeTime } from '@/shared/lib/dates';
-import { useAppData } from '@/data/useData';
+import { humaneDate } from '@/shared/lib/dates';
 import { greeting, todayLabel } from '@/shared/lib/greeting';
+import { cn } from '@/lib/cn';
 import { useSettings } from '@/state/settings';
 import { useTheme } from '@/theme/theme';
-import { radius, space } from '@/theme/tokens';
-import { Button } from '@/ui/Button';
+import { Avatar } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { IconCircle, Row } from '@/components/ui/row';
+import { SectionHeading } from '@/components/ui/section';
+import { Text } from '@/components/ui/text';
 import { Empty } from '@/ui/Empty';
-import { ArrowLeftRight, CategoryIcon, ChevronRight, HandCoins, Receipt, Search, Sparkles, TrendingUp, UserPlus, UsersRound } from '@/ui/Icon';
-import { Amount, CountUpAmount, formatSigned } from '@/ui/Money';
-import { PressableScale } from '@/ui/PressableScale';
-import { IconButton, Screen, SectionLabel } from '@/ui/Screen';
+import { ArrowLeftRight, CategoryIcon, ChevronRight, HandCoins, Receipt, Search, Sparkles, TrendingUp, UserPlus, UsersRound, Wallet } from '@/ui/Icon';
+import { formatSigned } from '@/ui/Money';
+import { IconButton, Screen } from '@/ui/Screen';
 import { Bone, ListSkeleton } from '@/ui/Skeleton';
-import { Text } from '@/ui/Text';
 import { toast } from '@/ui/Toast';
 import { AndroidAppCard } from '@/features/AndroidApp';
 import { useQuickAdd } from '@/features/quickadd';
-import { BalanceRow } from '@/features/rows';
 
-function Hero() {
-  const data = useAppData();
-  const { c, reduceMotion } = useTheme();
-  const { defaultCurrency, convertTotals, rates } = useSettings();
-  if (!data) return null;
-  const t = overallTotals(data);
-  const currencies = Object.keys(t.net).filter((k) => (t.net[k] ?? 0) !== 0 || (t.owed[k] ?? 0) !== 0 || (t.owe[k] ?? 0) !== 0);
-  // With several currencies and "converted totals" on, show one approximate
-  // figure in the default currency instead of picking one currency.
-  const converted = convertTotals && currencies.some((k) => k !== defaultCurrency);
-  const main = converted || currencies.includes(defaultCurrency) || !currencies.length ? defaultCurrency : currencies[0]!;
-  const net = converted ? convertMapTo(t.net, defaultCurrency, rates).total : (t.net[main] ?? 0);
-  const owed = converted ? convertMapTo(t.owed, defaultCurrency, rates).total : (t.owed[main] ?? 0);
-  const owe = converted ? convertMapTo(t.owe, defaultCurrency, rates).total : (t.owe[main] ?? 0);
-  const others = converted ? [] : currencies.filter((x) => x !== main);
-  const share = owed + Math.abs(owe) > 0 ? owed / (owed + Math.abs(owe)) : 0.5;
+function Money({ minor, currency, className, signed = true }: { minor: number; currency: string; className?: string; signed?: boolean }) {
+  const round = useSettings((s) => s.roundBalances);
+  const v = round ? Math.round(minor / 100) * 100 : minor;
+  const tone = !signed ? 'text-fg' : v > 0 ? 'text-credit' : v < 0 ? 'text-debt' : 'text-muted-fg';
   return (
-    <Animated.View entering={motion(FadeInUp.springify().damping(16), reduceMotion)}>
-      <LinearGradient colors={[c.primary, c.primarySoft]} start={{ x: 0, y: 0 }} end={{ x: 1.2, y: 1.4 }} style={{ borderRadius: radius.xl, padding: space.xl, gap: space.sm }}>
-        <Text variant="label" tone="onPrimary" style={{ opacity: 0.85 }}>
-          {net > 0 ? 'Overall, you’re owed' : net < 0 ? 'Overall, you owe' : 'You’re all square'}
-        </Text>
-        <View style={{ backgroundColor: c.surface, alignSelf: 'flex-start', borderRadius: radius.lg, paddingHorizontal: space.lg, paddingVertical: space.sm }}>
-          <CountUpAmount minor={net} currency={main} />
-        </View>
-        <View
-          accessible
-          accessibilityLabel={`${Math.round(share * 100)} percent of open balances is owed to you`}
-          style={{ height: 6, borderRadius: 3, backgroundColor: c.debt, overflow: 'hidden', marginTop: space.xs, opacity: owed || owe ? 1 : 0.35 }}
-        >
-          <View style={{ width: `${share * 100}%`, height: '100%', backgroundColor: c.credit }} />
-        </View>
-        <View style={{ flexDirection: 'row', gap: space.lg, flexWrap: 'wrap' }}>
-          <Text variant="caption" tone="onPrimary">
-            Owed to you {formatSigned(owed, main)}
-          </Text>
-          <Text variant="caption" tone="onPrimary">
-            You owe {formatSigned(Math.abs(owe), main)}
-          </Text>
-        </View>
-        {converted ? (
-          <Text variant="caption" tone="onPrimary" style={{ opacity: 0.85 }}>
-            About, at current rates
-          </Text>
-        ) : others.length ? (
-          <Text variant="caption" tone="onPrimary" style={{ opacity: 0.85 }}>
-            Also {others.map((cur) => formatSigned(t.net[cur] ?? 0, cur, true)).join(' · ')}
-          </Text>
-        ) : null}
-      </LinearGradient>
-    </Animated.View>
+    <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} className={cn('font-semibold', tone, className)} style={{ fontVariant: ['tabular-nums'] }}>
+      {signed ? formatSigned(v, currency) : formatMinor(v, currency)}
+    </Text>
   );
 }
 
-function Quick({ icon, label, onPress, i }: { icon: React.ReactNode; label: string; onPress: () => void; i: number }) {
-  const { c, reduceMotion } = useTheme();
+/** The overall balance, as on the web app: a soft tinted panel, the figure in the money colour. */
+function Hero() {
+  const data = useAppData();
+  const { defaultCurrency, convertTotals, rates } = useSettings();
+  if (!data) return null;
+  const t = overallTotals(data);
+  const netEntries = Object.entries(t.net).filter(([, v]) => v !== 0);
+  const converted = convertMapTo(t.net, defaultCurrency, rates);
+  const hasForeign = netEntries.length > 1 || (netEntries[0]?.[0] ?? defaultCurrency) !== defaultCurrency;
+  const owedTotal = convertMapTo(t.owed, defaultCurrency, rates).total;
+  const oweTotal = Math.abs(convertMapTo(t.owe, defaultCurrency, rates).total);
+  const list = (m: Record<string, number>) =>
+    Object.entries(m).filter(([, v]) => v !== 0).map(([cur, v]) => formatMinor(Math.abs(v), cur, undefined, { signDisplay: 'never' })).join(' · ');
+  const caption = (minor: number) => (minor > 0 ? 'in your favour' : minor < 0 ? 'you owe overall' : '');
   return (
-    <Animated.View entering={motion(FadeInDown.delay(80 + i * 50).springify().damping(16), reduceMotion)} style={{ flex: 1 }}>
-      <PressableScale accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={{ backgroundColor: c.surface, borderRadius: radius.lg, paddingVertical: space.md, alignItems: 'center', gap: space.xs }}>
-        <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center' }}>{icon}</View>
-        <Text variant="caption" numberOfLines={1}>
-          {label}
-        </Text>
-      </PressableScale>
-    </Animated.View>
+    <View accessibilityLabel="Overall balance" className="overflow-hidden rounded-xl border border-primary/15 bg-primary-soft/30 p-5">
+      <Text className="text-label font-semibold text-primary">Overall balance</Text>
+      {netEntries.length === 0 ? (
+        <Text className="mt-1 text-3xl font-extrabold text-muted-fg">All settled up</Text>
+      ) : convertTotals ? (
+        <View className="mt-1">
+          <View className="flex-row items-baseline gap-2">
+            {hasForeign ? <Text className="text-2xl font-bold text-muted-fg">≈</Text> : null}
+            <Money minor={converted.total} currency={defaultCurrency} className="text-4xl font-extrabold leading-[44px]" />
+          </View>
+          {caption(converted.total) ? <Text className="mt-0.5 text-sm text-muted-fg">{caption(converted.total)}</Text> : null}
+          {hasForeign ? (
+            <View className="mt-1 flex-row flex-wrap gap-x-3">
+              {netEntries.map(([cur, v]) => (
+                <Money key={cur} minor={v} currency={cur} className="text-xs" />
+              ))}
+            </View>
+          ) : null}
+        </View>
+      ) : (
+        <View className="mt-1 gap-1">
+          {netEntries.map(([cur, v]) => (
+            <View key={cur}>
+              <Money minor={v} currency={cur} className="text-4xl font-extrabold leading-[44px]" />
+              {caption(v) ? <Text className="mt-0.5 text-sm text-muted-fg">{caption(v)}</Text> : null}
+            </View>
+          ))}
+        </View>
+      )}
+      <BalanceMeter owed={owedTotal} owe={oweTotal} />
+      <View className="mt-3 flex-row gap-2">
+        {[
+          { label: 'Owed to you', value: list(t.owed), tone: 'text-credit' },
+          { label: 'You owe', value: list(t.owe), tone: 'text-debt' },
+        ].map((x) => (
+          <Pressable
+            key={x.label}
+            accessibilityRole="button"
+            accessibilityLabel={`${x.label} ${x.value || 'nothing'}`}
+            onPress={() => router.navigate('/friends')}
+            className="min-w-0 flex-1 rounded-lg bg-surface/70 p-3 active:bg-surface"
+          >
+            <Text className="text-[13px] font-medium text-muted-fg">{x.label}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} className={cn('mt-0.5 font-bold', x.tone)}>
+              {x.value || '—'}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** Green for what you're owed, red for what you owe, side by side. */
+function BalanceMeter({ owed, owe }: { owed: number; owe: number }) {
+  const total = owed + owe;
+  if (total <= 0) return <View className="mt-4 h-1.5 rounded-full bg-muted" />;
+  const share = owed / total;
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${Math.round(share * 100)}% of what's outstanding is owed to you`}
+      className="mt-4 h-1.5 flex-row gap-1"
+    >
+      {owed > 0 ? <View className="h-full rounded-full bg-credit" style={{ flex: share }} /> : null}
+      {owe > 0 ? <View className="h-full rounded-full bg-debt" style={{ flex: 1 - share }} /> : null}
+    </View>
+  );
+}
+
+/** A compact tile: an icon over a one-word label. */
+function QuickAction({ icon, label, title, onPress }: { icon: React.ReactNode; label: string; title: string; onPress: () => void }) {
+  const { scheme } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      onPress={onPress}
+      android_ripple={{ color: scheme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(15,20,40,0.06)', foreground: true }}
+      className="h-[72px] flex-1 items-center justify-center gap-1.5 overflow-hidden rounded-xl border border-border bg-surface px-1 active:bg-muted/60"
+    >
+      <View className="h-8 w-8 items-center justify-center rounded-lg bg-primary-soft">{icon}</View>
+      <Text numberOfLines={1} className="text-[11px] leading-[13px] font-medium text-muted-fg">
+        {label}
+      </Text>
+    </Pressable>
   );
 }
 
 function AttentionChip({ label, tone, onPress }: { label: string; tone: 'credit' | 'debt'; onPress: () => void }) {
   const { c } = useTheme();
+  const col = tone === 'credit' ? c.credit : c.debt;
   return (
-    <PressableScale
+    <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, backgroundColor: tone === 'credit' ? c.creditSoft : c.debtSoft, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: space.sm }}
+      className={cn(
+        'min-h-11 flex-row items-center gap-2 rounded-full border px-3.5 py-2',
+        tone === 'credit' ? 'border-credit/30 bg-credit-soft' : 'border-debt/30 bg-debt-soft',
+      )}
     >
-      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: tone === 'credit' ? c.credit : c.debt }} />
-      <Text variant="label" tone={tone}>
-        {label}
-      </Text>
-      <ChevronRight size={14} color={tone === 'credit' ? c.credit : c.debt} />
-    </PressableScale>
-  );
-}
-
-function SeeAll({ onPress }: { onPress: () => void }) {
-  const { c } = useTheme();
-  return (
-    <PressableScale accessibilityRole="button" accessibilityLabel="See all" onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.xs, paddingLeft: space.sm }}>
-      <Text variant="label" tone="primary">
-        See all
-      </Text>
-      <ChevronRight size={15} color={c.primary} />
-    </PressableScale>
+      <Sparkles size={14} color={col} />
+      <Text className={cn('text-sm font-medium', tone === 'credit' ? 'text-credit' : 'text-debt')}>{label}</Text>
+      <ChevronRight size={14} color={col} />
+    </Pressable>
   );
 }
 
@@ -145,7 +183,7 @@ function recentActivity(data: AppData, color: string): Recent[] {
     items.push({
       id: t.id,
       title: friend.name,
-      subtitle: t.type === 'give' ? 'You paid' : t.type === 'receive' ? 'You received' : 'Settlement',
+      subtitle: `${t.type === 'give' ? 'You paid' : t.type === 'receive' ? 'You received' : 'Settlement'} · ${humaneDate(t.occurredOn)}`,
       ts: t.updatedAt,
       icon: t.type === 'settlement' ? <HandCoins size={18} color={color} /> : <ArrowLeftRight size={18} color={color} />,
       amount: t.amountMinor,
@@ -171,50 +209,27 @@ function recentActivity(data: AppData, color: string): Recent[] {
   return items.sort((a, b) => b.ts - a.ts).slice(0, 8);
 }
 
-function RecentRow({ item }: { item: Recent }) {
-  const { c } = useTheme();
-  return (
-    <PressableScale
-      accessibilityRole="button"
-      accessibilityLabel={`${item.title}, ${item.subtitle}`}
-      onPress={() => router.push(item.to as never)}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: c.surface, borderRadius: radius.lg, padding: space.md }}
-    >
-      <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center' }}>{item.icon}</View>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text variant="bodyStrong" numberOfLines={1}>
-          {item.title}
-        </Text>
-        <Text variant="caption" tone="muted" numberOfLines={1}>
-          {item.subtitle} · {relativeTime(item.ts)}
-        </Text>
-      </View>
-      <Amount minor={item.amount} currency={item.currency} />
-    </PressableScale>
-  );
-}
-
 function MiniBar({ label, value, max, currency, tone }: { label: string; value: number; max: number; currency: string; tone: 'credit' | 'debt' }) {
-  const { c } = useTheme();
   return (
-    <View style={{ gap: 4 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text variant="caption" tone="muted">
-          {label}
-        </Text>
-        <Amount minor={value} currency={currency} variant="caption" />
+    <View className="flex-row items-center gap-2">
+      <Text className="w-16 text-xs text-muted-fg">{label}</Text>
+      <View className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
+        <View className={cn('h-full rounded-full', tone === 'credit' ? 'bg-credit' : 'bg-debt')} style={{ width: `${(value / max) * 100}%` }} />
       </View>
-      <View style={{ height: 6, borderRadius: 3, backgroundColor: c.muted, overflow: 'hidden' }}>
-        <View style={{ width: `${(value / max) * 100}%`, height: '100%', backgroundColor: tone === 'credit' ? c.credit : c.debt, borderRadius: 3 }} />
-      </View>
+      <Text className="w-20 text-right text-xs font-semibold" style={{ fontVariant: ['tabular-nums'] }}>
+        {formatMinor(value, currency)}
+      </Text>
     </View>
   );
 }
 
+/** "This month": collapsed by default so the page stays calm. */
 function MonthInsights({ data }: { data: AppData }) {
   const { c } = useTheme();
   const { defaultCurrency: currency, rates } = useSettings();
-  const [open, setOpen] = useState(false);
+  const dismissed = useSettings((s) => s.dismissed);
+  const set = useSettings((s) => s.set);
+  const open = !!dismissed['home.insights.open'];
   const month = new Date().toISOString().slice(0, 7);
   const stats = useMemo(() => {
     const inMonth = data.expenses.filter((e) => !e.deletedAt && e.type === 'expense' && e.occurredOn.startsWith(month));
@@ -245,40 +260,39 @@ function MonthInsights({ data }: { data: AppData }) {
   if (stats.count === 0 && stats.given === 0 && stats.received === 0) return null;
   const max = Math.max(1, stats.given, stats.received);
   return (
-    <View style={{ gap: space.sm }}>
-      <PressableScale
+    <View className="mb-5">
+      <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        accessibilityLabel="This month"
-        onPress={() => setOpen(!open)}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm }}
+        onPress={() => set({ dismissed: { ...dismissed, 'home.insights.open': !open } })}
+        className="min-h-11 flex-row items-center gap-2 rounded-lg px-1 py-2 active:bg-muted/40"
       >
-        <TrendingUp size={16} color={c.primary} />
-        <Text variant="bodyStrong" style={{ flex: 1 }}>
-          This month
-        </Text>
-        <ChevronRight size={18} color={c.mutedFg} style={{ transform: [{ rotate: open ? '90deg' : '0deg' }] }} />
-      </PressableScale>
+        <TrendingUp size={15} color={c.primary} />
+        <Text className="flex-1 text-[15px] font-semibold">This month</Text>
+        <ChevronRight size={16} color={c.mutedFg} style={{ transform: [{ rotate: open ? '90deg' : '0deg' }] }} />
+      </Pressable>
       {open ? (
-        <Animated.View entering={FadeInDown.duration(180)} style={{ backgroundColor: c.surface, borderRadius: radius.lg, padding: space.lg, gap: space.md }}>
-          <Text variant="caption" tone="muted">
-            Approximate. Other currencies are converted at current rates.
-          </Text>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text tone="muted">Spent in groups</Text>
-            <Amount minor={stats.total} currency={currency} variant="heading" />
-          </View>
-          {stats.top ? (
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-                <CategoryIcon category={stats.top.key} size={16} color={c.mutedFg} />
-                <Text tone="muted">{getCategory(stats.top.key).label}</Text>
-              </View>
-              <Amount minor={stats.top.amount} currency={currency} />
+        <Animated.View entering={FadeIn.duration(180)}>
+          <Card className="gap-4 p-4">
+            <Text className="text-[11px] leading-4 text-muted-fg">Approximate. Amounts in other currencies are converted at the current rates.</Text>
+            <View className="flex-row items-center justify-between gap-3">
+              <Text className="text-sm text-muted-fg">Spent</Text>
+              <Text className="text-lg font-bold">{formatMinor(stats.total, currency)}</Text>
             </View>
-          ) : null}
-          <MiniBar label="Given" value={stats.given} max={max} currency={currency} tone="debt" />
-          <MiniBar label="Received" value={stats.received} max={max} currency={currency} tone="credit" />
+            {stats.top ? (
+              <View className="flex-row items-center justify-between gap-3">
+                <View className="flex-row items-center gap-1.5">
+                  <CategoryIcon category={stats.top.key} size={15} color={c.mutedFg} />
+                  <Text className="text-sm text-muted-fg">{getCategory(stats.top.key).label}</Text>
+                </View>
+                <Text className="text-sm font-semibold">{formatMinor(stats.top.amount, currency)}</Text>
+              </View>
+            ) : null}
+            <View className="gap-1.5">
+              <MiniBar label="Given" value={stats.given} max={max} currency={currency} tone="debt" />
+              <MiniBar label="Received" value={stats.received} max={max} currency={currency} tone="credit" />
+            </View>
+          </Card>
         </Animated.View>
       ) : null}
     </View>
@@ -304,8 +318,9 @@ export default function Home() {
 
   return (
     <Screen
+      brand
       title={greeting(displayName && displayName !== 'You' ? displayName : '')}
-      subtitle={todayLabel()}
+      eyebrow={todayLabel()}
       tabPadding
       right={
         <IconButton label="Search" onPress={() => router.push('/search')}>
@@ -313,62 +328,109 @@ export default function Home() {
         </IconButton>
       }
     >
-      {data ? <Hero /> : <Bone height={170} round={28} />}
-      {showNeedsAttention && (oweMe.length > 0 || iOwe.length > 0) ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          {oweMe.length ? <AttentionChip tone="credit" label={`${oweMe.length} ${oweMe.length === 1 ? 'person owes' : 'people owe'} you`} onPress={() => router.navigate('/friends')} /> : null}
-          {iOwe.length ? <AttentionChip tone="debt" label={`You owe ${iOwe.length} ${iOwe.length === 1 ? 'person' : 'people'}`} onPress={() => router.navigate('/friends')} /> : null}
+      {!data ? (
+        <>
+          <Bone height={200} round={28} />
+          <ListSkeleton rows={3} />
+        </>
+      ) : empty ? (
+        <>
+          <Empty
+            icon={<Wallet size={28} color={c.primary} />}
+            title="Welcome to FairShare"
+            body="Track who owes what, fully offline, no account needed. Start with a friend or a group."
+            action={
+              <View className="items-center gap-3">
+                <View className="flex-row gap-2">
+                  <Button onPress={() => quick('newFriend')}>
+                    <UserPlus size={16} color={c.primaryFg} />
+                    <Text>Add friend</Text>
+                  </Button>
+                  <Button variant="secondary" onPress={() => quick('newGroup')}>
+                    <UsersRound size={16} color={c.fg} />
+                    <Text>New group</Text>
+                  </Button>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={seeding}
+                  onPress={async () => {
+                    setSeeding(true);
+                    await seedDemo(displayName || 'You', defaultCurrency);
+                    setSeeding(false);
+                    toast('Demo data added. Explore, then clear it in Settings.');
+                  }}
+                  className="flex-row items-center gap-1 px-3 py-2"
+                >
+                  <Sparkles size={14} color={c.mutedFg} />
+                  <Text className="text-sm font-medium text-muted-fg">{seeding ? 'Adding…' : 'Try a demo'}</Text>
+                </Pressable>
+              </View>
+            }
+          />
+          <AndroidAppCard compact />
+        </>
+      ) : (
+        <View>
+          <View className="mb-4">
+            <Hero />
+          </View>
+          {showNeedsAttention && (oweMe.length > 0 || iOwe.length > 0) ? (
+            <View className="mb-4 flex-row flex-wrap gap-2">
+              {oweMe.length ? <AttentionChip tone="credit" label={`${oweMe.length} ${oweMe.length === 1 ? 'person owes' : 'people owe'} you`} onPress={() => router.navigate('/friends')} /> : null}
+              {iOwe.length ? <AttentionChip tone="debt" label={`You owe ${iOwe.length} ${iOwe.length === 1 ? 'person' : 'people'}`} onPress={() => router.navigate('/friends')} /> : null}
+            </View>
+          ) : null}
+          <View className="mb-5 flex-row gap-2">
+            <QuickAction label="Transaction" title="Add transaction" icon={<ArrowLeftRight size={17} color={c.primary} />} onPress={() => quick('pickFriend')} />
+            <QuickAction label="Expense" title="Add expense" icon={<Receipt size={17} color={c.primary} />} onPress={() => quick('pickGroup')} />
+            <QuickAction label="Friend" title="New friend" icon={<UserPlus size={17} color={c.primary} />} onPress={() => quick('newFriend')} />
+            <QuickAction label="Group" title="New group" icon={<UsersRound size={17} color={c.primary} />} onPress={() => quick('newGroup')} />
+          </View>
+          <View className="mb-5">
+            <AndroidAppCard compact />
+          </View>
+          {top.length ? (
+            <View className="mb-5">
+              <SectionHeading title="Top balances" action={{ label: 'See all', onPress: () => router.navigate('/friends') }} />
+              <View className="gap-2">
+                {top.map((p) => (
+                  <Row
+                    key={p.friendId}
+                    onPress={() => router.push(`/friend/${p.friendId}`)}
+                    leading={<Avatar name={p.name} color={p.color} />}
+                    title={p.name}
+                    trailing={Object.entries(p.net).filter(([, v]) => v !== 0).map(([cur, v]) => (
+                      <Money key={cur} minor={v} currency={cur} className="text-sm" />
+                    ))}
+                  />
+                ))}
+              </View>
+            </View>
+          ) : (
+            <Text className="mb-5 text-center text-sm text-muted-fg">Everyone’s settled up.</Text>
+          )}
+          {recent.length ? (
+            <View className="mb-5">
+              <SectionHeading title="Recent activity" action={{ label: 'See all', onPress: () => router.navigate('/activity') }} />
+              <View className="gap-2">
+                {recent.map((r) => (
+                  <Row
+                    key={r.id}
+                    onPress={() => router.push(r.to as never)}
+                    accessibilityLabel={`${r.title}, ${r.subtitle}`}
+                    leading={<IconCircle>{r.icon}</IconCircle>}
+                    title={r.title}
+                    subtitle={r.subtitle}
+                    trailing={<Money minor={r.amount} currency={r.currency} signed={false} className="text-sm" />}
+                  />
+                ))}
+              </View>
+            </View>
+          ) : null}
+          {showInsights ? <MonthInsights data={data} /> : null}
         </View>
-      ) : null}
-      <View style={{ flexDirection: 'row', gap: space.sm }}>
-        <Quick i={0} label="Transaction" icon={<ArrowLeftRight size={20} color={c.primary} />} onPress={() => quick('pickFriend')} />
-        <Quick i={1} label="Expense" icon={<Receipt size={20} color={c.primary} />} onPress={() => quick('pickGroup')} />
-        <Quick i={2} label="Friend" icon={<UserPlus size={20} color={c.primary} />} onPress={() => quick('newFriend')} />
-        <Quick i={3} label="Group" icon={<UsersRound size={20} color={c.primary} />} onPress={() => quick('newGroup')} />
-      </View>
-      <AndroidAppCard compact />
-      {empty ? (
-        <Empty
-          icon={<Sparkles size={30} color={c.primary} />}
-          title="Nothing to split yet"
-          body="Track who owes what, fully offline, no account needed. Start with a friend or a group, or try it with sample data."
-          action={
-            <Button
-              kind="tonal"
-              label="Try a demo"
-              busy={seeding}
-              onPress={async () => {
-                setSeeding(true);
-                await seedDemo(displayName || 'You', defaultCurrency);
-                setSeeding(false);
-                toast('Added sample friends and a group');
-              }}
-            />
-          }
-        />
-      ) : null}
-      {top.length ? (
-        <>
-          <SectionLabel right={<SeeAll onPress={() => router.navigate('/friends')} />}>Top balances</SectionLabel>
-          {top.map((p, i) => (
-            <BalanceRow key={p.friendId} index={i} name={p.name} color={p.color} net={p.net} onPress={() => router.push(`/friend/${p.friendId}`)} />
-          ))}
-        </>
-      ) : data && !empty ? (
-        <Text tone="muted" center style={{ marginTop: space.sm }}>
-          Everyone’s settled up.
-        </Text>
-      ) : null}
-      {recent.length ? (
-        <>
-          <SectionLabel right={<SeeAll onPress={() => router.navigate('/activity')} />}>Recent activity</SectionLabel>
-          {recent.map((r) => (
-            <RecentRow key={r.id} item={r} />
-          ))}
-        </>
-      ) : null}
-      {!data ? <ListSkeleton rows={3} /> : null}
-      {showInsights && data ? <MonthInsights data={data} /> : null}
+      )}
     </Screen>
   );
 }

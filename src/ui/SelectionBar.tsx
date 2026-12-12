@@ -63,7 +63,7 @@ export function SelectionBar({ sel, total, onSelectAll, children }: { sel: Multi
   if (!sel.active) return null;
   return (
     <Animated.View
-      entering={motion(SlideInDown.springify().damping(18), reduceMotion)}
+      entering={motion(SlideInDown.duration(220), reduceMotion)}
       exiting={motion(SlideOutDown.duration(160), reduceMotion)}
       style={{ position: 'absolute', left: space.md, right: space.md, bottom: insets.bottom + space.md, flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: c.elevated, borderRadius: radius.xl, padding: space.sm, paddingLeft: space.md, shadowColor: c.shadow, shadowOpacity: 0.25, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 10, borderWidth: 1, borderColor: c.border }}
     >

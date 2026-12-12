@@ -1,16 +1,21 @@
 import type { ComponentProps } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { Tabs } from "expo-router";
 import Animated, {
+  Easing,
+  FadeIn,
+  FadeInDown,
+  FadeOut,
   useAnimatedStyle,
-  withSpring,
+  withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { useTheme } from "@/theme/theme";
 import { radius } from "@/theme/tokens";
 import { PressableScale } from "@/ui/PressableScale";
-import { Text } from "@/ui/Text";
+import { Text as AppText } from "@/ui/Text";
+import { Text } from "@/components/ui/text";
 import { useState } from "react";
 import {
   Activity,
@@ -23,7 +28,6 @@ import {
   Users,
   UsersRound,
 } from "@/ui/Icon";
-import { ActionSheet } from "@/ui/ActionSheet";
 import { haptic } from "@/ui/haptics";
 import { sfx } from "@/ui/sound";
 import { useQuickAdd } from "@/features/quickadd";
@@ -34,6 +38,8 @@ import { useSettings } from "@/state/settings";
 type TabBarProps = Parameters<
   NonNullable<ComponentProps<typeof Tabs>["tabBar"]>
 >[0];
+
+const EASE = { duration: 220, easing: Easing.bezier(0.2, 0, 0, 1) };
 
 const ICONS: Record<string, typeof Home> = {
   index: Home,
@@ -74,18 +80,11 @@ function TabItem({
   const { c, reduceMotion } = useTheme();
   const Icon = ICONS[name] ?? Home;
   const pill = useAnimatedStyle(() => ({
-    opacity: reduceMotion ? (focused ? 1 : 0) : withSpring(focused ? 1 : 0),
+    opacity: reduceMotion ? (focused ? 1 : 0) : withTiming(focused ? 1 : 0, EASE),
     transform: [
       {
-        scaleX: reduceMotion
-          ? 1
-          : withSpring(focused ? 1 : 0.4, { damping: 14, stiffness: 220 }),
+        scaleX: reduceMotion ? 1 : withTiming(focused ? 1 : 0.6, EASE),
       },
-    ],
-  }));
-  const icon = useAnimatedStyle(() => ({
-    transform: [
-      { translateY: reduceMotion ? 0 : withSpring(focused ? -1 : 0) },
     ],
   }));
   return (
@@ -96,7 +95,6 @@ function TabItem({
         badge ? `${LABELS[name] ?? name}, ${badge} new` : (LABELS[name] ?? name)
       }
       onPress={onPress}
-      scaleTo={0.9}
       style={styles.item}
     >
       <View style={styles.iconWrap}>
@@ -107,13 +105,13 @@ function TabItem({
             pill,
           ]}
         />
-        <Animated.View style={icon}>
+        <View>
           <Icon
             size={22}
             color={focused ? c.primary : c.mutedFg}
             strokeWidth={focused ? 2.4 : 2}
           />
-        </Animated.View>
+        </View>
         {badge > 0 ? (
           <View
             style={[
@@ -121,7 +119,7 @@ function TabItem({
               { backgroundColor: c.debt, borderColor: c.surface },
             ]}
           >
-            <Text
+            <AppText
               variant="caption"
               style={{
                 color: "#fff",
@@ -131,79 +129,86 @@ function TabItem({
               }}
             >
               {badge > 9 ? "9+" : badge}
-            </Text>
+            </AppText>
           </View>
         ) : null}
       </View>
-      <Text
+      <AppText
         variant="caption"
-        style={{ color: focused ? c.fg : c.mutedFg, fontSize: 11 }}
+        style={{ color: focused ? c.fg : c.mutedFg, fontSize: 12, fontFamily: focused ? "Inter_600SemiBold" : "Inter_500Medium" }}
       >
         {LABELS[name] ?? name}
-      </Text>
+      </AppText>
     </PressableScale>
   );
 }
 
-/** The floating "add" button above the tab bar, with the four quick actions. */
+/**
+ * The "Add" button above the tab bar, as on the web app: a labelled pill that
+ * opens the four quick actions stacked above it, over a dimmed page.
+ */
 function QuickAddFab({ bottom }: { bottom: number }) {
   const { c } = useTheme();
   const quick = useQuickAdd((s) => s.open);
   const [open, setOpen] = useState(false);
-  const pick = (flow: Parameters<typeof quick>[0]) => () => {
+  const pick = (flow: Parameters<typeof quick>[0]) => {
     setOpen(false);
     quick(flow);
   };
+  const actions = [
+    { label: "Add expense", hint: "Split a bill in a group", Icon: Receipt, flow: "pickGroup" as const },
+    { label: "Add transaction", hint: "Money between you and a friend", Icon: ArrowLeftRight, flow: "pickFriend" as const },
+    { label: "New friend", hint: "Someone to track a balance with", Icon: UserPlus, flow: "newFriend" as const },
+    { label: "New group", hint: "A trip, a flat, an event", Icon: UsersRound, flow: "newGroup" as const },
+  ];
   return (
     <>
-      <PressableScale
+      {open ? (
+        <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(140)} style={StyleSheet.absoluteFill} className="z-10">
+          <Pressable accessibilityLabel="Close quick add" onPress={() => setOpen(false)} className="flex-1 bg-scrim/50" />
+          <View className="absolute right-4 items-end gap-2.5" style={{ bottom: bottom + 72 }} accessibilityRole="menu">
+            {actions.map((a, i) => (
+              <Animated.View key={a.label} entering={FadeInDown.duration(200).delay((actions.length - 1 - i) * 30)}>
+                <Pressable
+                  accessibilityRole="menuitem"
+                  onPress={() => pick(a.flow)}
+                  android_ripple={{ color: "rgba(127,127,127,0.12)", foreground: true }}
+                  className="min-h-14 flex-row items-center gap-3 overflow-hidden rounded-full border border-border/50 bg-elevated py-2 pl-2 pr-5"
+                  style={{ elevation: 6, shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } }}
+                >
+                  <View className="h-10 w-10 items-center justify-center rounded-full bg-primary-soft">
+                    <a.Icon size={19} color={c.primary} />
+                  </View>
+                  <View>
+                    <Text className="text-sm font-semibold">{a.label}</Text>
+                    <Text className="text-xs text-muted-fg">{a.hint}</Text>
+                  </View>
+                </Pressable>
+              </Animated.View>
+            ))}
+          </View>
+        </Animated.View>
+      ) : null}
+      <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Quick add"
-        accessibilityHint="Add a transaction, an expense, a friend or a group"
+        accessibilityLabel={open ? "Close quick add" : "Quick add"}
+        accessibilityState={{ expanded: open }}
         onPress={() => {
-          haptic.light();
-          sfx.pop();
-          setOpen(true);
+          if (!open) {
+            haptic.light();
+            sfx.pop();
+          }
+          setOpen(!open);
         }}
-        scaleTo={0.92}
-        style={[
-          styles.fab,
-          { bottom, backgroundColor: c.primary, shadowColor: c.primary },
-        ]}
+        android_ripple={{ color: "rgba(255,255,255,0.2)", foreground: true }}
+        className={open ? "absolute right-4 z-20 h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-primary" : "absolute right-4 z-20 h-14 flex-row items-center justify-center gap-2 overflow-hidden rounded-[18px] bg-primary px-5"}
+        style={{ bottom, elevation: 6, shadowColor: c.primary, shadowOpacity: 0.4, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } }}
       >
-        <Plus size={26} color={c.primaryFg} strokeWidth={2.6} />
-      </PressableScale>
-      <ActionSheet
-        visible={open}
-        onClose={() => setOpen(false)}
-        title="Add"
-        actions={[
-          {
-            label: "Add expense",
-            hint: "Split a bill in a group",
-            icon: (col) => <Receipt size={20} color={col} />,
-            onPress: pick("pickGroup"),
-          },
-          {
-            label: "Add transaction",
-            hint: "Money between you and a friend",
-            icon: (col) => <ArrowLeftRight size={20} color={col} />,
-            onPress: pick("pickFriend"),
-          },
-          {
-            label: "New friend",
-            hint: "Someone to track a balance with",
-            icon: (col) => <UserPlus size={20} color={col} />,
-            onPress: pick("newFriend"),
-          },
-          {
-            label: "New group",
-            hint: "A trip, a flat, an event",
-            icon: (col) => <UsersRound size={20} color={col} />,
-            onPress: pick("newGroup"),
-          },
-        ]}
-      />
+        <View style={{ transform: [{ rotate: open ? "45deg" : "0deg" }] }}>
+          <Plus size={24} color={c.primaryFg} strokeWidth={2.4} />
+        </View>
+        {open ? null : <Text className="text-[15px] font-semibold text-primary-fg">Add</Text>}
+      </Pressable>
     </>
   );
 }
@@ -213,11 +218,11 @@ function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const insets = useSafeAreaInsets();
   const unread = useUnreadActivity();
   const current = state.routes[state.index]?.name;
-  const showFab = current === "friends" || current === "groups";
+  const showFab = current !== "settings";
   return (
     <>
       {showFab ? (
-        <QuickAddFab bottom={Math.max(insets.bottom, 10) + 76} />
+        <QuickAddFab bottom={Math.max(insets.bottom, 10) + 74} />
       ) : null}
       <View
         style={[

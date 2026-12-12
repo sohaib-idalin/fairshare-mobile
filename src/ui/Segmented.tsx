@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
 import { useTheme } from '@/theme/theme';
 import { radius } from '@/theme/tokens';
 import { PressableScale } from './PressableScale';
@@ -19,7 +19,7 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
   const seg = options.length ? width / options.length : 0;
   const pill = useAnimatedStyle(() => ({
     width: seg,
-    transform: [{ translateX: reduceMotion ? index * seg : withSpring(index * seg, { damping: 20, stiffness: 240 }) }],
+    transform: [{ translateX: reduceMotion ? index * seg : withTiming(index * seg, { duration: 200, easing: Easing.bezier(0.2, 0, 0, 1) }) }],
   }));
   return (
     <View

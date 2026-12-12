@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { db } from '@/data/db';
 import { deleteExpense, restoreExpense } from '@/data/repos';
@@ -126,7 +126,7 @@ export default function GroupScreen() {
   return (
     <View style={{ flex: 1 }}>
       <Screen title={`${group.emoji ? `${group.emoji} ` : ''}${group.name}`} subtitle={`${members.length} people · ${formatMinor(total, group.currency)} spent${group.archived ? ' · archived' : ''}`} back tabPadding={false}>
-        <Animated.View entering={motion(ZoomIn.springify().damping(14), reduceMotion)} style={{ backgroundColor: owes ? c.debtSoft : Object.keys(yours).length ? c.creditSoft : c.surface, borderRadius: radius.xl, padding: space.lg, gap: space.xs }}>
+        <Animated.View style={{ backgroundColor: owes ? c.debtSoft : Object.keys(yours).length ? c.creditSoft : c.surface, borderRadius: radius.xl, padding: space.lg, gap: space.xs }}>
           <Text tone="muted">{Object.keys(yours).length === 0 ? 'You’re square in this group' : owes && !Object.values(yours).some((v) => v > 0) ? 'You owe' : !owes ? 'You get back' : 'Your balance'}</Text>
           <BalanceLines map={yours} variant="title" align="left" emptyLabel="" />
         </Animated.View>
@@ -140,7 +140,7 @@ export default function GroupScreen() {
         </Animated.View>
       </Screen>
       {tab === 'expenses' && !sel.active && expenses.length > 0 ? (
-        <Animated.View entering={motion(ZoomIn.springify().damping(14), reduceMotion)} style={{ position: 'absolute', right: space.lg, bottom: insets.bottom + space.lg }}>
+        <Animated.View style={{ position: 'absolute', right: space.lg, bottom: insets.bottom + space.lg }}>
           <PressableScale
             accessibilityRole="button"
             accessibilityLabel="Add expense"

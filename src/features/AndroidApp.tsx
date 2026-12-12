@@ -3,11 +3,10 @@ import { useEffect, useState } from 'react';
 import { Linking, Platform, View } from 'react-native';
 import { useSettings } from '@/state/settings';
 import { useTheme } from '@/theme/theme';
-import { radius, space } from '@/theme/tokens';
-import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
+import { Button as UIButton } from '@/components/ui/button';
+import { Card as UICard } from '@/components/ui/card';
+import { Text } from '@/components/ui/text';
 import { Download } from '@/ui/Icon';
-import { Text } from '@/ui/Text';
 
 /** The Android build that the APK workflow publishes next to the website. */
 export const APK_URL = '/downloads/FairShare.apk';
@@ -74,46 +73,42 @@ export function AndroidAppCard({ compact }: { compact?: boolean }) {
   if (Platform.OS !== 'web') return null;
   if (compact && (dismissed.androidApp || !info)) return null;
   const download = () => void Linking.openURL(APK_URL);
+  const summary = info === undefined ? 'Checking for the latest version…' : info ? apkSummary(info) : 'The Android download isn’t ready yet. Check back soon.';
   return (
-    <Card style={{ padding: space.md, gap: space.md }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <AppLogo size={compact ? 44 : 52} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text variant="bodyStrong">FairShare for Android</Text>
-          <Text variant="caption" tone="muted">
-            {info === undefined ? 'Checking for the latest version…' : info ? apkSummary(info) : 'The Android download isn’t ready yet. Check back soon.'}
-          </Text>
+    <UICard className="gap-3 p-4">
+      <View className="flex-row items-center gap-3">
+        <AppLogo size={compact ? 40 : 52} />
+        <View className="min-w-0 flex-1">
+          <Text className="text-[15px] font-semibold">FairShare for Android</Text>
+          <Text className="mt-0.5 text-[13px] leading-[18px] text-muted-fg">{summary}</Text>
         </View>
       </View>
       {!compact ? (
-        <View style={{ gap: space.sm }}>
-          {STEPS.map((s, i) => (
-            <View key={s} style={{ flexDirection: 'row', gap: space.sm }}>
-              <View style={{ width: 22, height: 22, borderRadius: radius.pill, backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
-                <Text variant="caption" style={{ color: c.primary, fontWeight: '700' }}>
-                  {String(i + 1)}
-                </Text>
+        <View className="gap-2">
+          {STEPS.map((step, n) => (
+            <View key={step} className="flex-row gap-2">
+              <View className="h-[22px] w-[22px] items-center justify-center rounded-full bg-primary-soft">
+                <Text className="text-xs font-bold text-primary">{String(n + 1)}</Text>
               </View>
-              <Text variant="caption" tone="muted" style={{ flex: 1 }}>
-                {s}
-              </Text>
+              <Text className="flex-1 text-[13px] leading-[18px] text-muted-fg">{step}</Text>
             </View>
           ))}
-          <Text variant="caption" tone="muted">
+          <Text className="text-[13px] leading-[18px] text-muted-fg">
             Data on this website stays here. To carry it over, sign in on both, or export a backup under Data and import it in the app.
           </Text>
         </View>
       ) : null}
-      <View style={{ flexDirection: 'row', gap: space.sm }}>
+      <View className="flex-row justify-end gap-2">
         {compact ? (
-          <View style={{ flex: 1 }}>
-            <Button kind="ghost" label="Not now" onPress={() => set({ dismissed: { ...dismissed, androidApp: true } })} />
-          </View>
+          <UIButton variant="ghost" size="sm" onPress={() => set({ dismissed: { ...dismissed, androidApp: true } })}>
+            <Text>Not now</Text>
+          </UIButton>
         ) : null}
-        <View style={{ flex: compact ? 1 : undefined }}>
-          <Button label="Download APK" icon={<Download size={18} color={c.primaryFg} />} disabled={!info} onPress={download} accessibilityHint="Downloads the FairShare Android app" />
-        </View>
+        <UIButton size="sm" variant={compact ? 'tonal' : 'primary'} disabled={!info} onPress={download} accessibilityHint="Downloads the FairShare Android app">
+          <Download size={16} color={compact ? c.primary : c.primaryFg} />
+          <Text>Download APK</Text>
+        </UIButton>
       </View>
-    </Card>
+    </UICard>
   );
 }

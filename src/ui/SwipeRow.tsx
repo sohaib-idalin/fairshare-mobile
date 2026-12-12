@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { interpolate, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming, Extrapolation } from 'react-native-reanimated';
+import Animated, { interpolate, runOnJS, useAnimatedStyle, useSharedValue, withTiming, Extrapolation } from 'react-native-reanimated';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useTheme } from '@/theme/theme';
 import { radius } from '@/theme/tokens';
@@ -39,10 +39,10 @@ export function SwipeRow({ children, onDelete, onEdit, disabled }: { children: R
       if (x.get() < -THRESHOLD || e.velocityX < -1200) {
         x.set(withTiming(-800, { duration: 180 }, () => runOnJS(onDelete)()));
       } else if (canEdit && x.get() > THRESHOLD * 0.8) {
-        x.set(withSpring(0, { damping: 18, stiffness: 220 }));
+        x.set(withTiming(0, { duration: 180 }));
         runOnJS(edit)();
       } else {
-        x.set(withSpring(0, { damping: 18, stiffness: 220 }));
+        x.set(withTiming(0, { duration: 180 }));
       }
       armed.set(0);
     },

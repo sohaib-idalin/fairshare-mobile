@@ -1,11 +1,12 @@
 import "@/platform/polyfills";
+import "../global.css";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import {
   useFonts,
@@ -57,11 +58,11 @@ function useDatabase(): { ready: boolean; error: string | null } {
 }
 
 function Shell() {
-  const { c, scheme } = useTheme();
+  const { c, scheme, vars } = useTheme();
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
+    <View style={[{ flex: 1, backgroundColor: c.bg }, vars]}>
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
-      <BottomSheetModalProvider>
+      <KeyboardProvider>
         <Stack
           screenOptions={{
             headerShown: false,
@@ -89,8 +90,8 @@ function Shell() {
         </Stack>
         <QuickAddHost />
         <Onboarding />
-      </BottomSheetModalProvider>
-      {/* Outside the sheet layer, so a toast shows above an open sheet. */}
+      </KeyboardProvider>
+      {/* Last, so a toast shows above the screens. */}
       <ToastHost />
     </View>
   );

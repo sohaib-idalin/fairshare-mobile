@@ -20,7 +20,6 @@ import { SelectCheck, type MultiSelect } from '@/ui/SelectionBar';
 import { SwipeRow } from '@/ui/SwipeRow';
 import { Text } from '@/ui/Text';
 import { toast } from '@/ui/Toast';
-import { enter, layout } from '../rows';
 import { applyExpenseFilters, attachmentOwnerSet, EMPTY_FILTERS, ExpenseFilters, filtersActive, type ExpenseFilterState } from './ExpenseFilters';
 
 const PAGE = 60;
@@ -46,7 +45,7 @@ function Faces({ names, max }: { names: string[]; max: number }) {
 
 /** The group's expenses by day, with search, filters, swipe to edit or delete, and long-press to pick several. */
 export function ExpensesTab({ expenses, members, youId, onOpen, onEdit, onAdd, sel }: { expenses: Expense[]; members: GroupMember[]; youId: string; onOpen: (e: Expense) => void; onEdit: (e: Expense) => void; onAdd: () => void; sel: MultiSelect }) {
-  const { c, reduceMotion } = useTheme();
+  const { c } = useTheme();
   const compact = useSettings((s) => s.density === 'compact');
   const [filters, setFilters] = useState<ExpenseFilterState>(EMPTY_FILTERS);
   const [limit, setLimit] = useState(PAGE);
@@ -73,7 +72,6 @@ export function ExpensesTab({ expenses, members, youId, onOpen, onEdit, onAdd, s
     else days.push({ day: d, items: [e] });
   }
 
-  let i = 0;
   return (
     <View style={{ gap: space.md }}>
       <ExpenseFilters value={filters} onChange={(f) => (setFilters(f), setLimit(PAGE))} members={members} categoriesInUse={categoriesInUse} />
@@ -91,7 +89,6 @@ export function ExpensesTab({ expenses, members, youId, onOpen, onEdit, onAdd, s
             {grp.day}
           </Text>
           {grp.items.map((e) => {
-            const idx = i++;
             const transfer = e.type === 'transfer';
             const income = e.type === 'income';
             const youPaid = e.payers.find((p) => p.memberId === youId)?.amountMinor ?? 0;
@@ -101,7 +98,7 @@ export function ExpensesTab({ expenses, members, youId, onOpen, onEdit, onAdd, s
             const title = e.title || (transfer ? 'Settlement' : getCategory(e.category).label);
             const sub = transfer ? `${nameOf(e.payers[0]?.memberId ?? '')} paid ${nameOf(e.splits[0]?.memberId ?? '')}` : yourNet === 0 ? 'You’re not in this one' : yourNet > 0 ? 'You get back' : 'Your share';
             return (
-              <Animated.View key={e.id} entering={enter(idx, reduceMotion)} layout={layout}>
+              <Animated.View key={e.id}>
                 <SwipeRow
                   disabled={sel.active}
                   onEdit={transfer ? undefined : () => onEdit(e)}

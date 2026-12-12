@@ -37,70 +37,89 @@ export interface Palette {
 
 type Base = Omit<Palette, 'primary' | 'primaryFg' | 'primarySoft' | 'ring'>;
 type Accent = Pick<Palette, 'primary' | 'primaryFg' | 'primarySoft' | 'ring'>;
+/** [hue, saturation %, lightness %, alpha?] — the web app's token format. */
+type HSL = [number, number, number] | [number, number, number, number];
+type Raw<T> = { [K in keyof T]: HSL };
 
-const DARK: Base = {
-  bg: hsl(228, 20, 6),
-  surface: hsl(228, 17, 9.5),
-  elevated: hsl(228, 16, 13),
-  border: hsl(228, 12, 19),
-  input: hsl(228, 15, 12.5),
-  fg: hsl(228, 25, 96),
-  muted: hsl(228, 14, 15),
-  mutedFg: hsl(228, 10, 66),
-  debt: hsl(358, 80, 68),
-  debtSoft: hsl(358, 42, 17),
-  credit: hsl(155, 60, 52),
-  creditSoft: hsl(155, 42, 14),
-  warn: hsl(38, 92, 62),
-  warnSoft: hsl(38, 50, 16),
-  shadow: hsl(228, 60, 2),
-  scrim: hsl(228, 40, 3, 0.6),
+function toHex(raw: Record<string, HSL>): Record<string, string> {
+  return Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, hsl(v[0], v[1], v[2], v[3] ?? 1)]));
+}
+
+const DARK: Raw<Base> = {
+  bg: [228, 20, 6],
+  surface: [228, 17, 9.5],
+  elevated: [228, 16, 13],
+  border: [228, 12, 19],
+  input: [228, 15, 12.5],
+  fg: [228, 25, 96],
+  muted: [228, 14, 15],
+  mutedFg: [228, 10, 66],
+  debt: [358, 80, 68],
+  debtSoft: [358, 42, 17],
+  credit: [155, 60, 52],
+  creditSoft: [155, 42, 14],
+  warn: [38, 92, 62],
+  warnSoft: [38, 50, 16],
+  shadow: [228, 60, 2],
+  scrim: [228, 40, 3, 0.6],
 };
 
-const LIGHT: Base = {
-  bg: hsl(220, 22, 96.5),
-  surface: hsl(0, 0, 100),
-  elevated: hsl(0, 0, 100),
-  border: hsl(222, 16, 88),
-  input: hsl(222, 22, 95),
-  fg: hsl(228, 30, 11),
-  muted: hsl(222, 20, 93.5),
-  mutedFg: hsl(226, 11, 42),
-  debt: hsl(356, 72, 47),
-  debtSoft: hsl(356, 84, 96),
-  credit: hsl(157, 70, 29),
-  creditSoft: hsl(155, 52, 93),
-  warn: hsl(30, 88, 38),
-  warnSoft: hsl(40, 92, 93),
-  shadow: hsl(228, 40, 30),
-  scrim: hsl(228, 30, 8, 0.45),
+const LIGHT: Raw<Base> = {
+  bg: [220, 22, 96.5],
+  surface: [0, 0, 100],
+  elevated: [0, 0, 100],
+  border: [222, 16, 88],
+  input: [222, 22, 95],
+  fg: [228, 30, 11],
+  muted: [222, 20, 93.5],
+  mutedFg: [226, 11, 42],
+  debt: [356, 72, 47],
+  debtSoft: [356, 84, 96],
+  credit: [157, 70, 29],
+  creditSoft: [155, 52, 93],
+  warn: [30, 88, 38],
+  warnSoft: [40, 92, 93],
+  shadow: [228, 40, 30],
+  scrim: [228, 30, 8, 0.45],
 };
 
-const ACCENT: Record<AccentPref, { dark: Accent; light: Accent }> = {
+const ACCENT: Record<AccentPref, { dark: Raw<Accent>; light: Raw<Accent> }> = {
   indigo: {
-    dark: { primary: hsl(245, 86, 70), primaryFg: hsl(245, 60, 10), primarySoft: hsl(245, 40, 19), ring: hsl(245, 90, 72) },
-    light: { primary: hsl(245, 70, 55), primaryFg: hsl(0, 0, 100), primarySoft: hsl(245, 80, 95), ring: hsl(245, 78, 58) },
+    dark: { primary: [245, 86, 70], primaryFg: [245, 60, 10], primarySoft: [245, 40, 19], ring: [245, 90, 72] },
+    light: { primary: [245, 70, 55], primaryFg: [0, 0, 100], primarySoft: [245, 80, 95], ring: [245, 78, 58] },
   },
   ocean: {
-    dark: { primary: hsl(205, 90, 64), primaryFg: hsl(210, 70, 9), primarySoft: hsl(207, 45, 17), ring: hsl(205, 90, 66) },
-    light: { primary: hsl(208, 86, 42), primaryFg: hsl(0, 0, 100), primarySoft: hsl(205, 85, 94), ring: hsl(208, 86, 46) },
+    dark: { primary: [205, 90, 64], primaryFg: [210, 70, 9], primarySoft: [207, 45, 17], ring: [205, 90, 66] },
+    light: { primary: [208, 86, 42], primaryFg: [0, 0, 100], primarySoft: [205, 85, 94], ring: [208, 86, 46] },
   },
   violet: {
-    dark: { primary: hsl(272, 78, 72), primaryFg: hsl(272, 60, 11), primarySoft: hsl(272, 34, 19), ring: hsl(272, 82, 74) },
-    light: { primary: hsl(272, 62, 52), primaryFg: hsl(0, 0, 100), primarySoft: hsl(272, 80, 96), ring: hsl(272, 62, 56) },
+    dark: { primary: [272, 78, 72], primaryFg: [272, 60, 11], primarySoft: [272, 34, 19], ring: [272, 82, 74] },
+    light: { primary: [272, 62, 52], primaryFg: [0, 0, 100], primarySoft: [272, 80, 96], ring: [272, 62, 56] },
   },
   magenta: {
-    dark: { primary: hsl(322, 78, 70), primaryFg: hsl(322, 60, 11), primarySoft: hsl(322, 34, 18), ring: hsl(322, 80, 72) },
-    light: { primary: hsl(322, 70, 45), primaryFg: hsl(0, 0, 100), primarySoft: hsl(322, 80, 96), ring: hsl(322, 70, 50) },
+    dark: { primary: [322, 78, 70], primaryFg: [322, 60, 11], primarySoft: [322, 34, 18], ring: [322, 80, 72] },
+    light: { primary: [322, 70, 45], primaryFg: [0, 0, 100], primarySoft: [322, 80, 96], ring: [322, 70, 50] },
   },
   graphite: {
-    dark: { primary: hsl(228, 18, 88), primaryFg: hsl(228, 25, 9), primarySoft: hsl(228, 12, 20), ring: hsl(228, 30, 80) },
-    light: { primary: hsl(228, 26, 18), primaryFg: hsl(0, 0, 100), primarySoft: hsl(228, 16, 92), ring: hsl(228, 30, 35) },
+    dark: { primary: [228, 18, 88], primaryFg: [228, 25, 9], primarySoft: [228, 12, 20], ring: [228, 30, 80] },
+    light: { primary: [228, 26, 18], primaryFg: [0, 0, 100], primarySoft: [228, 16, 92], ring: [228, 30, 35] },
   },
 };
 
 export function palette(scheme: 'light' | 'dark', accent: AccentPref): Palette {
-  return { ...(scheme === 'dark' ? DARK : LIGHT), ...ACCENT[accent][scheme] };
+  return toHex({ ...(scheme === 'dark' ? DARK : LIGHT), ...ACCENT[accent][scheme] }) as unknown as Palette;
+}
+
+const kebab = (k: string) => k.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
+
+/**
+ * The same tokens as CSS variables ("228 20% 6%"), for NativeWind classes such
+ * as bg-surface or text-muted-fg (see tailwind.config.js). Alpha is dropped:
+ * classes add their own with the / modifier.
+ */
+export function cssVars(scheme: 'light' | 'dark', accent: AccentPref): Record<string, string> {
+  const raw: Record<string, HSL> = { ...(scheme === 'dark' ? DARK : LIGHT), ...ACCENT[accent][scheme] };
+  return Object.fromEntries(Object.entries(raw).map(([k, v]) => [`--${kebab(k)}`, `${v[0]} ${v[1]}% ${v[2]}%`]));
 }
 
 export const ACCENT_SWATCH: Record<AccentPref, string> = {

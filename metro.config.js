@@ -1,5 +1,6 @@
 // Learn more https://docs.expo.dev/guides/customizing-metro
 const { getDefaultConfig } = require('expo/metro-config');
+const { withNativeWind } = require('nativewind/metro');
 
 const config = getDefaultConfig(__dirname);
 
@@ -14,4 +15,5 @@ config.server.enhanceMiddleware = (middleware) => (req, res, next) => {
   middleware(req, res, next);
 };
 
-module.exports = config;
+// rem is 16px everywhere, as on the web app, so its sizes carry over.
+module.exports = withNativeWind(config, { input: './src/global.css', inlineRem: 16 });

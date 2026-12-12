@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState, type ReactNode } from 'react';
-import { View } from 'react-native';
-import Animated, { ZoomIn } from 'react-native-reanimated';
+import { Pressable, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { db } from '@/data/db';
 import { deleteFriend, deleteTransaction, restoreTransaction, setFriendArchived } from '@/data/repos';
 import { archiveFriendBlocker, combinedNetFor, deleteFriendBlocker, directNetFor, friendGroupDerived, friendTxns, type FriendGroupDerived } from '@/data/select';
@@ -14,22 +14,21 @@ import { TransactionEditor } from '@/features/friend/TransactionEditor';
 import { SettleSheet } from '@/features/FriendSheets';
 import { attachmentOwnerSet } from '@/features/group/ExpenseFilters';
 import { TypeToConfirm } from '@/features/group/GroupSettingsTab';
-import { enter, layout } from '@/features/rows';
 import { printFriendStatement } from '@/platform/statement';
 import { getCategory } from '@/shared/lib/categories';
 import { dayLabel, humaneDate } from '@/shared/lib/dates';
 import { useTheme } from '@/theme/theme';
-import { radius, space } from '@/theme/tokens';
+import { cn } from '@/lib/cn';
+import { Button as UIButton } from '@/components/ui/button';
+import { IconCircle, Row } from '@/components/ui/row';
+import { Text as UIText } from '@/components/ui/text';
 import { ActionSheet } from '@/ui/ActionSheet';
-import { Avatar } from '@/ui/Avatar';
-import { Button } from '@/ui/Button';
+import { Avatar } from '@/components/ui/avatar';
 import { Confetti } from '@/ui/Confetti';
 import { Empty } from '@/ui/Empty';
-import { Archive, CategoryIcon, ArchiveRestore, ArrowLeftRight, Bell, ChevronDown, ChevronRight, FileText, GitMerge, HandCoins, Layers, ListOrdered, MoreVertical, Paperclip, Pencil, Trash2 } from '@/ui/Icon';
-import { Amount, BalanceLines } from '@/ui/Money';
-import { motion } from '@/ui/motion';
-import { PressableScale } from '@/ui/PressableScale';
-import { IconButton, Screen, SectionLabel } from '@/ui/Screen';
+import { Archive, CategoryIcon, ArchiveRestore, ArrowLeftRight, ArrowUpRight, Bell, ChevronDown, ChevronRight, FileText, GitMerge, HandCoins, Layers, ListOrdered, MoreVertical, Paperclip, Pencil, Trash2 } from '@/ui/Icon';
+import { BalanceLines, formatSigned } from '@/ui/Money';
+import { IconButton, Screen } from '@/ui/Screen';
 import { SwipeRow } from '@/ui/SwipeRow';
 import { Text } from '@/ui/Text';
 import { toast } from '@/ui/Toast';
@@ -52,7 +51,7 @@ const PAGE = 60;
 export default function FriendScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const data = useAppData();
-  const { c, reduceMotion } = useTheme();
+  const { c } = useTheme();
   const [editor, setEditor] = useState<{ editing?: FriendTransaction } | null>(null);
   const [sheet, setSheet] = useState<null | 'settle' | 'remind' | 'merge' | 'edit' | 'menu' | 'delete'>(null);
   const [running, setRunning] = useState(false);
@@ -119,118 +118,159 @@ export default function FriendScreen() {
           </IconButton>
         }
       >
-        <Animated.View
-          entering={motion(ZoomIn.springify().damping(14), reduceMotion)}
+        <View
           accessible
           accessibilityLabel={settled ? `You and ${friend.name} are settled up` : owesYou ? `${friend.name} owes you` : `You owe ${friend.name}`}
-          style={{ backgroundColor: settled ? c.surface : owesYou ? c.creditSoft : c.debtSoft, borderRadius: radius.xl, padding: space.lg, gap: space.md }}
+          className="mb-4 rounded-xl border border-primary/15 bg-primary-soft/25 p-5"
         >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <View className="flex-row items-center gap-4">
             <Avatar name={friend.name} color={friend.avatarColor} size={56} />
-            <View style={{ flex: 1 }}>
-              <Text tone="muted">{settled ? 'All settled up' : owesYou ? `${friend.name} owes you` : `You owe ${friend.name}`}</Text>
-              <BalanceLines map={combined} variant="title" align="left" emptyLabel="" />
+            <View className="min-w-0 flex-1">
+              {settled ? (
+                <UIText className="text-xl font-bold text-muted-fg">All settled up</UIText>
+              ) : (
+                <View className="gap-0.5">
+                  {Object.entries(combined)
+                    .filter(([, v]) => v !== 0)
+                    .map(([cur, v]) => (
+                      <View key={cur} className="flex-row items-baseline gap-2">
+                        <UIText numberOfLines={1} adjustsFontSizeToFit className={cn('shrink text-2xl font-extrabold', v > 0 ? 'text-credit' : 'text-debt')}>
+                          {formatSigned(v, cur)}
+                        </UIText>
+                        <UIText className="text-xs font-medium text-muted-fg">{v > 0 ? 'owes you' : 'you owe'}</UIText>
+                      </View>
+                    ))}
+                </View>
+              )}
+              {groups.length > 0 ? (
+                <View className="mt-2 flex-row flex-wrap gap-1.5">
+                  <Pill label="Direct" map={direct} />
+                  <Pill label="Groups" map={groupsMap} icon={<Layers size={11} color={c.mutedFg} />} />
+                </View>
+              ) : null}
             </View>
           </View>
-          {groups.length > 0 ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-              <Pill label="Direct" map={direct} />
-              <Pill label="Groups" map={groupsMap} icon={<Layers size={12} color={c.mutedFg} />} />
-            </View>
+          <View className="mt-4 flex-row gap-2">
+            <UIButton variant="tonal" className="flex-1" disabled={Object.keys(direct).length === 0} onPress={() => setSheet('settle')}>
+              <HandCoins size={16} color={c.primary} />
+              <UIText>Settle up</UIText>
+            </UIButton>
+            <UIButton className="flex-1" onPress={() => setEditor({})} accessibilityHint="Adds a transaction with this friend">
+              <ArrowLeftRight size={16} color={c.primaryFg} />
+              <UIText>Add transaction</UIText>
+            </UIButton>
+          </View>
+          {owesYou ? (
+            <UIButton variant="ghost" className="mt-2" onPress={() => setSheet('remind')}>
+              <Bell size={16} color={c.fg} />
+              <UIText>{`Remind ${friend.name}`}</UIText>
+            </UIButton>
           ) : null}
-          <View style={{ flexDirection: 'row', gap: space.sm }}>
-            <View style={{ flex: 1 }}>
-              <Button label="Settle up" kind="tonal" disabled={Object.keys(direct).length === 0} icon={<HandCoins size={18} color={c.primary} />} onPress={() => setSheet('settle')} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Button label="Add" icon={<ArrowLeftRight size={18} color={c.primaryFg} />} onPress={() => setEditor({})} accessibilityHint="Adds a transaction with this friend" />
-            </View>
-          </View>
-          {owesYou ? <Button label={`Remind ${friend.name}`} kind="ghost" icon={<Bell size={18} color={c.primary} />} onPress={() => setSheet('remind')} /> : null}
-        </Animated.View>
+        </View>
 
         <FriendSharingCard friend={friend} />
 
-        {groups.length ? <SectionLabel>From groups</SectionLabel> : null}
-        {groups.map((g) => (
-          <GroupCard key={g.group.id} derived={g} data={data} />
-        ))}
-
-        <SectionLabel
-          right={
-            txns.length ? (
-              <PressableScale
-                onPress={() => setRunning((v) => !v)}
-                accessibilityRole="switch"
-                accessibilityState={{ checked: running }}
-                accessibilityLabel="Running balance"
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, minHeight: 32, borderRadius: radius.pill, borderWidth: 1, borderColor: running ? c.primary : c.border, backgroundColor: running ? c.primarySoft : 'transparent' }}
-              >
-                <ListOrdered size={14} color={running ? c.primary : c.mutedFg} />
-                <Text variant="caption" style={{ color: running ? c.primary : c.mutedFg }}>
-                  Running balance
-                </Text>
-              </PressableScale>
-            ) : undefined
-          }
-        >{`Direct with ${friend.name}`}</SectionLabel>
-        {txns.length === 0 ? (
-          <Empty icon={<ArrowLeftRight size={30} color={c.primary} />} title={`Nothing yet with ${friend.name}`} body="Record money you lend, borrow or split directly." />
-        ) : (
-          days.map((grp) => (
-            <View key={grp.day} style={{ gap: space.sm }}>
-              <Text variant="label" tone="muted" style={{ marginTop: space.xs }}>
-                {grp.day}
-              </Text>
-              {grp.items.map((t, i) => (
-                <Animated.View key={t.id} entering={enter(i, reduceMotion)} layout={layout}>
-                  <SwipeRow onDelete={() => remove(t)} onEdit={() => setEditor({ editing: t })}>
-                    <PressableScale
-                      onPress={() => setEditor({ editing: t })}
-                      accessibilityLabel={`${t.note || kindLabel(t, friend.name)}, ${humaneDate(t.occurredOn)}. Tap to edit.`}
-                      style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: c.surface, borderRadius: radius.lg, padding: space.md }}
-                    >
-                      <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: t.type === 'settlement' ? c.primarySoft : sign(t) > 0 ? c.creditSoft : c.debtSoft }}>
-                        {t.type === 'settlement' ? (
-                          <HandCoins size={18} color={c.primary} />
-                        ) : t.category ? (
-                          <CategoryIcon category={t.category} size={18} color={sign(t) > 0 ? c.credit : c.debt} />
-                        ) : (
-                          <ArrowLeftRight size={18} color={sign(t) > 0 ? c.credit : c.debt} />
-                        )}
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                          <Text variant="bodyStrong" numberOfLines={1} style={{ flexShrink: 1 }}>
-                            {t.note || kindLabel(t, friend.name)}
-                          </Text>
-                          {withReceipt.has(t.id) ? <Paperclip size={13} color={c.mutedFg} /> : null}
-                        </View>
-                        <Text variant="caption" tone="muted" numberOfLines={1}>
-                          {t.note ? kindLabel(t, friend.name) : t.category ? getCategory(t.category).label : humaneDate(t.occurredOn)}
-                        </Text>
-                      </View>
-                      <View style={{ alignItems: 'flex-end' }}>
-                        <Amount minor={sign(t) * t.amountMinor} currency={t.currency} signed showPlus />
-                        {running ? (
-                          <Text variant="caption" tone="muted">
-                            bal <Amount minor={runningById.get(t.id) ?? 0} currency={t.currency} signed variant="caption" />
-                          </Text>
-                        ) : null}
-                      </View>
-                    </PressableScale>
-                  </SwipeRow>
-                </Animated.View>
+        {groups.length ? (
+          <View className="mb-5">
+            <View className="mb-2 flex-row items-center gap-1.5 px-1">
+              <Layers size={14} color={c.fg} />
+              <UIText accessibilityRole="header" className="text-[15px] font-semibold">
+                From groups
+              </UIText>
+            </View>
+            <View className="gap-2">
+              {groups.map((g) => (
+                <GroupCard key={g.group.id} derived={g} data={data} />
               ))}
             </View>
-          ))
-        )}
-        {shownCount < txns.length ? <Button label={`Show more (${txns.length - shownCount} older)`} kind="ghost" onPress={() => setShownCount((n) => n + PAGE)} /> : null}
-        {txns.length ? (
-          <Text variant="caption" tone="muted" center>
-            Swipe right to edit, left to delete.
-          </Text>
+          </View>
         ) : null}
+
+        <View className="mb-2 flex-row items-center justify-between px-1">
+          <UIText accessibilityRole="header" numberOfLines={1} className="shrink text-[15px] font-semibold">{`Direct with ${friend.name}`}</UIText>
+          {txns.length ? (
+            <Pressable
+              onPress={() => setRunning((v) => !v)}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: running }}
+              accessibilityLabel="Running balance"
+              className={cn('flex-row items-center gap-1 rounded-full border px-2.5 py-1', running ? 'border-primary bg-primary-soft' : 'border-border')}
+            >
+              <ListOrdered size={13} color={running ? c.primary : c.mutedFg} />
+              <UIText className={cn('text-xs font-medium', running ? 'text-primary' : 'text-muted-fg')}>Running balance</UIText>
+            </Pressable>
+          ) : null}
+        </View>
+        {txns.length === 0 ? (
+          <Empty
+            icon={<ArrowLeftRight size={28} color={c.primary} />}
+            title={`No transactions yet with ${friend.name}`}
+            body="Record money you lend, borrow, or split directly."
+            action={
+              <UIButton onPress={() => setEditor({})}>
+                <ArrowLeftRight size={16} color={c.primaryFg} />
+                <UIText>Add transaction</UIText>
+              </UIButton>
+            }
+          />
+        ) : (
+          <View className="gap-4">
+            {days.map((grp) => (
+              <View key={grp.day}>
+                <UIText className="mb-1.5 px-1 text-[13px] font-semibold text-muted-fg">{grp.day}</UIText>
+                <View className="gap-2">
+                  {grp.items.map((t) => {
+                    const s1 = sign(t);
+                    return (
+                      <SwipeRow key={t.id} onDelete={() => remove(t)} onEdit={() => setEditor({ editing: t })}>
+                        <Row
+                          onPress={() => setEditor({ editing: t })}
+                          accessibilityLabel={`${t.note || kindLabel(t, friend.name)}, ${humaneDate(t.occurredOn)}. Tap to edit.`}
+                          leading={
+                            <IconCircle tone={t.type === 'settlement' ? 'primary' : s1 > 0 ? 'credit' : 'debt'}>
+                              {t.type === 'settlement' ? (
+                                <HandCoins size={18} color={c.primary} />
+                              ) : t.category ? (
+                                <CategoryIcon category={t.category} size={18} color={s1 > 0 ? c.credit : c.debt} />
+                              ) : (
+                                <ArrowLeftRight size={18} color={s1 > 0 ? c.credit : c.debt} />
+                              )}
+                            </IconCircle>
+                          }
+                          title={
+                            <View className="flex-row items-center gap-1.5">
+                              <UIText numberOfLines={1} className="shrink text-[15px] leading-5 font-semibold">
+                                {t.note || kindLabel(t, friend.name)}
+                              </UIText>
+                              {withReceipt.has(t.id) ? <Paperclip size={13} color={c.mutedFg} /> : null}
+                            </View>
+                          }
+                          subtitle={t.note ? kindLabel(t, friend.name) : t.category ? getCategory(t.category).label : undefined}
+                          trailing={
+                            <>
+                              <UIText className={cn('text-[15px] font-bold', s1 > 0 ? 'text-credit' : 'text-debt')} style={{ fontVariant: ['tabular-nums'] }}>
+                                {formatSigned(s1 * t.amountMinor, t.currency, true)}
+                              </UIText>
+                              {running ? (
+                                <UIText className="mt-0.5 text-xs text-muted-fg">{`bal ${formatSigned(runningById.get(t.id) ?? 0, t.currency)}`}</UIText>
+                              ) : null}
+                            </>
+                          }
+                        />
+                      </SwipeRow>
+                    );
+                  })}
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
+        {shownCount < txns.length ? (
+          <UIButton variant="ghost" className="mt-2" onPress={() => setShownCount((n) => n + PAGE)}>
+            <UIText>{`Show more (${txns.length - shownCount} older)`}</UIText>
+          </UIButton>
+        ) : null}
+        {txns.length ? <UIText className="mt-3 text-center text-xs text-muted-fg">Swipe right to edit, left to delete.</UIText> : null}
       </Screen>
 
       <TransactionEditor visible={editor !== null} onClose={() => setEditor(null)} friend={friend} editing={editor?.editing} />
@@ -309,84 +349,77 @@ export default function FriendScreen() {
 }
 
 function Pill({ label, map, icon }: { label: string; map: CurrencyMap; icon?: ReactNode }) {
-  const { c } = useTheme();
   const entries = Object.entries(map).filter(([, v]) => v !== 0);
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: radius.pill, backgroundColor: c.surface, paddingHorizontal: 10, paddingVertical: 4 }}>
+    <View className="flex-row items-center gap-1 rounded-full bg-surface/80 px-2.5 py-1">
       {icon}
-      <Text variant="caption" style={{ fontWeight: '600' }}>
-        {label}
-      </Text>
-      {entries.length === 0 ? (
-        <Text variant="caption" tone="muted">
-          settled
-        </Text>
-      ) : (
-        entries.map(([cur, v]) => <Amount key={cur} minor={v} currency={cur} signed showPlus variant="caption" />)
-      )}
+      <UIText className="text-xs font-medium">{label}</UIText>
+      <UIText className="text-xs text-muted-fg">
+        {entries.length === 0 ? '—' : entries.map(([cur, v]) => formatSigned(v, cur, true)).join(' · ')}
+      </UIText>
     </View>
   );
 }
 
 function GroupCard({ derived, data }: { derived: FriendGroupDerived; data: AppData }) {
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const [open, setOpen] = useState(false);
   const { group, net, gross, lines } = derived;
   const grossDiffers = JSON.stringify(net) !== JSON.stringify(gross);
+  const ripple = { color: scheme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(15,20,40,0.06)', foreground: true };
   return (
-    <View style={{ backgroundColor: c.surface, borderRadius: radius.lg, overflow: 'hidden' }}>
-      <PressableScale
+    <View className="overflow-hidden rounded-lg border border-border/60 bg-surface">
+      <Pressable
         onPress={() => setOpen((v) => !v)}
+        android_ripple={ripple}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         accessibilityLabel={`${group.name}, from group. ${open ? 'Hide' : 'Show'} expenses.`}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md }}
+        className="flex-row items-center gap-3 p-3.5"
       >
-        <Avatar name={group.name} color={group.color} size={40} />
-        <View style={{ flex: 1 }}>
-          <Text variant="bodyStrong" numberOfLines={1}>
-            {group.emoji ? `${group.emoji} ` : ''}
+        <Avatar name={group.name} emoji={group.emoji} color={group.color} />
+        <View className="min-w-0 flex-1">
+          <UIText numberOfLines={1} className="font-semibold">
             {group.name}
-          </Text>
-          <Text variant="caption" tone="muted">
-            from group
-          </Text>
+          </UIText>
+          <UIText className="text-xs text-muted-fg">from group</UIText>
         </View>
-        <BalanceLines map={net} />
+        <BalanceLines map={net} variant="label" />
         {open ? <ChevronDown size={18} color={c.mutedFg} /> : <ChevronRight size={18} color={c.mutedFg} />}
-      </PressableScale>
+      </Pressable>
       {open ? (
-        <View style={{ borderTopWidth: 1, borderTopColor: c.border }}>
+        <Animated.View entering={FadeIn.duration(160)} className="border-t border-border">
           {lines.map((line) => {
             const exp = data.expenses.find((e) => e.id === line.expenseId);
             if (!exp) return null;
             return (
-              <PressableScale key={line.expenseId} onPress={() => router.push(`/expense/${exp.id}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, paddingVertical: 10 }}>
+              <Pressable key={line.expenseId} android_ripple={ripple} onPress={() => router.push(`/expense/${exp.id}`)} className="flex-row items-center gap-3 px-4 py-2.5">
                 <CategoryIcon category={exp.category} size={16} color={c.mutedFg} />
-                <View style={{ flex: 1 }}>
-                  <Text numberOfLines={1}>{exp.title || getCategory(exp.category).label}</Text>
-                  <Text variant="caption" tone="muted">
-                    {humaneDate(exp.occurredOn)}
-                  </Text>
+                <View className="min-w-0 flex-1">
+                  <UIText numberOfLines={1} className="text-sm">
+                    {exp.title || getCategory(exp.category).label}
+                  </UIText>
+                  <UIText className="text-xs text-muted-fg">{humaneDate(exp.occurredOn)}</UIText>
                 </View>
-                <Amount minor={line.delta} currency={line.currency} signed showPlus />
-              </PressableScale>
+                <UIText className={cn('text-sm font-semibold', line.delta > 0 ? 'text-credit' : line.delta < 0 ? 'text-debt' : 'text-muted-fg')}>
+                  {formatSigned(line.delta, line.currency, true)}
+                </UIText>
+                <ArrowUpRight size={14} color={c.mutedFg} />
+              </Pressable>
             );
           })}
           {grossDiffers ? (
-            <View style={{ paddingHorizontal: space.md, paddingVertical: 8, borderTopWidth: 1, borderTopColor: c.border }}>
-              <Text variant="caption" tone="muted">
-                Some of this nets out with other people in the group, so the amount to settle is smaller than the total shared.
-              </Text>
+            <View className="border-t border-border px-4 py-2">
+              <UIText className="text-xs text-muted-fg">
+                {`Shared ${Object.entries(gross).map(([cur, v]) => formatSigned(v, cur, true)).join(' · ')}, settles at ${Object.entries(net).map(([cur, v]) => formatSigned(v, cur, true)).join(' · ')} (the rest nets out with others)`}
+              </UIText>
             </View>
           ) : null}
-          <PressableScale onPress={() => router.push(`/group/${group.id}?tab=balances`)} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: space.md, borderTopWidth: 1, borderTopColor: c.border }}>
-            <Text variant="bodyStrong" tone="primary">
-              Settle in group
-            </Text>
+          <Pressable android_ripple={ripple} onPress={() => router.push(`/group/${group.id}?tab=balances`)} className="flex-row items-center justify-between border-t border-border px-4 py-2.5">
+            <UIText className="text-sm font-medium text-primary">Settle in group</UIText>
             <ChevronRight size={16} color={c.primary} />
-          </PressableScale>
-        </View>
+          </Pressable>
+        </Animated.View>
       ) : null}
     </View>
   );

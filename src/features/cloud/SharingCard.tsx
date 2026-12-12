@@ -9,13 +9,13 @@ import { leaveGroup, makeFriendLocal, makeFriendPrivate, shareFriend, shareGroup
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { confirm } from '@/ui/confirm';
 import { Cloud, Crown, Globe, HardDrive, Link2, LogOut, QrCode as QrIcon, Users } from '@/ui/Icon';
 import { PressableScale } from '@/ui/PressableScale';
 import { Sheet } from '@/ui/Sheet';
 import { Text } from '@/ui/Text';
 import { toast } from '@/ui/Toast';
+import { Text as UIText } from '@/components/ui/text';
 import { InviteSheet } from './InviteSheet';
 import { PublicLinkSheet } from './PublicLinkSheet';
 
@@ -57,20 +57,17 @@ function useCloudAction() {
 }
 
 function ShareCard({ icon, title, subtitle, children }: { icon: ReactNode; title: string; subtitle: string; children?: ReactNode }) {
-  const { c } = useTheme();
   return (
-    <Card>
-      <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'flex-start' }}>
-        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center' }}>{icon}</View>
-        <View style={{ flex: 1 }}>
-          <Text variant="title">{title}</Text>
-          <Text variant="caption" tone="muted">
-            {subtitle}
-          </Text>
+    <View className="mb-4 rounded-lg border border-border/60 bg-surface p-4">
+      <View className="flex-row items-start gap-3">
+        <View className="h-9 w-9 items-center justify-center rounded-lg bg-primary-soft">{icon}</View>
+        <View className="min-w-0 flex-1">
+          <UIText className="text-[15px] font-semibold">{title}</UIText>
+          <UIText className="mt-0.5 text-[13px] leading-[18px] text-muted-fg">{subtitle}</UIText>
         </View>
       </View>
-      {children ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.md }}>{children}</View> : null}
-    </Card>
+      {children ? <View className="mt-3 flex-row flex-wrap gap-2">{children}</View> : null}
+    </View>
   );
 }
 

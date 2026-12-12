@@ -20,7 +20,6 @@ import { Amount, BalanceLines } from '@/ui/Money';
 import { SectionLabel } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 import { toast } from '@/ui/Toast';
-import { enter, layout } from '../rows';
 import type { SettleInit } from './SettleSheet';
 
 const mag = (m: Record<string, number>) => Object.values(m).reduce((s, v) => s + Math.abs(v), 0);
@@ -28,7 +27,7 @@ const nameOf = (m: GroupMember | undefined) => (!m ? 'Someone' : m.kind === 'you
 
 /** Each member's balance, and the fewest payments that would square everyone. */
 export function BalancesTab({ group, members, expenses, onSettle, onCelebrate }: { group: Group; members: GroupMember[]; expenses: Expense[]; onSettle: (init: SettleInit | null) => void; onCelebrate: () => void }) {
-  const { c, reduceMotion } = useTheme();
+  const { c } = useTheme();
   const [simplify, setSimplify] = useState(true);
   const [busy, setBusy] = useState(false);
   const byId = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
@@ -75,7 +74,7 @@ export function BalancesTab({ group, members, expenses, onSettle, onCelebrate }:
       <SectionLabel>Everyone’s balance</SectionLabel>
       <View style={{ backgroundColor: c.surface, borderRadius: radius.lg, overflow: 'hidden' }}>
         {rows.map((r, i) => (
-          <Animated.View key={r.member.id} entering={enter(i, reduceMotion)} layout={layout} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderTopWidth: i ? 1 : 0, borderTopColor: c.border, backgroundColor: r.member.kind === 'you' ? c.primarySoft : 'transparent' }}>
+          <Animated.View key={r.member.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderTopWidth: i ? 1 : 0, borderTopColor: c.border, backgroundColor: r.member.kind === 'you' ? c.primarySoft : 'transparent' }}>
             <Avatar name={r.member.displayName} size={36} />
             <Text style={{ flex: 1 }} numberOfLines={1}>
               {nameOf(r.member)}
@@ -96,7 +95,7 @@ export function BalancesTab({ group, members, expenses, onSettle, onCelebrate }:
       ) : (
         <View style={{ gap: space.sm }}>
           {plan.map((t, i) => (
-            <Animated.View key={`${t.from}-${t.to}-${t.currency}`} entering={enter(i, reduceMotion)} layout={layout} style={{ backgroundColor: c.surface, borderRadius: radius.lg, padding: space.md, gap: space.sm }}>
+            <Animated.View key={`${t.from}-${t.to}-${t.currency}`} style={{ backgroundColor: c.surface, borderRadius: radius.lg, padding: space.md, gap: space.sm }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
                 <Avatar name={byId.get(t.from)?.displayName ?? '?'} size={30} />
                 <ArrowRight size={16} color={c.mutedFg} />

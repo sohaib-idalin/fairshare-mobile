@@ -1,42 +1,36 @@
 import type { ReactNode } from 'react';
-import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { Platform, Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import { useTheme } from '@/theme/theme';
 import { haptic } from './haptics';
-
-const APressable = Animated.createAnimatedComponent(Pressable);
 
 export interface PressableScaleProps extends Omit<PressableProps, 'style' | 'children'> {
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
-  /** How far it shrinks while pressed (default 0.97). */
+  /** Kept for older callers; presses no longer shrink. */
   scaleTo?: number;
   /** Give a light tap of haptic feedback on press. */
   feedback?: boolean;
 }
 
-/** Anything tappable: springs down a little under the finger and back up. */
-export function PressableScale({ children, style, scaleTo = 0.97, feedback = true, onPressIn, onPressOut, onPress, ...rest }: PressableScaleProps) {
-  const s = useSharedValue(1);
-  const anim = useAnimatedStyle(() => ({ transform: [{ scale: s.get() }] }));
+/**
+ * Anything tappable. Android shows its own ripple; the web and iOS dim a
+ * little under the finger. No bounce: the feedback is instant and calm.
+ */
+export function PressableScale({ children, style, scaleTo: _scaleTo, feedback = true, onPress, ...rest }: PressableScaleProps) {
+  const { scheme } = useTheme();
+  const ripple = scheme === 'dark' ? 'rgba(255,255,255,0.10)' : 'rgba(15,20,40,0.08)';
   return (
-    <APressable
+    <Pressable
       accessibilityRole="button"
+      android_ripple={{ color: ripple, foreground: true }}
       {...rest}
-      onPressIn={(e) => {
-        s.set(withSpring(scaleTo, { damping: 20, stiffness: 400 }));
-        onPressIn?.(e);
-      }}
-      onPressOut={(e) => {
-        s.set(withSpring(1, { damping: 12, stiffness: 260 }));
-        onPressOut?.(e);
-      }}
       onPress={(e) => {
         if (feedback) haptic.tap();
         onPress?.(e);
       }}
-      style={[style, anim]}
+      style={({ pressed }) => [style, Platform.OS !== 'android' && pressed ? { opacity: 0.72 } : null]}
     >
       {children}
-    </APressable>
+    </Pressable>
   );
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { usePathname } from 'expo-router';
-import Animated, { FadeIn, FadeInRight, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isCloudConfigured } from '@/cloud/config';
 import { useAppData } from '@/data/useData';
@@ -57,7 +57,7 @@ export function Onboarding() {
         <Text variant="bodyStrong">FairShare</Text>
       </View>
       <View style={{ flex: 1, justifyContent: 'center' }}>
-        <Animated.View key={step} entering={motion(FadeInRight.springify().damping(18), reduceMotion)} style={{ alignItems: 'center', gap: space.md }}>
+        <Animated.View key={step} entering={motion(FadeIn.duration(200), reduceMotion)} style={{ alignItems: 'center', gap: space.md }}>
           <View style={{ width: 88, height: 88, borderRadius: 30, backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: space.md }}>
             {slide ? <slide.Icon size={38} color={c.primary} /> : <Check size={38} color={c.primary} />}
           </View>

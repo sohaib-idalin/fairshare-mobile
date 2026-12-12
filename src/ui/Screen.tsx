@@ -7,7 +7,8 @@ import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
-import { ChevronLeft } from './Icon';
+import { ArrowLeft } from './Icon';
+import { AppLogo } from '@/features/AndroidApp';
 
 const AScroll = Animated.createAnimatedComponent(ScrollView);
 
@@ -18,6 +19,8 @@ const AScroll = Animated.createAnimatedComponent(ScrollView);
 export function Screen({
   title,
   subtitle,
+  eyebrow,
+  brand,
   back,
   right,
   children,
@@ -26,6 +29,10 @@ export function Screen({
 }: {
   title: string;
   subtitle?: string | undefined;
+  /** Small line above the title (the date, a section name). */
+  eyebrow?: string | undefined;
+  /** Show the FairShare logo and name in the top bar (the home page). */
+  brand?: boolean;
   back?: boolean;
   right?: ReactNode;
   children: ReactNode;
@@ -55,16 +62,23 @@ export function Screen({
               onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
               style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
             >
-              <ChevronLeft size={26} color={c.fg} />
+              <ArrowLeft size={22} color={c.fg} />
             </PressableScale>
           ) : (
             <View style={{ width: space.sm }} />
           )}
-          <Animated.View style={[{ flex: 1 }, smallTitle]}>
-            <Text variant="bodyStrong" numberOfLines={1}>
-              {title}
-            </Text>
-          </Animated.View>
+          {brand ? (
+            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <AppLogo size={30} />
+              <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 18, letterSpacing: -0.3 }}>FairShare</Text>
+            </View>
+          ) : (
+            <Animated.View style={[{ flex: 1 }, smallTitle]}>
+              <Text variant="bodyStrong" numberOfLines={1}>
+                {title}
+              </Text>
+            </Animated.View>
+          )}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingRight: space.sm }}>{right}</View>
         </View>
       </Animated.View>
@@ -83,11 +97,16 @@ export function Screen({
         }}
       >
         <Animated.View style={[{ paddingTop: space.xs, paddingBottom: space.sm }, bigTitle]}>
-          <Text variant="display" accessibilityRole="header" numberOfLines={2}>
+          {eyebrow ? (
+            <Text tone="muted" style={{ fontFamily: 'Inter_500Medium', fontSize: 14, lineHeight: 20, marginBottom: 2 }}>
+              {eyebrow}
+            </Text>
+          ) : null}
+          <Text accessibilityRole="header" numberOfLines={2} style={{ fontFamily: 'Inter_800ExtraBold', fontSize: 28, lineHeight: 34, letterSpacing: -0.7 }}>
             {title}
           </Text>
           {subtitle ? (
-            <Text tone="muted" style={{ marginTop: 2 }}>
+            <Text tone="muted" style={{ marginTop: 4, fontSize: 14, lineHeight: 20 }}>
               {subtitle}
             </Text>
           ) : null}
@@ -100,19 +119,18 @@ export function Screen({
 
 /** A small round icon button for the top bar. */
 export function IconButton({ label, onPress, children }: { label: string; onPress: () => void; children: ReactNode }) {
-  const { c } = useTheme();
   return (
-    <PressableScale accessibilityLabel={label} onPress={onPress} hitSlop={4} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.muted, alignItems: 'center', justifyContent: 'center' }}>
+    <PressableScale accessibilityLabel={label} onPress={onPress} hitSlop={4} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
       {children}
     </PressableScale>
   );
 }
 
-/** A heading over a list section. */
+/** A heading over a list section, as on the web app. */
 export function SectionLabel({ children, right }: { children: string; right?: ReactNode }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: space.sm }}>
-      <Text variant="label" tone="muted" style={{ flex: 1, textTransform: 'uppercase', letterSpacing: 0.6 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: space.sm, minHeight: 36, paddingHorizontal: 4 }}>
+      <Text accessibilityRole="header" style={{ flex: 1, fontFamily: 'Inter_600SemiBold', fontSize: 15, lineHeight: 20 }}>
         {children}
       </Text>
       {right}

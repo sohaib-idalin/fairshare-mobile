@@ -1,24 +1,24 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { motion } from '@/ui/motion';
-import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 import type { CurrencyMap } from '@/domain/balance';
-import { useSettings } from '@/state/settings';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
-import { Avatar } from '@/ui/Avatar';
+import { Avatar } from '@/components/ui/avatar';
+import { Row } from '@/components/ui/row';
+import { Text as UIText } from '@/components/ui/text';
 import { BalanceLines } from '@/ui/Money';
 import { PressableScale } from '@/ui/PressableScale';
 import { Text } from '@/ui/Text';
-import { ChevronRight, Pin } from '@/ui/Icon';
+import { Pin } from '@/ui/Icon';
 import { SelectCheck } from '@/ui/SelectionBar';
 
 /** Rows slide in one after another the first time a list shows. */
-export function enter(i: number, reduceMotion: boolean) {
-  return motion(FadeInDown.delay(Math.min(i, 10) * 45).springify().damping(18).stiffness(180), reduceMotion);
+/** Lists appear at once: no slide-in per row. Kept so callers need no change. */
+export function enter(_i: number, _reduceMotion: boolean): undefined {
+  return undefined;
 }
 
-export const layout = LinearTransition.springify().damping(20);
+export const layout = undefined;
 
 /** A person or group with their balance on the right. */
 export function BalanceRow({
@@ -50,39 +50,29 @@ export function BalanceRow({
   /** A small icon after the name (for example, "includes group balances"). */
   badge?: ReactNode;
 }) {
-  const { c, reduceMotion } = useTheme();
-  const compact = useSettings((s) => s.density === 'compact');
+  const { c } = useTheme();
   const owed = Object.values(net).some((v) => v > 0);
   const owe = Object.values(net).some((v) => v < 0);
   const hint = owed && owe ? 'Mixed' : owed ? 'Owes you' : owe ? 'You owe' : undefined;
   return (
-    <Animated.View entering={enter(index, reduceMotion)} layout={layout}>
-      <PressableScale
-        onPress={onPress}
-        {...(onLongPress ? { onLongPress, delayLongPress: 350 } : {})}
-        accessibilityLabel={`${name}${pinned ? ', pinned' : ''}${hint ? `, ${hint.toLowerCase()}` : ', settled up'}`}
-        {...(selecting ? { accessibilityRole: 'checkbox' as const, accessibilityState: { checked: !!selected } } : {})}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: compact ? space.sm : space.md, paddingVertical: compact ? space.xs + 2 : space.md, paddingHorizontal: space.md, backgroundColor: selected ? c.primarySoft : c.surface, borderRadius: compact ? 14 : 18, borderWidth: 2, borderColor: selected ? c.primary : 'transparent' }}
-      >
-        {leading ?? <Avatar name={name} color={color} size={compact ? 34 : 44} />}
-        <View style={{ flex: 1, gap: 2 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            {pinned ? <Pin size={13} color={c.primary} /> : null}
-            <Text variant="bodyStrong" numberOfLines={1} style={{ flexShrink: 1 }}>
-              {name}
-            </Text>
-            {badge}
-          </View>
-          {subtitle || hint ? (
-            <Text variant="caption" tone="muted" numberOfLines={1}>
-              {subtitle ?? hint}
-            </Text>
-          ) : null}
+    <Row
+      onPress={onPress}
+      {...(onLongPress ? { onLongPress } : {})}
+      selected={!!selected}
+      accessibilityLabel={`${name}${pinned ? ', pinned' : ''}${hint ? `, ${hint.toLowerCase()}` : ', settled up'}`}
+      leading={leading ?? <Avatar name={name} color={color} />}
+      title={
+        <View className="flex-row items-center gap-1">
+          {pinned ? <Pin size={13} color={c.primary} /> : null}
+          <UIText numberOfLines={1} className="shrink text-[15px] leading-5 font-semibold">
+            {name}
+          </UIText>
+          {badge}
         </View>
-        {selecting ? null : <BalanceLines map={net} />}
-        {selecting ? <SelectCheck selected={!!selected} /> : <ChevronRight size={18} color={c.mutedFg} />}
-      </PressableScale>
-    </Animated.View>
+      }
+      subtitle={subtitle}
+      trailing={selecting ? <SelectCheck selected={!!selected} /> : <BalanceLines map={net} variant="label" />}
+    />
   );
 }
 

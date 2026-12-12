@@ -40,7 +40,7 @@ export function ToastHost() {
     <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end', paddingBottom: insets.bottom + 84 }]}>
       <Animated.View
         key={id}
-        entering={FadeInDown.springify().damping(16)}
+        entering={FadeInDown.duration(200)}
         exiting={FadeOutDown.duration(160)}
         accessibilityLiveRegion="polite"
         style={[styles.toast, { backgroundColor: c.fg, shadowColor: c.shadow }]}

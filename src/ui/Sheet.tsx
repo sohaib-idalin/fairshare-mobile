@@ -1,15 +1,8 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { BackHandler, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { ReduceMotion } from 'react-native-reanimated';
-import {
-  BottomSheetBackdrop,
-  BottomSheetFooter,
-  BottomSheetModal,
-  BottomSheetScrollView,
-  useBottomSheetSpringConfigs,
-  type BottomSheetBackdropProps,
-  type BottomSheetFooterProps,
-} from '@gorhom/bottom-sheet';
+import { useEffect, useState, type ReactNode } from 'react';
+import { BackHandler, Modal, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
@@ -26,25 +19,46 @@ export interface SheetProps {
   footer?: ReactNode;
 }
 
+// Material's standard timings: in decelerates, out accelerates. No overshoot.
+const IN = { duration: 280, easing: Easing.bezier(0.05, 0.7, 0.1, 1) };
+const OUT = { duration: 200, easing: Easing.bezier(0.3, 0, 0.8, 0.15) };
+
 /**
- * A bottom sheet (built on @gorhom/bottom-sheet): sizes itself to its content,
- * rides above the keyboard, and closes with a drag down, a tap outside or the
- * Android back button. Sheets opened from a sheet stack on top of it.
+ * A bottom sheet on the system Modal: slides up, sizes itself to its content,
+ * stays above the keyboard, and closes with a drag down on its top bar, a tap
+ * outside or the Android back button. A sheet opened from a sheet goes on top.
  */
 export function Sheet({ visible, onClose, title, children, footer }: SheetProps) {
   const { c, reduceMotion } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
-  const ref = useRef<BottomSheetModal>(null);
-  // Whether the parent still wants the sheet open. A dismiss that happens
-  // while this is true came from the person (drag, backdrop, back button).
-  const wanted = useRef(visible);
-  const [footerH, setFooterH] = useState(0);
+  const [mounted, setMounted] = useState(visible);
+  const y = useSharedValue(height);
+  const fade = useSharedValue(0);
+
+  // `mounted` follows `visible`, with a delay on close so the sheet can slide away.
+  if (visible && !mounted) setMounted(true);
 
   useEffect(() => {
-    wanted.current = visible;
-    if (visible) ref.current?.present();
-    else ref.current?.dismiss();
+    if (visible) {
+      if (reduceMotion) {
+        y.set(0);
+        fade.set(1);
+      } else {
+        y.set(height);
+        y.set(withTiming(0, IN));
+        fade.set(withTiming(1, IN));
+      }
+    } else if (mounted) {
+      const done = () => setMounted(false);
+      if (reduceMotion) done();
+      else {
+        fade.set(withTiming(0, OUT));
+        y.set(withTiming(height, OUT, (fin) => fin && runOnJS(done)()));
+      }
+    }
+    // Only the open state drives the animation.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
   // Android back closes the sheet on top (later listeners run first).
@@ -57,89 +71,89 @@ export function Sheet({ visible, onClose, title, children, footer }: SheetProps)
     return () => sub.remove();
   }, [visible, onClose]);
 
-  const spring = useBottomSheetSpringConfigs({
-    damping: 24,
-    stiffness: 240,
-    mass: 0.9,
-    overshootClamping: false,
-    reduceMotion: reduceMotion ? ReduceMotion.Always : ReduceMotion.System,
-  });
+  const drag = Gesture.Pan()
+    .activeOffsetY(8)
+    .onUpdate((e) => {
+      y.set(Math.max(0, e.translationY));
+    })
+    .onEnd((e) => {
+      if (e.translationY > 110 || e.velocityY > 900) runOnJS(onClose)();
+      else y.set(withTiming(0, IN));
+    });
 
-  const backdrop = useCallback(
-    (p: BottomSheetBackdropProps) => <BottomSheetBackdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" opacity={0.5} />,
-    [],
-  );
+  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: y.get() }] }));
+  const backdropStyle = useAnimatedStyle(() => ({ opacity: fade.get() }));
 
-  const handle = useCallback(
-    () => (
-      <View style={styles.head}>
-        <View style={[styles.grabber, { backgroundColor: c.border }]} />
-        <View style={styles.titleRow}>
-          <Text variant="heading" accessibilityRole="header" style={{ flex: 1 }} numberOfLines={2}>
-            {title}
-          </Text>
-          <PressableScale onPress={onClose} accessibilityLabel="Close" hitSlop={6} style={[styles.close, { backgroundColor: c.muted }]}>
-            <X size={18} color={c.mutedFg} />
-          </PressableScale>
-        </View>
-      </View>
-    ),
-    [c.border, c.muted, c.mutedFg, title, onClose],
-  );
-
-  const renderFooter = useCallback(
-    (p: BottomSheetFooterProps) => (
-      <BottomSheetFooter {...p}>
-        <View
-          onLayout={(e) => setFooterH(e.nativeEvent.layout.height)}
-          style={{
-            paddingHorizontal: space.lg,
-            paddingTop: space.sm,
-            paddingBottom: insets.bottom + space.md,
-            backgroundColor: c.surface,
-            borderTopColor: c.border,
-            borderTopWidth: StyleSheet.hairlineWidth,
-          }}
-        >
-          {footer}
-        </View>
-      </BottomSheetFooter>
-    ),
-    [footer, insets.bottom, c.surface, c.border],
-  );
-
+  if (!mounted) return null;
   return (
-    <BottomSheetModal
-      ref={ref}
-      onDismiss={() => {
-        if (wanted.current) onClose();
-      }}
-      enableDynamicSizing
-      maxDynamicContentSize={Math.round(height * 0.92) - insets.top}
-      topInset={insets.top}
-      keyboardBehavior="interactive"
-      keyboardBlurBehavior="restore"
-      android_keyboardInputMode="adjustResize"
-      animationConfigs={spring}
-      backdropComponent={backdrop}
-      handleComponent={handle}
-      {...(footer ? { footerComponent: renderFooter } : {})}
-      backgroundStyle={{ backgroundColor: c.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl }}
-      style={styles.sheet}
-    >
-      <BottomSheetScrollView
-        accessibilityViewIsModal
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: (footer ? footerH : insets.bottom) + space.md, gap: space.md }}
-      >
-        {children}
-      </BottomSheetScrollView>
-    </BottomSheetModal>
+    <Modal visible transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
+      <GestureHandlerRootView style={styles.fill}>
+        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }, backdropStyle]}>
+          <Pressable style={styles.fill} onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" />
+        </Animated.View>
+        <KeyboardAvoidingView behavior="padding" style={styles.bottom} pointerEvents="box-none">
+          <Animated.View
+            accessibilityViewIsModal
+            style={[
+              styles.sheet,
+              { backgroundColor: c.surface, maxHeight: height - insets.top - space.lg, borderColor: c.border },
+              sheetStyle,
+            ]}
+          >
+            <GestureDetector gesture={drag}>
+              <View style={styles.head}>
+                <View style={[styles.grabber, { backgroundColor: c.border }]} />
+                <View style={styles.titleRow}>
+                  <Text variant="heading" accessibilityRole="header" style={{ flex: 1 }} numberOfLines={2}>
+                    {title}
+                  </Text>
+                  <PressableScale onPress={onClose} accessibilityLabel="Close" hitSlop={6} style={[styles.close, { backgroundColor: c.muted }]}>
+                    <X size={18} color={c.mutedFg} />
+                  </PressableScale>
+                </View>
+              </View>
+            </GestureDetector>
+            <ScrollView
+              style={styles.scroll}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: (footer ? 0 : insets.bottom) + space.md, gap: space.md }}
+            >
+              {children}
+            </ScrollView>
+            {footer ? (
+              <View
+                style={{
+                  paddingHorizontal: space.lg,
+                  paddingTop: space.sm,
+                  paddingBottom: insets.bottom + space.md,
+                  borderTopColor: c.border,
+                  borderTopWidth: StyleSheet.hairlineWidth,
+                }}
+              >
+                {footer}
+              </View>
+            ) : null}
+          </Animated.View>
+        </KeyboardAvoidingView>
+      </GestureHandlerRootView>
+    </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  sheet: { maxWidth: 640, width: '100%', alignSelf: 'center' },
+  fill: { flex: 1 },
+  bottom: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'flex-end' },
+  sheet: {
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+    borderWidth: Platform.OS === 'web' ? StyleSheet.hairlineWidth : 0,
+    borderBottomWidth: 0,
+    overflow: 'hidden',
+  },
+  scroll: { flexGrow: 0, flexShrink: 1 },
   head: { paddingTop: 8, paddingHorizontal: space.lg, paddingBottom: space.md },
   grabber: { width: 40, height: 5, borderRadius: 3, alignSelf: 'center', marginBottom: 12 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },

@@ -27,7 +27,6 @@ import {
 import { Amount } from '@/ui/Money';
 import { PressableScale } from '@/ui/PressableScale';
 import { Text } from '@/ui/Text';
-import { enter } from '../rows';
 
 const ICONS: Record<ActivityKind, LucideIcon> = {
   'friend.add': UserPlus,
@@ -69,7 +68,7 @@ const PAGE = 50;
 
 /** Activity grouped by day. Used by the Activity tab and a group's Activity tab. */
 export function ActivityFeed({ entries, emptyBody, lastSeen }: { entries: ActivityEntry[]; emptyBody: string; lastSeen?: number }) {
-  const { c, reduceMotion } = useTheme();
+  const { c } = useTheme();
   const [limit, setLimit] = useState(PAGE);
   if (entries.length === 0) return <Empty icon={<ActivityIcon size={30} color={c.primary} />} title="Nothing yet" body={emptyBody} />;
   const days: { day: string; items: ActivityEntry[] }[] = [];
@@ -79,7 +78,6 @@ export function ActivityFeed({ entries, emptyBody, lastSeen }: { entries: Activi
     if (last && last.day === d) last.items.push(e);
     else days.push({ day: d, items: [e] });
   }
-  let i = 0;
   return (
     <View style={{ gap: space.md }}>
       {days.map((grp) => (
@@ -92,7 +90,7 @@ export function ActivityFeed({ entries, emptyBody, lastSeen }: { entries: Activi
             const path = appPath(e.link);
             const unread = lastSeen !== undefined && e.ts > lastSeen;
             return (
-              <Animated.View key={e.id} entering={enter(i++, reduceMotion)}>
+              <Animated.View key={e.id}>
                 <PressableScale
                   disabled={!path}
                   onPress={() => path && router.push(path as never)}
