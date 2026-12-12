@@ -1,0 +1,56 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable } from './Pressable';
+import { Text } from './Text';
+
+type ToastItem = { id: number; message: string; undo?: (() => void) | undefined };
+type ShowToast = (message: string, opts?: { undo?: () => void }) => void;
+
+const ToastContext = createContext<ShowToast>(() => {});
+
+/** Short messages at the bottom, above the tab bar, with an Undo when the step can be undone. */
+export function ToastProvider({ children, bottomOffset = 96 }: { children: ReactNode; bottomOffset?: number }) {
+  const [item, setItem] = useState<ToastItem | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const insets = useSafeAreaInsets();
+  const show = useCallback<ShowToast>((message, opts) => {
+    if (timer.current) clearTimeout(timer.current);
+    const id = Date.now();
+    setItem({ id, message, undo: opts?.undo });
+    timer.current = setTimeout(() => setItem((t) => (t?.id === id ? null : t)), opts?.undo ? 6000 : 3500);
+  }, []);
+  useEffect(() => () => (timer.current ? clearTimeout(timer.current) : undefined), []);
+  return (
+    <ToastContext.Provider value={show}>
+      {children}
+      {item ? (
+        <View pointerEvents="box-none" className="absolute left-0 right-0 px-4" style={{ bottom: insets.bottom + bottomOffset }}>
+          <View className="min-h-12 flex-row items-center gap-3 rounded-md bg-fg px-4 py-3" accessibilityLiveRegion="polite">
+            <Text variant="body" className="flex-1 text-bg">
+              {item.message}
+            </Text>
+            {item.undo ? (
+              <Pressable
+                onPress={() => {
+                  item.undo?.();
+                  setItem(null);
+                }}
+                hitSlop={12}
+                accessibilityRole="button"
+              >
+                <Text variant="label" weight="bold" className="text-primary-soft">
+                  Undo
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
+        </View>
+      ) : null}
+    </ToastContext.Provider>
+  );
+}
+
+export function useToast(): ShowToast {
+  return useContext(ToastContext);
+}

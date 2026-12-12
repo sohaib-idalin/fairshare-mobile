@@ -13,9 +13,14 @@ import {
   Inter_700Bold,
   Inter_800ExtraBold,
 } from '@expo-google-fonts/inter';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { ThemeProvider } from '@/ui/theme/ThemeProvider';
+import { ToastProvider } from '@/ui/Toast';
+import { startApp } from '@/lib/startup';
 
 SplashScreen.preventAutoHideAsync();
+startApp();
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold });
@@ -26,10 +31,16 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <ThemeProvider>
-          <StatusBar style="auto" />
-          <Stack screenOptions={{ headerShown: false }} />
-        </ThemeProvider>
+        <KeyboardProvider>
+          <ThemeProvider>
+            <BottomSheetModalProvider>
+              <ToastProvider>
+                <StatusBar style="auto" />
+                <Stack screenOptions={{ headerShown: false, animation: 'fade', animationDuration: 200 }} />
+              </ToastProvider>
+            </BottomSheetModalProvider>
+          </ThemeProvider>
+        </KeyboardProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

@@ -20,9 +20,20 @@
     },
     "plugins": [
       "expo-router",
-      ["expo-splash-screen", { "backgroundColor": "#493CDD", "image": "./assets/images/splash-icon.png", "imageWidth": 140 }],
-      "expo-font"
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#493CDD",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 140
+        }
+      ],
+      "expo-font",
+      "expo-sqlite"
     ],
-    "experiments": { "typedRoutes": true, "reactCompiler": true }
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
   }
 }

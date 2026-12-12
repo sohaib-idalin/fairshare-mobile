@@ -40,6 +40,7 @@ module.exports = {
         credit: { DEFAULT: v('credit'), soft: v('credit-soft') },
         warn: { DEFAULT: v('warn'), soft: v('warn-soft') },
         scrim: v('scrim'),
+        shadow: v('shadow'),
       },
       // Material 3 roles, tuned for Inter (weights come from the Text component).
       fontSize: {
@@ -47,7 +48,9 @@ module.exports = {
         headline: ['28px', { lineHeight: '34px', letterSpacing: '-0.7px' }],
         'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.44px' }],
         title: ['17px', { lineHeight: '24px', letterSpacing: '-0.17px' }],
+        body: ['15px', { lineHeight: '22px' }],
         label: ['13px', { lineHeight: '18px' }],
+        caption: ['12px', { lineHeight: '16px' }],
         // Tailwind's defaults with line heights that suit Inter on a phone.
         xs: ['12px', { lineHeight: '16px' }],
         sm: ['14px', { lineHeight: '20px' }],
