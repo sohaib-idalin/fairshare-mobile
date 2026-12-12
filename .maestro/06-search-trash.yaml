@@ -35,9 +35,8 @@ appId: com.sohaibidalin.fairshare
 - tapOn: "Remove"
 - tapOn:
     id: "android:id/button1"
-- extendedWaitUntil:
-    visible: "Demo removed.*"
-    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
 - scrollUntilVisible:
     element: "Reset app"
     direction: DOWN

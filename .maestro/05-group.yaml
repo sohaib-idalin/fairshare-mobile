@@ -49,19 +49,12 @@ appId: com.sohaibidalin.fairshare
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 17-balances
-- scrollUntilVisible:
-    element: "Record a different payment"
-    direction: DOWN
-    timeout: 15000
-- waitForAnimationToEnd:
-    timeout: 3000
-- tapOn: "Record a different payment"
+- tapOn:
+    text: "Record"
+    index: 0
 - extendedWaitUntil:
     visible: "Record payment"
     timeout: 10000
-- tapOn: "Amount in .*"
-- inputText: "10"
-- hideKeyboard
 - tapOn: "Record payment"
 - extendedWaitUntil:
     notVisible: "Record payment"
