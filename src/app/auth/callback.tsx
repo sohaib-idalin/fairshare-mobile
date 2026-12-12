@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { router } from 'expo-router';
-import { useAuth } from '@/cloud/auth';
+import { takeReturnPath, useAuth } from '@/cloud/auth';
 import { useTheme } from '@/theme/theme';
 import { Text } from '@/ui/Text';
 
@@ -14,7 +14,7 @@ export default function AuthCallback() {
   const { c } = useTheme();
   const status = useAuth((s) => s.status);
   useEffect(() => {
-    if (status === 'signedIn' || status === 'signedOut' || status === 'unconfigured') router.replace('/');
+    if (status === 'signedIn' || status === 'signedOut' || status === 'unconfigured') router.replace((takeReturnPath() ?? '/') as '/');
   }, [status]);
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: c.bg }}>

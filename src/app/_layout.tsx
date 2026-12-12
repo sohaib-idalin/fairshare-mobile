@@ -55,6 +55,8 @@ function Shell() {
         <Stack.Screen name="friend/[id]" />
         <Stack.Screen name="group/[id]" />
         <Stack.Screen name="expense/[id]" />
+        <Stack.Screen name="join/[token]" />
+        <Stack.Screen name="s/[token]" />
         <Stack.Screen name="auth/callback" options={{ animation: 'fade' }} />
       </Stack>
       <ToastHost />

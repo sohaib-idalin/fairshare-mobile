@@ -66,6 +66,15 @@ export async function initAuth(): Promise<void> {
 }
 
 /** Where Google sends people back to. On the phone this is fairshare://auth/callback. */
+const RETURN_KEY = 'fs-after-signin';
+
+/** Where to go after a web sign-in (only paths inside the app). Read once. */
+export function takeReturnPath(): string | null {
+  const p = globalThis.sessionStorage?.getItem(RETURN_KEY) ?? null;
+  globalThis.sessionStorage?.removeItem(RETURN_KEY);
+  return p && p.startsWith('/') && !p.startsWith('//') ? p : null;
+}
+
 export function authRedirectUrl(): string {
   return Platform.OS === 'web' ? `${(globalThis as { location?: { origin: string } }).location?.origin ?? ''}/auth/callback` : Linking.createURL('auth/callback');
 }
@@ -76,10 +85,12 @@ export function authRedirectUrl(): string {
  * back to the app with a one-time code, which is swapped for a session here.
  * Returns false when the person closed the browser without signing in.
  */
-export async function signInWithGoogle(): Promise<boolean> {
+export async function signInWithGoogle(returnTo?: string): Promise<boolean> {
   const sb = await getSupabase();
   const redirectTo = authRedirectUrl();
   if (Platform.OS === 'web') {
+    // The callback page sends the person back here after Google.
+    if (returnTo) globalThis.sessionStorage?.setItem(RETURN_KEY, returnTo);
     const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
     if (error) throw error;
     return true;

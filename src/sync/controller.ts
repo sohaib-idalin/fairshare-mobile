@@ -100,6 +100,9 @@ async function runCycle(kind: 'push' | 'full'): Promise<void> {
     failures = 0;
     const failed = await db.outbox.where('status').equals('failed').count();
     useSync.setState({ state: failed ? 'error' : 'idle', lastSyncedAt: Date.now(), lastError: failed ? 'Some changes could not be saved.' : null });
+    if (kind === 'full') {
+      void import('@/cloud/publicLinks').then((m) => m.refreshPublicLinks()).catch(() => undefined);
+    }
   } catch (e) {
     if (stale()) return;
     failures++;
