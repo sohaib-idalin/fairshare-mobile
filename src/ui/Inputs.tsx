@@ -76,7 +76,6 @@ export function Stepper({ value, onChange, min = 0, label }: { value: number; on
 
 /** A row with a label, an optional hint and an on/off switch. */
 export function SwitchRow({ label, hint, value, onChange, disabled }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
-  const { c } = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, opacity: disabled ? 0.5 : 1 }}>
       <View style={{ flex: 1, gap: 2 }}>

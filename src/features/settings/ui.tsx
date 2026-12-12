@@ -57,7 +57,6 @@ export function Line({ icon: Icon, label, hint, children, first, stack, danger }
 }
 
 export function SwitchLine({ icon, label, hint, value, onChange, first, disabled }: { icon?: LucideIcon | undefined; label: string; hint?: string | undefined; value: boolean; onChange: (v: boolean) => void; first?: boolean | undefined; disabled?: boolean | undefined }) {
-  const { c } = useTheme();
   return (
     <Line icon={icon} label={label} hint={hint} first={first}>
       <Switch accessibilityLabel={label} value={value} disabled={!!disabled} onValueChange={onChange} />
