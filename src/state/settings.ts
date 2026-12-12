@@ -67,6 +67,8 @@ export interface SettingsState {
   dismissed: Record<string, boolean>;
   /** When the Activity tab was last opened (epoch ms), for the unread badge. */
   activitySeenAt: number;
+  /** What "Try a demo" added, so Settings can remove just that. */
+  demo: { friends: string[]; groups: string[] } | null;
   /** How the Friends and Groups lists are ordered and filtered. */
   backupSchedule: BackupSchedule;
   backupIncludeAttachments: boolean;
@@ -107,6 +109,7 @@ export const useSettings = create<SettingsState>()(
       lastCategory: {},
       dismissed: {},
       activitySeenAt: 0,
+      demo: null,
       backupSchedule: 'daily',
       backupIncludeAttachments: false,
       showInsights: true,

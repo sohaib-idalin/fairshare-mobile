@@ -1,0 +1,45 @@
+# Adds a group expense with a category, then opens balances, records a
+# payment, and visits the stats, activity and settings tabs.
+appId: com.sohaibidalin.fairshare
+---
+- tapOn: "Groups"
+- tapOn: "Marrakech Trip"
+- extendedWaitUntil:
+    visible: ".*Riad.*"
+    timeout: 15000
+- tapOn: "Add expense"
+- inputText: "90"
+- tapOn:
+    text: "What was it"
+    index: 1
+- inputText: "Groceries run"
+- hideKeyboard
+- tapOn: "Groceries"
+- takeScreenshot: 15-expense-form
+- tapOn: "Add expense"
+- extendedWaitUntil:
+    visible: "Groceries run"
+    timeout: 15000
+- takeScreenshot: 16-expense-saved
+- tapOn: "Balances"
+- extendedWaitUntil:
+    visible: "Simplify debts"
+    timeout: 10000
+- takeScreenshot: 17-balances
+- tapOn: "Record a different payment"
+- extendedWaitUntil:
+    visible: "Record payment"
+    timeout: 10000
+- inputText: "10"
+- hideKeyboard
+- tapOn: "Record payment"
+- extendedWaitUntil:
+    notVisible: "Record payment"
+    timeout: 15000
+- tapOn: "Stats"
+- takeScreenshot: 18-stats
+- tapOn: "Activity"
+- takeScreenshot: 19-group-activity
+- tapOn: "Settings"
+- takeScreenshot: 20-group-settings
+- tapOn: "Back"

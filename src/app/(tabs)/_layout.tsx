@@ -13,7 +13,7 @@ import {
   Receipt,
   Settings,
   UserPlus,
-  Users,
+  UserRound,
   UsersRound,
   X,
 } from "@/ui/Icon";
@@ -31,7 +31,7 @@ type TabBarProps = Parameters<
 
 const ICONS: Record<string, typeof Home> = {
   index: Home,
-  friends: Users,
+  friends: UserRound,
   groups: UsersRound,
   activity: Activity,
   settings: Settings,

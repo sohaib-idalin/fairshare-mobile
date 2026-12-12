@@ -13,6 +13,7 @@ import { humaneDate } from '@/shared/lib/dates';
 import { greeting, todayLabel } from '@/shared/lib/greeting';
 import { cn } from '@/lib/cn';
 import { useSettings } from '@/state/settings';
+import { errorText } from '@/features/settings/ui';
 import { useTheme } from '@/theme/theme';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -87,8 +88,8 @@ function Hero() {
       <BalanceMeter owed={owedTotal} owe={oweTotal} />
       <View className="mt-3 flex-row gap-2">
         {[
-          { label: 'Owed to you', value: list(t.owed), tone: 'text-credit' },
-          { label: 'You owe', value: list(t.owe), tone: 'text-debt' },
+          { label: 'Owed to you', value: list(t.owed), tone: list(t.owed) ? 'text-credit' : 'text-muted-fg' },
+          { label: 'You owe', value: list(t.owe), tone: list(t.owe) ? 'text-debt' : 'text-muted-fg' },
         ].map((x) => (
           <Pressable
             key={x.label}
@@ -99,7 +100,7 @@ function Hero() {
           >
             <Text className="text-[13px] font-medium text-muted-fg">{x.label}</Text>
             <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} className={cn('mt-0.5 font-bold', x.tone)}>
-              {x.value || '—'}
+              {x.value || 'Nothing'}
             </Text>
           </Pressable>
         ))}
@@ -167,6 +168,7 @@ interface Recent {
   id: string;
   title: string;
   subtitle: string;
+  day: string;
   ts: number;
   icon: React.ReactNode;
   amount: number;
@@ -182,8 +184,9 @@ function recentActivity(data: AppData, color: string): Recent[] {
     if (!friend) continue;
     items.push({
       id: t.id,
-      title: friend.name,
-      subtitle: `${t.type === 'give' ? 'You paid' : t.type === 'receive' ? 'You received' : 'Settlement'} · ${humaneDate(t.occurredOn)}`,
+      title: t.note?.trim() || friend.name,
+      subtitle: `${t.note?.trim() ? `${friend.name} · ` : ''}${t.type === 'give' ? 'You paid' : t.type === 'receive' ? `${friend.name} paid` : 'Settled up'} · ${humaneDate(t.occurredOn)}`,
+      day: t.occurredOn,
       ts: t.updatedAt,
       icon: t.type === 'settlement' ? <HandCoins size={18} color={color} /> : <ArrowLeftRight size={18} color={color} />,
       amount: t.amountMinor,
@@ -199,6 +202,7 @@ function recentActivity(data: AppData, color: string): Recent[] {
       id: e.id,
       title: e.title || getCategory(e.category).label,
       subtitle: `${group.name} · ${humaneDate(e.occurredOn)}`,
+      day: e.occurredOn,
       ts: e.updatedAt,
       icon: <CategoryIcon category={e.category} size={18} color={color} />,
       amount: e.amountMinor,
@@ -206,7 +210,8 @@ function recentActivity(data: AppData, color: string): Recent[] {
       to: `/expense/${e.id}`,
     });
   }
-  return items.sort((a, b) => b.ts - a.ts).slice(0, 8);
+  // Newest by the date it happened, so the dates shown read in order; ties go to the latest edit.
+  return items.sort((a, b) => (a.day === b.day ? b.ts - a.ts : a.day < b.day ? 1 : -1)).slice(0, 8);
 }
 
 function MiniBar({ label, value, max, currency, tone }: { label: string; value: number; max: number; currency: string; tone: 'credit' | 'debt' }) {
@@ -356,9 +361,15 @@ export default function Home() {
                   disabled={seeding}
                   onPress={async () => {
                     setSeeding(true);
-                    await seedDemo(displayName || 'You', defaultCurrency);
-                    setSeeding(false);
-                    toast('Demo data added. Explore, then clear it in Settings.');
+                    try {
+                      const ids = await seedDemo(displayName || 'You', defaultCurrency);
+                      useSettings.getState().set({ demo: ids });
+                      toast('Demo data added. You can remove it in Settings.');
+                    } catch (e) {
+                      toast(errorText(e));
+                    } finally {
+                      setSeeding(false);
+                    }
                   }}
                   className="flex-row items-center gap-1 px-3 py-2"
                 >

@@ -1,0 +1,34 @@
+# Searches, then removes the demo data and finds it in Trash.
+appId: com.sohaibidalin.fairshare
+---
+- tapOn: "Home"
+- tapOn: "Search"
+- inputText: "Riad"
+- extendedWaitUntil:
+    visible: ".*Riad.*"
+    timeout: 10000
+- takeScreenshot: 21-search
+- hideKeyboard
+- tapOn: "Back"
+- tapOn: "Activity"
+- extendedWaitUntil:
+    visible: "Added demo data"
+    timeout: 10000
+- takeScreenshot: 22-activity
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Remove demo data"
+    direction: DOWN
+- tapOn: "Remove"
+- tapOn:
+    id: "android:id/button1"
+- extendedWaitUntil:
+    visible: "Demo removed.*"
+    timeout: 10000
+- tapOn: "Trash"
+- extendedWaitUntil:
+    visible: "Marrakech Trip"
+    timeout: 10000
+- takeScreenshot: 23-trash
+- tapOn: "Restore Marrakech Trip"
+- tapOn: "Back"

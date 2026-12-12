@@ -1,4 +1,6 @@
 import { db } from './db';
+import { logActivity } from './activity';
+import { deleteFriend, deleteGroup } from './repos';
 import { uniqueName, type Named } from './names';
 import type { Table } from './minidex';
 import { newEnvelope } from './envelope';
@@ -362,7 +364,12 @@ export async function clearGroups(): Promise<void> {
  */
 
 // ---------- Demo dataset ----------
-export async function seedDemo(youName: string, currency: string): Promise<void> {
+export interface DemoIds {
+  friends: string[];
+  groups: string[];
+}
+
+export async function seedDemo(youName: string, currency: string): Promise<DemoIds> {
   const daysAgo = (n: number) => {
     const d = new Date();
     d.setDate(d.getDate() - n);
@@ -411,6 +418,34 @@ export async function seedDemo(youName: string, currency: string): Promise<void>
       { memberId: youssefM.id, amountMinor: 15000 },
     ], [you.id, saraM.id, youssefM.id]),
   ]);
+  void logActivity({ kind: 'group.add', title: 'Added demo data', subtitle: `4 friends and ${group.name}`, link: `/groups/${group.id}` });
+  return { friends: [sara.id, youssef.id, lina.id, karim.id], groups: [group.id] };
+}
+
+/**
+ * Remove what a demo added: its groups first, then its friends. They go to
+ * Trash like any delete. A demo friend you've since put in one of your own
+ * groups stays, and is counted in `kept`.
+ */
+export async function removeDemo(ids: DemoIds): Promise<{ removed: number; kept: number }> {
+  let removed = 0;
+  let kept = 0;
+  for (const id of ids.groups) {
+    const g = await db.groups.get(id);
+    if (!g || g.deletedAt) continue;
+    await deleteGroup(id);
+    const after = await db.groups.get(id);
+    if (after?.deletedAt) removed++;
+    else kept++;
+  }
+  for (const id of ids.friends) {
+    const f = await db.friends.get(id);
+    if (!f || f.deletedAt) continue;
+    const r = await deleteFriend(id);
+    if (r.ok) removed++;
+    else kept++;
+  }
+  return { removed, kept };
 }
 
 function mkFriend(name: string, currency: string): Friend {

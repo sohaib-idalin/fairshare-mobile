@@ -1,0 +1,16 @@
+# Adds a transaction typed with a comma decimal ("12,50") and checks it saves as 12.50.
+appId: com.sohaibidalin.fairshare
+---
+- tapOn: "Transaction"
+- tapOn: "Lina"
+- tapOn: "Amount in .*"
+- inputText: "12,50"
+- hideKeyboard
+- takeScreenshot: 03-transaction-form
+- tapOn:
+    text: "Add"
+    below: "Receipts"
+- extendedWaitUntil:
+    visible: ".*12\\.50.*"
+    timeout: 15000
+- takeScreenshot: 04-transaction-saved

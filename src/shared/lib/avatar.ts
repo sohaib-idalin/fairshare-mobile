@@ -30,6 +30,8 @@ export function avatarColor(name: string, override?: string): string {
 export function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return '?';
+  // "You" would read "YO", the same as a Youssef or a Yousra beside it.
+  if (parts.length === 1 && parts[0]!.toLowerCase() === 'you') return 'ME';
   if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
   return (parts[0]![0]! + parts[parts.length - 1]![0]!).toUpperCase();
 }

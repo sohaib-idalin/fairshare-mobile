@@ -239,10 +239,15 @@ export function CalendarSheet({ visible, onClose, value, onPick }: { visible: bo
 export function CategoryPicker({ value, onChange, allowClear }: { value: string | undefined; onChange: (key: string | undefined) => void; allowClear?: boolean }) {
   const categories = useCategories();
   const [creating, setCreating] = useState(false);
+  // Twenty chips fill the screen, so show the common ones (and the pick) until asked for more.
+  const [all, setAll] = useState(false);
+  const FEW = 7;
+  const shown = all ? categories : categories.filter((cat, i) => i < FEW || cat.key === value);
+  const hidden = categories.length - shown.length;
   return (
     <>
       <ChipRow label="Category">
-        {categories.map((cat) => (
+        {shown.map((cat) => (
           <Chip
             key={cat.key}
             label={cat.label}
@@ -252,7 +257,8 @@ export function CategoryPicker({ value, onChange, allowClear }: { value: string 
             icon={(fg) => <CategoryIcon category={cat.key} size={15} color={fg} />}
           />
         ))}
-        <Chip label="New" onPress={() => setCreating(true)} icon={(fg) => <Plus size={15} color={fg} />} />
+        {hidden > 0 ? <Chip label={`${hidden} more`} onPress={() => setAll(true)} icon={(fg) => <ChevronDown size={15} color={fg} />} /> : null}
+        {hidden > 0 ? null : <Chip label="New" onPress={() => setCreating(true)} icon={(fg) => <Plus size={15} color={fg} />} />}
       </ChipRow>
       <NewCategorySheet visible={creating} onClose={() => setCreating(false)} existing={categories.map((x) => x.label)} onCreated={onChange} />
     </>

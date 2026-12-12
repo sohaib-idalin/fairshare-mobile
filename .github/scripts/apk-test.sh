@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Installs the APK on the running emulator, runs each Maestro flow in order and
+# reports every result as an annotation on the run, plus any crash in the log.
+set -u
+APK="$1"
+OUT="$2"
+mkdir -p "$OUT"
+export PATH="$HOME/.maestro/bin:$PATH"
+
+adb wait-for-device
+adb shell getprop ro.product.cpu.abilist
+if ! adb install -r "$APK" > "$OUT/install.txt" 2>&1; then
+  echo "::error title=Install::$(tr '\n' ' ' < "$OUT/install.txt" | cut -c1-400)"
+  exit 1
+fi
+echo "::notice title=Install::APK installed ($(adb shell dumpsys package com.sohaibidalin.fairshare | grep -m1 primaryCpuAbi | tr -d ' '))"
+adb logcat -c
+
+# Start the app once and check it is still running, with the reason if not.
+adb shell monkey -p com.sohaibidalin.fairshare -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
+sleep 20
+if adb shell pidof com.sohaibidalin.fairshare > /dev/null; then
+  echo "::notice title=Launch::the app is running"
+else
+  why=$(adb logcat -d | grep -E 'Fatal signal|AndroidRuntime|FATAL|linker|dlopen|UnsatisfiedLink|SIGILL|SIGSEGV|abort|fairshare' | head -n 12 | tr '\n' ' ' | cut -c1-900)
+  echo "::error title=Launch::the app closed by itself: $why"
+fi
+adb shell am force-stop com.sohaibidalin.fairshare
+
+# What the screen shows right now: every text and accessibility label, in order.
+screen_texts() {
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  adb pull /sdcard/ui.xml "$OUT/$1-ui.xml" > /dev/null 2>&1
+  texts=$(grep -oE '(text|content-desc)="[^"]+"' "$OUT/$1-ui.xml" | sed -E 's/^[a-z-]+="//; s/"$//' | awk '!seen[$0]++' | tr '\n' '|' | cut -c1-1500)
+  echo "::notice title=$1 screen::$texts"
+}
+
+failed=0
+for flow in .maestro/*.yaml; do
+  name=$(basename "$flow" .yaml)
+  if maestro test --test-output-dir "$OUT" "$flow" > "$OUT/$name.log" 2>&1; then
+    echo "::notice title=$name::passed"
+  else
+    failed=1
+    msg=$(grep -E 'FAILED|❌|not found|is false|Error|Exception' "$OUT/$name.log" | head -n 4 | tr '\n' ' ' | cut -c1-700)
+    echo "::error title=$name::failed: $msg"
+    screen_texts "$name"
+  fi
+  cat "$OUT/$name.log"
+done
+
+adb logcat -d -b crash > "$OUT/crash.txt" 2>&1
+adb logcat -d '*:E' > "$OUT/errors.txt" 2>&1
+if grep -q "FATAL EXCEPTION" "$OUT/crash.txt"; then
+  failed=1
+  echo "::error title=Crash::$(grep -A4 'FATAL EXCEPTION' "$OUT/crash.txt" | tr '\n' ' ' | cut -c1-500)"
+else
+  echo "::notice title=Crash::no app crash in the log"
+fi
+js=$(grep -E 'ReactNativeJS' "$OUT/errors.txt" | head -n 3 | tr '\n' ' ' | cut -c1-500)
+[ -n "$js" ] && echo "::warning title=JS errors::$js"
+exit $failed
