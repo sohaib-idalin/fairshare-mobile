@@ -12,7 +12,8 @@ import { ListControls } from '@/features/ListControls';
 import { BalanceRow } from '@/features/rows';
 import { useSettings } from '@/state/settings';
 import { useTheme } from '@/theme/theme';
-import { radius, space } from '@/theme/tokens';
+import { Text as UIText } from '@/components/ui/text';
+import { space } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { confirm } from '@/ui/confirm';
 import { Empty } from '@/ui/Empty';
@@ -118,26 +119,24 @@ export default function Friends() {
         ) : null}
         {all.length > 0 ? (
           <>
-            <View style={{ borderRadius: radius.lg, backgroundColor: c.primarySoft, overflow: 'hidden' }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: space.md }}>
-                <Text variant="label" tone="primary">
-                  Total
-                </Text>
-                <BalanceLines map={global} variant="title" emptyLabel="Settled" />
+            <View accessibilityLabel="Balance summary" className="overflow-hidden rounded-lg border border-primary/20 bg-primary-soft/25">
+              <View className="flex-row items-center justify-between gap-3 px-4 py-3.5">
+                <UIText className="text-label font-semibold text-primary">Total</UIText>
+                <BalanceLines map={global} variant="label" emptyLabel="Settled" />
               </View>
-              <View style={{ flexDirection: 'row', borderTopWidth: 1, borderTopColor: c.border }}>
-                <View style={{ flex: 1, padding: space.md, gap: 2 }}>
-                  <Text variant="caption" tone="muted">
-                    With friends
-                  </Text>
-                  <BalanceLines map={totalsFriends} align="left" emptyLabel="None" />
+              <View className="flex-row border-t border-primary/15">
+                <View className="flex-1 px-4 py-3">
+                  <UIText className="text-[13px] font-medium text-muted-fg">With friends</UIText>
+                  <View className="mt-0.5 items-start">
+                    <BalanceLines map={totalsFriends} align="left" emptyLabel="—" />
+                  </View>
                 </View>
-                <View style={{ width: 1, backgroundColor: c.border }} />
-                <View style={{ flex: 1, padding: space.md, gap: 2 }}>
-                  <Text variant="caption" tone="muted">
-                    In groups
-                  </Text>
-                  <BalanceLines map={totalsGroups} align="left" emptyLabel="None" />
+                <View className="w-px bg-primary/15" />
+                <View className="flex-1 px-4 py-3">
+                  <UIText className="text-[13px] font-medium text-muted-fg">In groups</UIText>
+                  <View className="mt-0.5 items-start">
+                    <BalanceLines map={totalsGroups} align="left" emptyLabel="—" />
+                  </View>
                 </View>
               </View>
             </View>

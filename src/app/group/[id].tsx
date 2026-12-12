@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import { useEffect, useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { db } from '@/data/db';
 import { deleteExpense, restoreExpense } from '@/data/repos';
@@ -19,13 +19,15 @@ import { StatsTab } from '@/features/group/StatsTab';
 import { GroupFormSheet } from '@/features/GroupSheets';
 import { GroupSharingCard } from '@/features/cloud/SharingCard';
 import { useTheme } from '@/theme/theme';
-import { radius, space } from '@/theme/tokens';
+import { space } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { confirm } from '@/ui/confirm';
 import { Confetti } from '@/ui/Confetti';
 import { ChartPie, History, Plus, Receipt, Scale, Settings2, Trash2, type LucideIcon } from '@/ui/Icon';
 import { BalanceLines } from '@/ui/Money';
-import { PressableScale } from '@/ui/PressableScale';
+import { Avatar } from '@/components/ui/avatar';
+import { Text as UIText } from '@/components/ui/text';
+import { cn } from '@/lib/cn';
 import { Screen } from '@/ui/Screen';
 import { SelectionBar, useMultiSelect } from '@/ui/SelectionBar';
 import { Text } from '@/ui/Text';
@@ -44,29 +46,52 @@ type Tab = (typeof TABS)[number]['value'];
 const isTab = (v: unknown): v is Tab => TABS.some((t) => t.value === v);
 
 function TabBar({ value, onChange }: { value: Tab; onChange: (t: Tab) => void }) {
-  const { c } = useTheme();
+  const { c, reduceMotion } = useTheme();
+  const [boxes, setBoxes] = useState<Partial<Record<Tab, { x: number; w: number }>>>({});
+  const left = useSharedValue(0);
+  const width = useSharedValue(0);
+  const box = boxes[value];
+  useEffect(() => {
+    if (!box) return;
+    const cfg = { duration: reduceMotion ? 0 : 280, easing: Easing.bezier(0.2, 0, 0, 1) };
+    if (width.value === 0) {
+      left.value = box.x;
+      width.value = box.w;
+    } else {
+      left.value = withTiming(box.x, cfg);
+      width.value = withTiming(box.w, cfg);
+    }
+  }, [box, left, width, reduceMotion]);
+  const pill = useAnimatedStyle(() => ({ transform: [{ translateX: left.value }], width: width.value, opacity: width.value ? 1 : 0 }));
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: c.muted, borderRadius: radius.pill, padding: 4 }}>
+    <View accessibilityRole="tablist" className="mb-4 flex-row gap-1 rounded-full bg-muted p-1">
+      <Animated.View pointerEvents="none" className="absolute bottom-1 left-0 top-1 rounded-full border border-border/60 bg-surface" style={pill} />
       {TABS.map((t) => {
         const on = t.value === value;
         const Icon = t.icon;
         return (
-          <PressableScale
+          <Pressable
             key={t.value}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             accessibilityLabel={t.label}
+            onLayout={(e) => {
+              const { x, width: w } = e.nativeEvent.layout;
+              setBoxes((prev) => (prev[t.value]?.x === x && prev[t.value]?.w === w ? prev : { ...prev, [t.value]: { x, w } }));
+            }}
             onPress={() => {
               if (!on) haptic.tap();
               onChange(t.value);
             }}
-            style={{ flex: 1, minHeight: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: on ? c.surface : 'transparent', paddingVertical: 4 }}
+            className={cn('min-h-10 flex-row items-center justify-center gap-1.5 rounded-full py-2', on ? 'flex-[2.4] px-3' : 'flex-1 px-2.5')}
           >
-            <Icon size={17} color={on ? c.primary : c.mutedFg} />
-            <Text variant="caption" style={{ color: on ? c.fg : c.mutedFg, fontSize: 11 }} numberOfLines={1}>
-              {t.label}
-            </Text>
-          </PressableScale>
+            <Icon size={16} color={on ? c.primary : c.mutedFg} />
+            {on ? (
+              <UIText numberOfLines={1} className="text-sm font-semibold text-primary">
+                {t.label}
+              </UIText>
+            ) : null}
+          </Pressable>
         );
       })}
     </View>
@@ -105,7 +130,6 @@ export default function GroupScreen() {
   const yours = yourGroupNet(data, group.id);
   const youId = youMember(data, group.id)?.id ?? members[0]?.id ?? '';
   const total = expenses.filter((e) => e.type === 'expense' && e.currency === group.currency).reduce((s, e) => s + e.amountMinor, 0);
-  const owes = Object.values(yours).some((v) => v < 0);
 
   const changeTab = (t: Tab) => {
     sel.clear();
@@ -126,10 +150,26 @@ export default function GroupScreen() {
   return (
     <View style={{ flex: 1 }}>
       <Screen title={`${group.emoji ? `${group.emoji} ` : ''}${group.name}`} subtitle={`${members.length} people · ${formatMinor(total, group.currency)} spent${group.archived ? ' · archived' : ''}`} back tabPadding={false}>
-        <Animated.View style={{ backgroundColor: owes ? c.debtSoft : Object.keys(yours).length ? c.creditSoft : c.surface, borderRadius: radius.xl, padding: space.lg, gap: space.xs }}>
-          <Text tone="muted">{Object.keys(yours).length === 0 ? 'You’re square in this group' : owes && !Object.values(yours).some((v) => v > 0) ? 'You owe' : !owes ? 'You get back' : 'Your balance'}</Text>
-          <BalanceLines map={yours} variant="title" align="left" emptyLabel="" />
-        </Animated.View>
+        <View accessibilityLabel="Your balance in this group" className="mb-4 flex-row items-center justify-between gap-3 rounded-lg border border-primary/20 bg-primary-soft/25 px-4 py-3.5">
+          <View className="min-w-0 flex-1">
+            <UIText className="text-label font-semibold text-primary">Your balance</UIText>
+            <View className="mt-1 items-start">
+              {Object.keys(yours).length === 0 ? <UIText className="text-lg font-bold text-muted-fg">You’re settled up</UIText> : <BalanceLines map={yours} variant="label" align="left" emptyLabel="" />}
+            </View>
+          </View>
+          <View className="flex-row">
+            {members.slice(0, 4).map((m, i) => (
+              <View key={m.id} className="rounded-full border-2 border-bg" style={{ marginLeft: i ? -10 : 0 }}>
+                <Avatar name={m.displayName} size={30} />
+              </View>
+            ))}
+            {members.length > 4 ? (
+              <View className="h-[34px] w-[34px] items-center justify-center rounded-full border-2 border-bg bg-muted" style={{ marginLeft: -10 }}>
+                <UIText className="text-xs font-semibold text-muted-fg">{`+${members.length - 4}`}</UIText>
+              </View>
+            ) : null}
+          </View>
+        </View>
         <TabBar value={tab} onChange={changeTab} />
         <Animated.View key={tab} entering={motion(FadeIn.duration(180), reduceMotion)} style={{ gap: space.md, paddingBottom: tab === 'expenses' ? 88 : 0 }}>
           {tab === 'expenses' ? <ExpensesTab expenses={expenses} members={members} youId={youId} onOpen={(e) => router.push({ pathname: '/expense/[id]', params: { id: e.id } })} onEdit={setEditing} onAdd={() => setAdding(true)} sel={sel} /> : null}
@@ -141,17 +181,17 @@ export default function GroupScreen() {
       </Screen>
       {tab === 'expenses' && !sel.active && expenses.length > 0 ? (
         <Animated.View style={{ position: 'absolute', right: space.lg, bottom: insets.bottom + space.lg }}>
-          <PressableScale
+          <Pressable
             accessibilityRole="button"
             accessibilityLabel="Add expense"
             onPress={() => setAdding(true)}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, height: 56, paddingHorizontal: 20, borderRadius: 28, backgroundColor: c.primary, shadowColor: c.shadow, shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 8 }}
+            android_ripple={{ color: 'rgba(255,255,255,0.18)', foreground: true }}
+            className="h-14 flex-row items-center gap-2 overflow-hidden rounded-[18px] bg-primary px-5"
+            style={{ shadowColor: c.shadow, shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 6 }}
           >
             <Plus size={22} color={c.primaryFg} />
-            <Text variant="bodyStrong" tone="onPrimary">
-              Add expense
-            </Text>
-          </PressableScale>
+            <UIText className="font-semibold text-primary-fg">Add expense</UIText>
+          </Pressable>
         </Animated.View>
       ) : null}
       <SelectionBar sel={sel} total={expenses.length} onSelectAll={() => sel.setAll(expenses.map((e) => e.id))}>
