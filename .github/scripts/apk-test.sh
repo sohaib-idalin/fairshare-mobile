@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Installs the APK on the running emulator, runs each Maestro flow in order and
+# reports every result as an annotation on the run, plus any crash in the log.
+set -u
+APK="$1"
+OUT="$2"
+mkdir -p "$OUT"
+export PATH="$HOME/.maestro/bin:$PATH"
+
+adb wait-for-device
+adb shell getprop ro.product.cpu.abilist
+if ! adb install -r "$APK" > "$OUT/install.txt" 2>&1; then
+  echo "::error title=Install::$(tr '\n' ' ' < "$OUT/install.txt" | cut -c1-400)"
+  exit 1
+fi
+echo "::notice title=Install::APK installed"
+adb logcat -c
+
+failed=0
+for flow in .maestro/*.yaml; do
+  name=$(basename "$flow" .yaml)
+  if maestro test --test-output-dir "$OUT" "$flow" > "$OUT/$name.log" 2>&1; then
+    echo "::notice title=$name::passed"
+  else
+    failed=1
+    msg=$(grep -vE '^\s*$' "$OUT/$name.log" | tail -n 6 | tr '\n' ' ' | cut -c1-500)
+    echo "::error title=$name::failed: $msg"
+  fi
+  cat "$OUT/$name.log"
+done
+
+adb logcat -d -b crash > "$OUT/crash.txt" 2>&1
+adb logcat -d '*:E' > "$OUT/errors.txt" 2>&1
+if grep -q "FATAL EXCEPTION" "$OUT/crash.txt"; then
+  failed=1
+  echo "::error title=Crash::$(grep -A4 'FATAL EXCEPTION' "$OUT/crash.txt" | tr '\n' ' ' | cut -c1-500)"
+else
+  echo "::notice title=Crash::no app crash in the log"
+fi
+js=$(grep -E 'ReactNativeJS' "$OUT/errors.txt" | head -n 3 | tr '\n' ' ' | cut -c1-500)
+[ -n "$js" ] && echo "::warning title=JS errors::$js"
+exit $failed
