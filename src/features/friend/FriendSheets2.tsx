@@ -60,7 +60,11 @@ export function FriendFormSheet({ visible, onClose, editing, onCreated }: { visi
         const res = await createFriend(input);
         if (!res.ok) return setError(res.reason);
         toast(`Added ${res.value.name}`);
+        haptic.success();
+        onClose();
+        // After closing, so a follow-up sheet opened here stays open.
         onCreated?.(res.value);
+        return;
       }
       haptic.success();
       onClose();

@@ -1,23 +1,18 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { addTransaction, createFriend, type TransactionInput } from '@/data/repos';
+import { addTransaction } from '@/data/repos';
 import type { CurrencyMap } from '@/domain/balance';
 import { evaluateToMinor, tryEvaluate } from '@/domain/calculator';
 import { formatMinor, isAmountInRange, toDecimalString, parseAmount } from '@/domain/money';
 import type { Friend } from '@/domain/types';
 import { todayISO } from '@/shared/lib/dates';
-import { useSettings } from '@/state/settings';
 import { space } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
-import { AmountField, Field } from '@/ui/Field';
+import { AmountField } from '@/ui/Field';
 import { haptic } from '@/ui/haptics';
-import { Segmented } from '@/ui/Segmented';
 import { Sheet } from '@/ui/Sheet';
 import { Text } from '@/ui/Text';
-import { toast } from '@/ui/Toast';
-import { CurrencyChips } from './rows';
 
-const COMMON = ['MAD', 'EUR', 'USD'];
 
 /** Read an amount box (plain number or a sum) into minor units, or say what's wrong. */
 export function readAmount(text: string, currency: string): { minor: number; error?: string } {
@@ -30,90 +25,6 @@ export function readAmount(text: string, currency: string): { minor: number; err
   return { minor };
 }
 
-export function AddFriendSheet({ visible, onClose, onAdded }: { visible: boolean; onClose: () => void; onAdded?: (f: Friend) => void }) {
-  const [name, setName] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [shown, setShown] = useState(visible);
-  if (visible !== shown) {
-    setShown(visible);
-    if (visible) {
-      setName('');
-      setError(null);
-    }
-  }
-  const save = async () => {
-    if (!name.trim()) return setError('Enter a name');
-    setBusy(true);
-    const res = await createFriend({ name });
-    setBusy(false);
-    if (!res.ok) return setError(res.reason);
-    haptic.success();
-    toast(`Added ${res.value.name}`);
-    onClose();
-    onAdded?.(res.value);
-  };
-  return (
-    <Sheet visible={visible} onClose={onClose} title="Add a friend" footer={<Button label="Add friend" onPress={save} busy={busy} size="lg" />}>
-      <Field label="Name" value={name} onChangeText={(t) => (setName(t), setError(null))} autoFocus placeholder="Sara" error={error} returnKeyType="done" onSubmitEditing={save} />
-    </Sheet>
-  );
-}
-
-type Kind = 'give' | 'receive';
-
-export function TransactionSheet({ visible, onClose, friend, initial = 'give' }: { visible: boolean; onClose: () => void; friend: Friend; initial?: Kind }) {
-  const defaultCurrency = useSettings((s) => s.defaultCurrency);
-  const [kind, setKind] = useState<Kind>(initial);
-  const [amount, setAmount] = useState('');
-  const [currency, setCurrency] = useState(friend.defaultCurrency ?? defaultCurrency);
-  const [note, setNote] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [shown, setShown] = useState(visible);
-  if (visible !== shown) {
-    setShown(visible);
-    if (visible) {
-      setKind(initial);
-      setAmount('');
-      setNote('');
-      setError(null);
-      setCurrency(friend.defaultCurrency ?? defaultCurrency);
-    }
-  }
-
-  const save = async () => {
-    const r = readAmount(amount, currency);
-    if (r.error) return setError(r.error);
-    setBusy(true);
-    const input: TransactionInput = { friendId: friend.id, type: kind, amountMinor: r.minor, currency, occurredOn: todayISO() };
-    if (note.trim()) input.note = note.trim();
-    await addTransaction(input);
-    setBusy(false);
-    haptic.success();
-    toast(kind === 'give' ? `${friend.name} owes you ${formatMinor(r.minor, currency)} more` : `You owe ${friend.name} ${formatMinor(r.minor, currency)} more`);
-    onClose();
-  };
-
-  return (
-    <Sheet visible={visible} onClose={onClose} title={`With ${friend.name}`} footer={<Button label="Save" onPress={save} busy={busy} size="lg" />}>
-      <Segmented
-        label="Who paid"
-        value={kind}
-        onChange={setKind}
-        options={[
-          { value: 'give', label: 'I paid / lent' },
-          { value: 'receive', label: `${friend.name} paid` },
-        ]}
-      />
-      <AmountField label="Amount" currency={currency} value={amount} onChangeText={(t) => (setAmount(t), setError(null))} error={error} autoFocus />
-      <CurrencyChips value={currency} options={COMMON} onChange={setCurrency} />
-      <Field label="What for (optional)" value={note} onChangeText={setNote} placeholder="Dinner, taxi, rent…" />
-    </Sheet>
-  );
-}
-
-/** Settle the direct balance with a friend, one line per open currency. */
 export function SettleSheet({ visible, onClose, friend, directNet, onSettled }: { visible: boolean; onClose: () => void; friend: Friend; directNet: CurrencyMap; onSettled: () => void }) {
   const entries = Object.entries(directNet).filter(([, v]) => v !== 0);
   const [amounts, setAmounts] = useState<Record<string, string>>({});

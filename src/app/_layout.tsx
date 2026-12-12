@@ -22,6 +22,8 @@ import { initSync } from '@/sync/controller';
 import { sqliteBackend } from '@/platform/sqlite-backend';
 import { ThemeProvider, useTheme } from '@/theme/theme';
 import { ToastHost } from '@/ui/Toast';
+import { QuickAddHost } from '@/features/quickadd';
+import { Onboarding } from '@/features/Onboarding';
 import { Text } from '@/ui/Text';
 
 void SplashScreen.preventAutoHideAsync();
@@ -63,8 +65,11 @@ function Shell() {
         <Stack.Screen name="settings/privacy" />
         <Stack.Screen name="settings/trash" />
         <Stack.Screen name="settings/rates" />
+        <Stack.Screen name="search" options={{ animation: 'fade_from_bottom' }} />
         <Stack.Screen name="auth/callback" options={{ animation: 'fade' }} />
       </Stack>
+      <QuickAddHost />
+      <Onboarding />
       <ToastHost />
     </View>
   );

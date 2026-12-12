@@ -9,13 +9,23 @@ import { radius } from '@/theme/tokens';
 import { PressableScale } from '@/ui/PressableScale';
 import { Text } from '@/ui/Text';
 import { Activity, Home, Settings, Users, UsersRound } from '@/ui/Icon';
+import { db } from '@/data/db';
+import { useLiveQuery } from '@/data/useData';
+import { useSettings } from '@/state/settings';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
 const ICONS: Record<string, typeof Home> = { index: Home, friends: Users, groups: UsersRound, activity: Activity, settings: Settings };
 const LABELS: Record<string, string> = { index: 'Home', friends: 'Friends', groups: 'Groups', activity: 'Activity', settings: 'Settings' };
 
-function TabItem({ name, focused, onPress }: { name: string; focused: boolean; onPress: () => void }) {
+/** How many activity entries arrived since the Activity tab was last open. */
+function useUnreadActivity(): number {
+  const seen = useSettings((s) => s.activitySeenAt);
+  const count = useLiveQuery(async () => (await db.activity.toArray()).filter((a) => a.ts > seen).length, [seen]);
+  return count ?? 0;
+}
+
+function TabItem({ name, focused, onPress, badge = 0 }: { name: string; focused: boolean; onPress: () => void; badge?: number }) {
   const { c, reduceMotion } = useTheme();
   const Icon = ICONS[name] ?? Home;
   const pill = useAnimatedStyle(() => ({
@@ -27,7 +37,7 @@ function TabItem({ name, focused, onPress }: { name: string; focused: boolean; o
     <PressableScale
       accessibilityRole="tab"
       accessibilityState={{ selected: focused }}
-      accessibilityLabel={LABELS[name] ?? name}
+      accessibilityLabel={badge ? `${LABELS[name] ?? name}, ${badge} new` : (LABELS[name] ?? name)}
       onPress={onPress}
       scaleTo={0.9}
       style={styles.item}
@@ -37,6 +47,13 @@ function TabItem({ name, focused, onPress }: { name: string; focused: boolean; o
         <Animated.View style={icon}>
           <Icon size={22} color={focused ? c.primary : c.mutedFg} strokeWidth={focused ? 2.4 : 2} />
         </Animated.View>
+        {badge > 0 ? (
+          <View style={[styles.badge, { backgroundColor: c.debt, borderColor: c.surface }]}>
+            <Text variant="caption" style={{ color: '#fff', fontSize: 10, lineHeight: 13, fontWeight: '700' }}>
+              {badge > 9 ? '9+' : badge}
+            </Text>
+          </View>
+        ) : null}
       </View>
       <Text variant="caption" style={{ color: focused ? c.fg : c.mutedFg, fontSize: 11 }}>
         {LABELS[name] ?? name}
@@ -48,6 +65,7 @@ function TabItem({ name, focused, onPress }: { name: string; focused: boolean; o
 function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const { c, scheme } = useTheme();
   const insets = useSafeAreaInsets();
+  const unread = useUnreadActivity();
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10), borderTopColor: c.border }]}>
       <BlurView intensity={40} tint={scheme === 'dark' ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
@@ -60,6 +78,7 @@ function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
               key={route.key}
               name={route.name}
               focused={focused}
+              badge={route.name === 'activity' && !focused ? unread : 0}
               onPress={() => {
                 const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
                 if (!focused && !event.defaultPrevented) navigateToTab(route.key);
@@ -89,4 +108,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', paddingTop: 8, maxWidth: 640, width: '100%', alignSelf: 'center' },
   item: { flex: 1, alignItems: 'center', gap: 3 },
   iconWrap: { width: 60, height: 32, alignItems: 'center', justifyContent: 'center' },
+  badge: { position: 'absolute', top: -3, right: 8, minWidth: 18, height: 18, borderRadius: 9, borderWidth: 2, paddingHorizontal: 3, alignItems: 'center', justifyContent: 'center' },
 });
