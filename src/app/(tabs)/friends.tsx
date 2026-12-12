@@ -150,7 +150,6 @@ export default function Friends() {
                 net={net}
                 pinned={f.pinned}
                 badge={hasGroup ? <Layers size={13} color={c.mutedFg} accessibilityLabel="Includes group balances" /> : undefined}
-                subtitle={Object.keys(net).length === 0 ? 'Settled up' : undefined}
                 selecting={sel.active}
                 selected={sel.has(f.id)}
                 onPress={() => (sel.active ? sel.toggle(f.id) : router.push(`/friend/${f.id}`))}

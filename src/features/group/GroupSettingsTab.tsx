@@ -98,9 +98,11 @@ export function GroupSettingsTab({ group, members, expenses, onEdit, sharing }: 
               <Text variant="bodyStrong" numberOfLines={1}>
                 {m.displayName}
               </Text>
-              <Text variant="caption" tone="muted">
-                {m.kind === 'you' ? 'You' : m.role === 'owner' ? 'Owner' : 'Friend'}
-              </Text>
+              {m.kind === 'you' && m.displayName === 'You' ? null : (
+                <Text variant="caption" tone="muted">
+                  {m.kind === 'you' ? 'You' : m.role === 'owner' ? 'Owner' : 'Friend'}
+                </Text>
+              )}
             </View>
             <Stepper label={`${m.displayName}'s weight`} value={m.defaultWeight ?? 1} onChange={(v) => void updateMember(m.id, { defaultWeight: v })} />
             {m.kind !== 'you' && !used(m.id) ? (

@@ -166,20 +166,20 @@ function QuickAddFab({ bottom }: { bottom: number }) {
       {open ? (
         <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(140)} style={StyleSheet.absoluteFill} className="z-10">
           <Pressable accessibilityLabel="Close quick add" onPress={() => setOpen(false)} className="flex-1 bg-scrim/50" />
-          <View className="absolute right-4 items-end gap-2.5" style={{ bottom: bottom + 72 }} accessibilityRole="menu">
+          <View className="absolute right-4 w-[272px] items-stretch gap-2.5" style={{ bottom: bottom + 72 }} accessibilityRole="menu">
             {actions.map((a, i) => (
               <Animated.View key={a.label} entering={FadeInDown.duration(200).delay((actions.length - 1 - i) * 30)}>
                 <Pressable
                   accessibilityRole="menuitem"
                   onPress={() => pick(a.flow)}
                   android_ripple={{ color: "rgba(127,127,127,0.12)", foreground: true }}
-                  className="min-h-14 flex-row items-center gap-3 overflow-hidden rounded-full border border-border/50 bg-elevated py-2 pl-2 pr-5"
+                  className="min-h-14 flex-row items-center gap-3 overflow-hidden rounded-2xl border border-border/50 bg-elevated py-2 pl-2 pr-5"
                   style={{ elevation: 6, shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } }}
                 >
                   <View className="h-10 w-10 items-center justify-center rounded-full bg-primary-soft">
                     <a.Icon size={19} color={c.primary} />
                   </View>
-                  <View>
+                  <View className="flex-1">
                     <Text className="text-sm font-semibold">{a.label}</Text>
                     <Text className="text-xs text-muted-fg">{a.hint}</Text>
                   </View>
