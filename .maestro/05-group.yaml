@@ -12,6 +12,8 @@ appId: com.sohaibidalin.fairshare
     element: ".*Riad.*"
     direction: DOWN
     timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn: "Add expense"
 - tapOn: "Amount in .*"
 - inputText: "90"
@@ -30,21 +32,29 @@ appId: com.sohaibidalin.fairshare
     element: "Groceries run"
     direction: DOWN
     timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: 16-expense-saved
 - scrollUntilVisible:
     element: "Balances"
     direction: UP
     timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn: "Balances"
 - scrollUntilVisible:
     element: "Simplify debts"
     direction: DOWN
     timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: 17-balances
 - scrollUntilVisible:
     element: "Record a different payment"
     direction: DOWN
     timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn: "Record a different payment"
 - extendedWaitUntil:
     visible: "Record payment"
@@ -60,6 +70,8 @@ appId: com.sohaibidalin.fairshare
     element: "Stats"
     direction: UP
     timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn: "Stats"
 - takeScreenshot: 18-stats
 - tapOn: "Activity"

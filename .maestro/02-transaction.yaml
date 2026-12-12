@@ -19,5 +19,7 @@ appId: com.sohaibidalin.fairshare
     element: "Lina, .*"
     direction: DOWN
     timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
 - assertVisible: ".*12\\.50.*"
 - takeScreenshot: 04-transaction-saved

@@ -20,6 +20,8 @@ appId: com.sohaibidalin.fairshare
     direction: DOWN
     visibilityPercentage: 30
     timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn: "How FairShare works"
 - takeScreenshot: 25-how-it-works
 - tapOn: "Back"

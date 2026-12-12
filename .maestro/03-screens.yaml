@@ -13,6 +13,8 @@ appId: com.sohaibidalin.fairshare
     element: ".*Concert tickets.*"
     direction: DOWN
     timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: 06-friend-sara
 - tapOn: "Back"
 - tapOn: "Groups"
@@ -22,6 +24,8 @@ appId: com.sohaibidalin.fairshare
     element: ".*Riad.*"
     direction: DOWN
     timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: 07-group
 - tapOn: "Back"
 - tapOn: "Activity"
@@ -32,8 +36,10 @@ appId: com.sohaibidalin.fairshare
 - scrollUntilVisible:
     element: "Exchange rates"
     direction: DOWN
-    visibilityPercentage: 30
+    centerElement: true
     timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn: "Exchange rates"
 - extendedWaitUntil:
     visible: ".*Original amounts are always exact.*"
