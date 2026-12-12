@@ -99,16 +99,9 @@ export function normalizeBundle(bundle: ExportBundle): ExportBundle {
   };
 }
 
-export function downloadExport(bundle: ExportBundle): void {
-  const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `fairshare-backup-${todayISO()}.json`;
-  a.click();
-  // Revoking synchronously can cancel the download before the browser has read
-  // the blob; release it on the next tick instead.
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+/** Hands the bundle to the person as a file: a download on web, the share sheet on a phone. */
+export function downloadExport(bundle: ExportBundle): Promise<void> {
+  return import('@/platform/dataFiles').then((m) => m.saveTextFile(`fairshare-backup-${todayISO()}.json`, JSON.stringify(bundle, null, 2)));
 }
 
 export interface ImportPreview {

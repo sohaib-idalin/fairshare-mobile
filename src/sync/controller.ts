@@ -102,6 +102,7 @@ async function runCycle(kind: 'push' | 'full'): Promise<void> {
     useSync.setState({ state: failed ? 'error' : 'idle', lastSyncedAt: Date.now(), lastError: failed ? 'Some changes could not be saved.' : null });
     if (kind === 'full') {
       void import('@/cloud/publicLinks').then((m) => m.refreshPublicLinks()).catch(() => undefined);
+      void import('@/cloud/backup').then((m) => m.maybeAutoBackup()).catch(() => undefined);
     }
   } catch (e) {
     if (stale()) return;

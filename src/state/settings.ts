@@ -5,6 +5,7 @@ import { detectDefaultCurrency } from '@/domain/currency';
 import { setLocaleOverride } from '@/domain/money';
 
 export type ThemePref = 'light' | 'dark' | 'system';
+export type BackupSchedule = 'hourly' | 'daily' | 'weekly' | 'manual';
 
 /** Brand accent. Every hue stays clear of the red/green used for money. */
 export type AccentPref = 'indigo' | 'ocean' | 'violet' | 'magenta' | 'graphite';
@@ -63,6 +64,10 @@ export interface SettingsState {
   /** When the Activity tab was last opened (epoch ms), for the unread badge. */
   activitySeenAt: number;
   /** How the Friends and Groups lists are ordered and filtered. */
+  backupSchedule: BackupSchedule;
+  backupIncludeAttachments: boolean;
+  showInsights: boolean;
+  showNeedsAttention: boolean;
   friendsSort: ListSort;
   friendsFilter: ListFilter;
   groupsSort: ListSort;
@@ -97,6 +102,10 @@ export const useSettings = create<SettingsState>()(
       lastCategory: {},
       dismissed: {},
       activitySeenAt: 0,
+      backupSchedule: 'daily',
+      backupIncludeAttachments: false,
+      showInsights: true,
+      showNeedsAttention: true,
       friendsSort: 'balance',
       friendsFilter: 'all',
       groupsSort: 'recent',

@@ -138,3 +138,52 @@ export function initPush(): void {
     Notifications.clearLastNotificationResponse();
   }
 }
+
+export interface PushDevice {
+  id: string;
+  name: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+  thisDevice: boolean;
+  /** Which table it lives in: phones, or browsers that use Web Push. */
+  source: 'phone' | 'browser';
+}
+
+/** Every phone and browser of this account that gets notifications. */
+export async function listPushDevices(): Promise<PushDevice[]> {
+  const sb = await getSupabase();
+  let mine: string | null = null;
+  if (pushSupported() && useSettings.getState().pushEnabled) mine = await deviceToken().catch(() => null);
+  type Row = { id: string; device_name: string; created_at: string; last_used_at: string | null };
+  const out: PushDevice[] = [];
+  const phones = await sb.from('push_devices').select('id, token, device_name, created_at, last_used_at').order('created_at');
+  if (!phones.error)
+    for (const r of (phones.data ?? []) as (Row & { token: string })[])
+      out.push({ id: r.id, name: r.device_name || 'A phone', createdAt: r.created_at, lastUsedAt: r.last_used_at, thisDevice: r.token === mine, source: 'phone' });
+  const browsers = await sb.from('push_subscriptions').select('id, device_name, created_at, last_used_at').order('created_at');
+  if (!browsers.error)
+    for (const r of (browsers.data ?? []) as Row[]) out.push({ id: r.id, name: r.device_name || 'A browser', createdAt: r.created_at, lastUsedAt: r.last_used_at, thisDevice: false, source: 'browser' });
+  return out;
+}
+
+/** Stops notifications to another phone or browser (it can turn them on again itself). */
+export async function removePushDevice(d: PushDevice): Promise<void> {
+  const sb = await getSupabase();
+  const { error } = await sb.from(d.source === 'phone' ? 'push_devices' : 'push_subscriptions').delete().eq('id', d.id);
+  if (error) throw new Error(error.message);
+}
+
+export async function listMutes(): Promise<{ kind: 'pair' | 'group'; refId: string }[]> {
+  const sb = await getSupabase();
+  const { data, error } = await sb.from('notification_mutes').select('kind, ref_id');
+  if (error) throw new Error(error.message);
+  return (data as { kind: 'pair' | 'group'; ref_id: string }[]).map((m) => ({ kind: m.kind, refId: m.ref_id }));
+}
+
+export async function setMuted(kind: 'pair' | 'group', refId: string, muted: boolean): Promise<void> {
+  const sb = await getSupabase();
+  const { error } = muted
+    ? await sb.from('notification_mutes').upsert({ kind, ref_id: refId }, { onConflict: 'owner_uid,kind,ref_id', ignoreDuplicates: true })
+    : await sb.from('notification_mutes').delete().eq('kind', kind).eq('ref_id', refId);
+  if (error) throw new Error(error.message);
+}
