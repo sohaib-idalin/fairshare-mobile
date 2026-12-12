@@ -54,6 +54,14 @@ export interface SettingsState {
   /** How this device is named in the account's device list. */
   deviceName: string;
   rates: Record<string, string>;
+  /** Currencies picked lately, newest first (for the currency picker). */
+  recentCurrencies: string[];
+  /** Last category used per group, so the next expense starts there. */
+  lastCategory: Record<string, string>;
+  /** Hidden tips and banners (by key). */
+  dismissed: Record<string, boolean>;
+  /** When the Activity tab was last opened (epoch ms), for the unread badge. */
+  activitySeenAt: number;
   set: (patch: Partial<Omit<SettingsState, 'set'>>) => void;
 }
 
@@ -77,6 +85,10 @@ export const useSettings = create<SettingsState>()(
       pushEnabled: false,
       deviceName: '',
       rates: {},
+      recentCurrencies: [],
+      lastCategory: {},
+      dismissed: {},
+      activitySeenAt: 0,
       set: (patch) => {
         if (patch.numberFormat !== undefined) setLocaleOverride(resolveNumberFormat(patch.numberFormat));
         set(patch);

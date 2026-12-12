@@ -16,6 +16,7 @@ import {
 } from '@expo-google-fonts/inter';
 import { initAuth } from '@/cloud/auth';
 import { initPush } from '@/cloud/push';
+import { installFileRemover } from '@/platform/files';
 import { db } from '@/data/db';
 import { initSync } from '@/sync/controller';
 import { sqliteBackend } from '@/platform/sqlite-backend';
@@ -36,6 +37,7 @@ function useDatabase(): { ready: boolean; error: string | null } {
         void initAuth().then(() => {
           initSync();
           initPush();
+          installFileRemover();
         });
       })
       .catch((e: unknown) => setState({ ready: false, error: e instanceof Error ? e.message : String(e) }));
@@ -52,6 +54,7 @@ function Shell() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="friend/[id]" />
         <Stack.Screen name="group/[id]" />
+        <Stack.Screen name="expense/[id]" />
         <Stack.Screen name="auth/callback" options={{ animation: 'fade' }} />
       </Stack>
       <ToastHost />
