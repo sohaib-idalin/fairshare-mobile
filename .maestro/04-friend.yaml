@@ -14,9 +14,7 @@ appId: com.sohaibidalin.fairshare
 - tapOn: "Add transaction"
 - inputText: "30"
 - hideKeyboard
-- tapOn:
-    text: "Add"
-    below: "Receipts"
+- tapOn: "Add"
 - extendedWaitUntil:
     visible: ".*30\\.00.*"
     timeout: 15000
