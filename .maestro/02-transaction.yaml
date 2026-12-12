@@ -7,9 +7,7 @@ appId: com.sohaibidalin.fairshare
 - inputText: "12,50"
 - hideKeyboard
 - takeScreenshot: 03-transaction-form
-- tapOn:
-    text: "Add"
-    below: "Receipts"
+- tapOn: "Add"
 - extendedWaitUntil:
     visible: ".*12\\.50.*"
     timeout: 15000

@@ -78,7 +78,7 @@ export function AttachmentEditor({ value, onChange, label = 'Receipts' }: { valu
           >
             <Plus size={20} color={c.mutedFg} />
             <Text variant="caption" tone="muted">
-              Add
+              Attach
             </Text>
           </PressableScale>
         ) : null}
