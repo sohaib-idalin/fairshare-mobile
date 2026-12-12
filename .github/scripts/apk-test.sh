@@ -18,6 +18,14 @@ fi
 echo "::notice title=Install::APK installed ($(adb shell dumpsys package $APP_ID | grep -m1 primaryCpuAbi | tr -d ' '))"
 adb logcat -c
 
+# The web-version app opens in Chrome. Chrome on this fresh emulator stops at its
+# own first-run screen, which only the phone's owner should accept, so the test
+# turns Chrome off and the app's emulator build falls back to an Android WebView.
+if [ "$APP_ID" = com.sohaibidalin.fairshare.web ]; then
+  adb shell pm disable-user --user 0 com.android.chrome > /dev/null 2>&1 || true
+  echo "::notice title=WebView::$(adb shell dumpsys webviewupdate | grep -m1 -i 'Current WebView package' | tr -s ' ')"
+fi
+
 # Start the app once and check it is still running, with the reason if not.
 adb shell monkey -p $APP_ID -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
 sleep 20
