@@ -10,6 +10,7 @@ import { resetApp } from '@/data/reset';
 import { trashCount } from '@/data/select';
 import { useAppData } from '@/data/useData';
 import { formatMinor } from '@/domain/money';
+import { AndroidAppCard } from '@/features/AndroidApp';
 import { AccountCard } from '@/features/Cloud';
 import { TypeToConfirm } from '@/features/group/GroupSettingsTab';
 import { errorText, Line, NavRow, Panel, SwitchLine } from '@/features/settings/ui';
@@ -205,6 +206,14 @@ export default function SettingsScreen() {
           <Line first icon={ShieldCheck} label="You’re using FairShare offline" hint="Everything is stored privately on this phone. Export under Data is your backup." />
         </Panel>
       )}
+
+      {Platform.OS === 'web' ? (
+        <Panel title="Android app">
+          <View style={{ padding: space.sm }}>
+            <AndroidAppCard />
+          </View>
+        </Panel>
+      ) : null}
 
       <Panel title="Appearance">
         <Line first icon={Moon} label="Theme" hint="Auto follows your phone" stack>

@@ -5,6 +5,7 @@ import Animated, { FadeIn, FadeInRight, FadeOut } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isCloudConfigured } from '@/cloud/config';
 import { useAppData } from '@/data/useData';
+import { AppLogo } from '@/features/AndroidApp';
 import { useSettings } from '@/state/settings';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
@@ -51,6 +52,10 @@ export function Onboarding() {
       accessibilityLabel="Welcome to FairShare"
       style={[StyleSheet.absoluteFill, { backgroundColor: c.bg, zIndex: 50, paddingTop: insets.top + space.xl, paddingBottom: Math.max(insets.bottom, space.lg) + space.md, paddingHorizontal: space.xl }]}
     >
+      <View style={{ alignItems: 'center', gap: space.sm }}>
+        <AppLogo size={56} />
+        <Text variant="bodyStrong">FairShare</Text>
+      </View>
       <View style={{ flex: 1, justifyContent: 'center' }}>
         <Animated.View key={step} entering={motion(FadeInRight.springify().damping(18), reduceMotion)} style={{ alignItems: 'center', gap: space.md }}>
           <View style={{ width: 88, height: 88, borderRadius: 30, backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: space.md }}>

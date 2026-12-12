@@ -24,6 +24,7 @@ import { IconButton, Screen, SectionLabel } from '@/ui/Screen';
 import { Bone, ListSkeleton } from '@/ui/Skeleton';
 import { Text } from '@/ui/Text';
 import { toast } from '@/ui/Toast';
+import { AndroidAppCard } from '@/features/AndroidApp';
 import { useQuickAdd } from '@/features/quickadd';
 import { BalanceRow } from '@/features/rows';
 
@@ -325,6 +326,7 @@ export default function Home() {
         <Quick i={2} label="Friend" icon={<UserPlus size={20} color={c.primary} />} onPress={() => quick('newFriend')} />
         <Quick i={3} label="Group" icon={<UsersRound size={20} color={c.primary} />} onPress={() => quick('newGroup')} />
       </View>
+      <AndroidAppCard compact />
       {empty ? (
         <Empty
           icon={<Sparkles size={30} color={c.primary} />}

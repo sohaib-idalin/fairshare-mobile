@@ -8,12 +8,11 @@
     "scheme": "fairshare",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.sohaibidalin.fairshare"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#EEF0FF",
+        "backgroundColor": "#5B4CE8",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -31,9 +30,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#4F46E5",
+          "backgroundColor": "#5B4CE8",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 140
         }
       ],
       "expo-sqlite",
@@ -41,8 +40,9 @@
       [
         "expo-notifications",
         {
-          "color": "#4F46E5",
-          "defaultChannel": "default"
+          "color": "#5B4CE8",
+          "defaultChannel": "default",
+          "icon": "./assets/images/notification-icon.png"
         }
       ]
     ],
