@@ -33,7 +33,7 @@ appId: com.sohaibidalin.fairshare.web
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 05-activity
-- tapOn: "Your profile and settings"
+- tapOn: "Settings"
 - extendedWaitUntil:
     visible: ".*Add demo data.*"
     timeout: 15000
