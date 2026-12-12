@@ -13,6 +13,7 @@ import { Button } from '@/ui/Button';
 import { Chip, ChipRow } from '@/ui/Chip';
 import { AmountField } from '@/ui/Field';
 import { haptic } from '@/ui/haptics';
+import { sfx } from '@/ui/sound';
 import { AlertTriangle } from '@/ui/Icon';
 import { DateField } from '@/ui/Pickers';
 import { Sheet } from '@/ui/Sheet';
@@ -79,6 +80,7 @@ export function SettleSheet({ visible, onClose, group, members, initial, onDone 
         splits: [{ memberId: to, shareMinor: minor }],
       });
       haptic.success();
+      sfx.success();
       toast(`${nameOf(byId.get(from))} paid ${nameOf(byId.get(to))} ${formatMinor(minor, currency)}`);
       onClose();
       onDone?.();

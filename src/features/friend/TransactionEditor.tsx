@@ -16,6 +16,7 @@ import { AttachmentEditor } from '@/ui/Attachments';
 import { Button } from '@/ui/Button';
 import { AmountField, Field } from '@/ui/Field';
 import { haptic } from '@/ui/haptics';
+import { sfx } from '@/ui/sound';
 import { noteCurrencyUsed } from '@/ui/hooks';
 import { AlertTriangle, Copy } from '@/ui/Icon';
 import { CategoryPicker, CurrencyField, DateField } from '@/ui/Pickers';
@@ -108,6 +109,7 @@ export function TransactionEditor({ visible, onClose, friend, editing, initialTy
         toast('Transaction added');
       }
       haptic.success();
+      sfx.tap();
       onClose();
     } finally {
       setSaving(false);
@@ -121,6 +123,7 @@ export function TransactionEditor({ visible, onClose, friend, editing, initialTy
       await addTransaction({ friendId: friend.id, ...base(), occurredOn: todayISO() });
       toast('Copied to today');
       haptic.success();
+      sfx.tap();
       onClose();
     } finally {
       setSaving(false);

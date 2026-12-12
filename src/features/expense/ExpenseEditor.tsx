@@ -23,6 +23,7 @@ import { Button } from '@/ui/Button';
 import { Chip, ChipRow } from '@/ui/Chip';
 import { AmountField, Field } from '@/ui/Field';
 import { haptic } from '@/ui/haptics';
+import { sfx } from '@/ui/sound';
 import { noteCurrencyUsed } from '@/ui/hooks';
 import { AlertTriangle, ChevronDown, ChevronUp, Star, Users } from '@/ui/Icon';
 import { InlineNumber } from '@/ui/Inputs';
@@ -190,6 +191,7 @@ export function ExpenseEditor({ visible, onClose, group, editing }: { visible: b
         toast(`Added ${d.title.trim() || getCategory(d.category).label}`);
       }
       haptic.success();
+      sfx.tap();
       onClose();
     } finally {
       setBusy(false);
@@ -227,6 +229,7 @@ export function ExpenseEditor({ visible, onClose, group, editing }: { visible: b
       amountMinor: total,
     });
     haptic.success();
+    sfx.tap();
     toast('Saved as a template. Tap it next time to fill this in.');
   };
 

@@ -49,7 +49,10 @@ import {
   User,
   Vibrate,
   Zap,
+  Rows3,
+  Volume2,
 } from '@/ui/Icon';
+import { sfx } from '@/ui/sound';
 import { CurrencyField } from '@/ui/Pickers';
 import { PressableScale } from '@/ui/PressableScale';
 import { IconButton, Screen } from '@/ui/Screen';
@@ -235,7 +238,28 @@ export default function SettingsScreen() {
             })}
           </View>
         </Line>
+        <Line icon={Rows3} label="List density" hint="Compact fits more rows on screen" stack>
+          <Segmented
+            label="List density"
+            value={s.density}
+            onChange={(density) => s.set({ density })}
+            options={[
+              { value: 'comfortable', label: 'Comfortable' },
+              { value: 'compact', label: 'Compact' },
+            ]}
+          />
+        </Line>
         <SwitchLine icon={Vibrate} label="Haptics" hint="Small taps when you press things" value={s.haptics} onChange={(haptics) => s.set({ haptics })} />
+        <SwitchLine
+          icon={Volume2}
+          label="Sounds"
+          hint="Soft tones when you save or settle up. Quiet on silent."
+          value={s.sounds}
+          onChange={(sounds) => {
+            s.set({ sounds });
+            if (sounds) sfx.tap();
+          }}
+        />
         <SwitchLine icon={Sparkles} label="Reduce motion" hint="Fewer and shorter animations" value={s.reduceMotion} onChange={(reduceMotion) => s.set({ reduceMotion })} />
       </Panel>
 

@@ -5,6 +5,8 @@ import { detectDefaultCurrency } from '@/domain/currency';
 import { setLocaleOverride } from '@/domain/money';
 
 export type ThemePref = 'light' | 'dark' | 'system';
+/** Row height for long lists. Compact fits about 30% more rows on a phone. */
+export type DensityPref = 'comfortable' | 'compact';
 export type BackupSchedule = 'hourly' | 'daily' | 'weekly' | 'manual';
 
 /** Brand accent. Every hue stays clear of the red/green used for money. */
@@ -43,8 +45,10 @@ export interface SettingsState {
   roundBalances: boolean;
   convertTotals: boolean;
   numberFormat: NumberFormatPref;
-  sounds: boolean;
   haptics: boolean;
+  /** Soft sounds when something is saved or settled. */
+  sounds: boolean;
+  density: DensityPref;
   /** Fewer, shorter animations (on top of the system "remove animations"). */
   reduceMotion: boolean;
   weekStart: 0 | 1 | 6;
@@ -90,8 +94,9 @@ export const useSettings = create<SettingsState>()(
       roundBalances: false,
       convertTotals: true,
       numberFormat: 'auto',
-      sounds: true,
       haptics: true,
+      sounds: true,
+      density: 'comfortable',
       reduceMotion: false,
       weekStart: 1,
       autoSync: true,

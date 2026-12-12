@@ -13,6 +13,7 @@ import { Button } from '@/ui/Button';
 import { confirm } from '@/ui/confirm';
 import { Empty } from '@/ui/Empty';
 import { haptic } from '@/ui/haptics';
+import { sfx } from '@/ui/sound';
 import { ArrowRight, Check, HandCoins, Scale } from '@/ui/Icon';
 import { SwitchRow } from '@/ui/Inputs';
 import { Amount, BalanceLines } from '@/ui/Money';
@@ -61,6 +62,7 @@ export function BalancesTab({ group, members, expenses, onSettle, onCelebrate }:
         await addExpense({ groupId: group.id, type: 'transfer', title: 'Settlement', occurredOn: todayISO(), currency: s.currency, amountMinor: s.amount, splitMethod: 'exact', payers: [{ memberId: s.from, amountMinor: s.amount }], splits: [{ memberId: s.to, shareMinor: s.amount }] });
       }
       haptic.success();
+      sfx.success();
       onCelebrate();
       toast(`Recorded ${plan.length} payments. Everyone’s square.`);
     } finally {

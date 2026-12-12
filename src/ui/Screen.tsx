@@ -75,7 +75,7 @@ export function Screen({
         refreshControl={onRefresh ? <RefreshControl refreshing={false} onRefresh={onRefresh} tintColor={c.primary} /> : undefined}
         contentContainerStyle={{
           paddingHorizontal: space.lg,
-          paddingBottom: insets.bottom + (tabPadding ? 110 : space.xl),
+          paddingBottom: insets.bottom + (tabPadding ? 150 : space.xl),
           gap: space.md,
           width: '100%',
           maxWidth: 760,

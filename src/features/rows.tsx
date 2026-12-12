@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { motion } from '@/ui/motion';
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 import type { CurrencyMap } from '@/domain/balance';
+import { useSettings } from '@/state/settings';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 import { Avatar } from '@/ui/Avatar';
@@ -50,6 +51,7 @@ export function BalanceRow({
   badge?: ReactNode;
 }) {
   const { c, reduceMotion } = useTheme();
+  const compact = useSettings((s) => s.density === 'compact');
   const owed = Object.values(net).some((v) => v > 0);
   const owe = Object.values(net).some((v) => v < 0);
   const hint = owed && owe ? 'Mixed' : owed ? 'Owes you' : owe ? 'You owe' : undefined;
@@ -60,9 +62,9 @@ export function BalanceRow({
         {...(onLongPress ? { onLongPress, delayLongPress: 350 } : {})}
         accessibilityLabel={`${name}${pinned ? ', pinned' : ''}${hint ? `, ${hint.toLowerCase()}` : ', settled up'}`}
         {...(selecting ? { accessibilityRole: 'checkbox' as const, accessibilityState: { checked: !!selected } } : {})}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, paddingHorizontal: space.md, backgroundColor: selected ? c.primarySoft : c.surface, borderRadius: 18, borderWidth: 2, borderColor: selected ? c.primary : 'transparent' }}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: compact ? space.sm : space.md, paddingVertical: compact ? space.xs + 2 : space.md, paddingHorizontal: space.md, backgroundColor: selected ? c.primarySoft : c.surface, borderRadius: compact ? 14 : 18, borderWidth: 2, borderColor: selected ? c.primary : 'transparent' }}
       >
-        {leading ?? <Avatar name={name} color={color} />}
+        {leading ?? <Avatar name={name} color={color} size={compact ? 34 : 44} />}
         <View style={{ flex: 1, gap: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             {pinned ? <Pin size={13} color={c.primary} /> : null}

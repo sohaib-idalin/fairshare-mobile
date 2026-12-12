@@ -7,6 +7,7 @@ import { useLiveQuery } from '@/data/useData';
 import type { Expense, GroupMember } from '@/domain/types';
 import { getCategory } from '@/shared/lib/categories';
 import { dayLabel } from '@/shared/lib/dates';
+import { useSettings } from '@/state/settings';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import { Avatar } from '@/ui/Avatar';
@@ -46,6 +47,7 @@ function Faces({ names, max }: { names: string[]; max: number }) {
 /** The group's expenses by day, with search, filters, swipe to edit or delete, and long-press to pick several. */
 export function ExpensesTab({ expenses, members, youId, onOpen, onEdit, onAdd, sel }: { expenses: Expense[]; members: GroupMember[]; youId: string; onOpen: (e: Expense) => void; onEdit: (e: Expense) => void; onAdd: () => void; sel: MultiSelect }) {
   const { c, reduceMotion } = useTheme();
+  const compact = useSettings((s) => s.density === 'compact');
   const [filters, setFilters] = useState<ExpenseFilterState>(EMPTY_FILTERS);
   const [limit, setLimit] = useState(PAGE);
   const owners = useLiveQuery(() => db.attachments.where('ownerType').equals('expense').toArray(), []);
@@ -114,7 +116,7 @@ export function ExpensesTab({ expenses, members, youId, onOpen, onEdit, onAdd, s
                     accessibilityLabel={`${title}, ${sub}`}
                     accessibilityHint={sel.active ? 'Tap to pick or unpick' : 'Opens the details. Long press to pick several.'}
                     accessibilityState={sel.active ? { selected: picked } : {}}
-                    style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: c.surface, borderRadius: radius.lg, padding: space.md, borderWidth: 2, borderColor: picked ? c.primary : 'transparent' }}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: c.surface, borderRadius: radius.lg, paddingHorizontal: space.md, paddingVertical: compact ? space.xs + 2 : space.md, borderWidth: 2, borderColor: picked ? c.primary : 'transparent' }}
                   >
                     {sel.active ? <SelectCheck selected={picked} /> : null}
                     <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: transfer ? c.primarySoft : income ? c.creditSoft : c.muted, alignItems: 'center', justifyContent: 'center' }}>

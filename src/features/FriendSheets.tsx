@@ -10,6 +10,7 @@ import { space } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { AmountField } from '@/ui/Field';
 import { haptic } from '@/ui/haptics';
+import { sfx } from '@/ui/sound';
 import { Sheet } from '@/ui/Sheet';
 import { Text } from '@/ui/Text';
 
@@ -56,6 +57,7 @@ export function SettleSheet({ visible, onClose, friend, directNet, onSettled }: 
     }
     setBusy(false);
     haptic.success();
+    sfx.success();
     onClose();
     onSettled();
   };
