@@ -15,11 +15,9 @@ appId: com.sohaibidalin.fairshare
 - tapOn: "Dark"
 - takeScreenshot: 24-dark
 - tapOn: "Light"
-- scrollUntilVisible:
-    element: "How FairShare works"
-    direction: DOWN
-    centerElement: true
-    visibilityPercentage: 50
+- scroll
+- scroll
+- scroll
 - tapOn: "How FairShare works"
 - takeScreenshot: 25-how-it-works
 - tapOn: "Back"

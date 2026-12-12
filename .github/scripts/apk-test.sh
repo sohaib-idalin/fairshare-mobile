@@ -34,7 +34,7 @@ screen_texts() {
   texts=$(grep -oE '(text|content-desc)="[^"]+"' "$OUT/$1-ui.xml" | sed -E 's/^[a-z-]+="//; s/"$//' | awk '!seen[$0]++' | tr '\n' '|' | cut -c1-1500)
   running=no; adb shell pidof com.sohaibidalin.fairshare > /dev/null && running=yes
   front=$(adb shell dumpsys window | grep -m1 -E 'mCurrentFocus' | sed -E 's/.*\{[^ ]+ [^ ]+ //; s/\}.*//')
-  why=$(adb logcat -d | grep -E 'Fatal signal|FATAL EXCEPTION|AndroidRuntime|ReactNativeJS|Process com.sohaibidalin.fairshare .* has died|ANR in' | tail -n 6 | tr '\n' ' ' | cut -c1-700)
+  why=$(adb logcat -d | grep -E 'Fatal signal|FATAL EXCEPTION|E AndroidRuntime|E ReactNativeJS|Process com.sohaibidalin.fairshare .* has died|ANR in' | tail -n 6 | tr '\n' ' ' | cut -c1-700)
   echo "::notice title=$1 screen::app running: $running, in front: $front | $texts"
   [ -n "$why" ] && echo "::notice title=$1 log::$why"
 }
