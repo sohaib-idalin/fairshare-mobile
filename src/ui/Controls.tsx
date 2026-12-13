@@ -28,7 +28,9 @@ export function Segmented<T extends string>({
             onPress={() => onChange(o.value)}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            className={cn('h-10 flex-1 items-center justify-center rounded-full', on && 'bg-surface')}
+            // Idle segments take the track's colour: Android drops the radius when a
+            // view with no background gets one later, which drew the choice square.
+            className={cn('h-10 flex-1 items-center justify-center rounded-full', on ? 'bg-surface' : 'bg-muted')}
             haptic
           >
             <Text variant="label" weight="semibold" tone={on ? 'fg' : 'muted'} numberOfLines={1}>

@@ -184,6 +184,8 @@ appId: com.sohaibidalin.fairshare
     element:
       id: "expense-save"
     direction: DOWN
+# The button sits last; scroll to the end so it clears the navigation bar.
+- scroll
 - takeScreenshot: ${MODE}-05k-expense-split
 - tapOn:
     id: "expense-save"

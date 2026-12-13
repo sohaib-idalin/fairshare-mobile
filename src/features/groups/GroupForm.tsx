@@ -156,7 +156,9 @@ export function GroupForm({
                 inSheet
                 testID="group-name"
                 label="Group name"
-                value={name}
+                // Uncontrolled: Android can jumble fast typing when a
+                // controlled value comes back a frame late.
+                defaultValue={editing?.name ?? ""}
                 onChangeText={setName}
                 onBlur={() => setTouched(true)}
                 placeholder="e.g. Marrakech trip"
