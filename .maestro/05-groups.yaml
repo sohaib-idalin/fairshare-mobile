@@ -210,7 +210,8 @@ appId: com.sohaibidalin.fairshare
     element:
       id: "settle-all"
     direction: DOWN
-    centerElement: true
+# Near the end of the list it can't be centred; scroll once more instead.
+- scroll
 - tapOn:
     id: "settle-all"
 - extendedWaitUntil:
