@@ -1,0 +1,35 @@
+# Home, search and the activity feed, on the demo data from 01-start.
+appId: com.sohaibidalin.fairshare
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Overall balance"
+    timeout: 30000
+- takeScreenshot: ${MODE}-06a-home
+- scrollUntilVisible:
+    element:
+      id: "home-month"
+    direction: DOWN
+- tapOn:
+    id: "home-month"
+- scroll
+- takeScreenshot: ${MODE}-06b-home-more
+- tapOn:
+    id: "home-search"
+- extendedWaitUntil:
+    id: "search-input"
+    timeout: 5000
+- takeScreenshot: ${MODE}-06c-search-empty
+- inputText: "kar"
+- extendedWaitUntil:
+    id: "search-friend-Karim"
+    timeout: 5000
+- hideKeyboard
+- takeScreenshot: ${MODE}-06d-search-results
+- back
+- tapOn:
+    id: "tab-activity"
+- extendedWaitUntil:
+    visible: "Activity"
+    timeout: 5000
+- takeScreenshot: ${MODE}-06e-activity
