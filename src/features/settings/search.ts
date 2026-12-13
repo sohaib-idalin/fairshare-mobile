@@ -29,6 +29,12 @@ export const SETTINGS_INDEX: SettingEntry[] = [
     words: "color colour accent purple blue",
   },
   {
+    label: "List density",
+    hint: "Compact fits more rows on screen",
+    section: "Appearance",
+    words: "density compact comfortable rows spacing",
+  },
+  {
     label: "Your name",
     hint: "Shown to people you share with",
     section: "Preferences",
@@ -78,6 +84,12 @@ export const SETTINGS_INDEX: SettingEntry[] = [
     words: "haptics vibrate",
   },
   {
+    label: "Sounds",
+    hint: "Soft sounds when you save, settle or open Add",
+    section: "Preferences",
+    words: "sound audio sfx beep mute",
+  },
+  {
     label: "This month on Home",
     hint: "A spending summary you can open",
     section: "Preferences",
@@ -94,6 +106,13 @@ export const SETTINGS_INDEX: SettingEntry[] = [
     hint: "Your own categories",
     section: "Categories",
     words: "category new custom tag",
+  },
+  {
+    label: "Cloud backups",
+    hint: "Back up now, set a schedule or restore",
+    section: "Data",
+    words: "backup restore cloud schedule automatic",
+    route: "/backups",
   },
   {
     label: "Export all data",
@@ -139,7 +158,13 @@ export const SETTINGS_INDEX: SettingEntry[] = [
     words: "reset erase wipe factory",
   },
   { label: "How FairShare works", section: "About", words: "help guide" },
-  { label: "Privacy", section: "About", words: "privacy data tracking" },
+  {
+    label: "Privacy and public links",
+    hint: "What leaves this phone, and links anyone can open",
+    section: "About",
+    words: "privacy data tracking public link share revoke",
+    route: "/privacy",
+  },
   {
     label: "Open-source licenses",
     section: "About",
@@ -152,6 +177,18 @@ export const SETTINGS_INDEX: SettingEntry[] = [
     words: "feedback contact bug report",
   },
   { label: "Version", section: "About", words: "version about app" },
+  {
+    label: "What's new",
+    section: "About",
+    words: "whats new changelog release notes update",
+  },
+  {
+    label: "Diagnostics",
+    hint: "Storage used, free space and item counts",
+    section: "About",
+    words: "diagnostics storage space size database debug",
+    route: "/diagnostics",
+  },
 ];
 
 const norm = (s: string) =>

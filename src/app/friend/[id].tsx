@@ -27,6 +27,8 @@ import { archiveFriendBlocker, combinedNetFor, deleteFriendBlocker, directNetFor
 import { deleteFriend, deleteTransaction, restoreTransaction, setFriendArchived } from '@/data/repos';
 import { getCategory } from '@/domain/categories';
 import { friendTxnSign, type CurrencyMap } from '@/domain/balance';
+import { friendNetHistory } from '@/domain/history';
+import { Sparkline } from '@/ui/Sparkline';
 import { dayLabel, humaneDate } from '@/lib/dates';
 import { friendStatementHtml, shareStatement } from '@/lib/statement';
 import { useSettings } from '@/features/settings/store';
@@ -79,6 +81,11 @@ export default function FriendDetail() {
   const archiveBlocker = archiveFriendBlocker(data, friend.id);
   const deleteBlocker = deleteFriendBlocker(data, friend.id);
   const entries = Object.entries(combined).filter(([, v]) => v !== 0);
+  // The direct balance's history, in the currency with the most payments.
+  const counts = new Map<string, number>();
+  for (const t of txns) counts.set(t.currency, (counts.get(t.currency) ?? 0) + 1);
+  const historyCur = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const history = historyCur ? friendNetHistory(txns, historyCur) : [];
 
   const removeTxn = async (t: FriendTransaction) => {
     await deleteTransaction(t.id);
@@ -107,6 +114,14 @@ export default function FriendDetail() {
                   </View>
                 ))
               )}
+              {history.length >= 3 ? (
+                <View className="mt-1.5 flex-row items-center gap-2" testID="friend-history">
+                  <Sparkline points={history} width={88} height={22} label={`Your balance with ${friend.name} over time`} />
+                  <Text variant="caption" tone="muted">
+                    {groups.length > 0 ? `Direct, ${historyCur}` : 'Over time'}
+                  </Text>
+                </View>
+              ) : null}
               {groups.length > 0 ? (
                 <View className="mt-2 flex-row flex-wrap gap-1.5">
                   <View className="flex-row items-center gap-1 rounded-full bg-surface/80 px-2.5 py-1">
@@ -276,6 +291,7 @@ function Ledger({
   onEdit: (t: FriendTransaction) => void;
   onDelete: (t: FriendTransaction) => void;
 }) {
+  const compact = useSettings((s) => s.density === 'compact');
   const [limit, setLimit] = useState(60);
   const runningById = new Map<string, number>();
   if (running) {
@@ -310,7 +326,7 @@ function Ledger({
                   swipeRight={{ icon: Pencil, label: 'Edit', tone: 'primary', onAction: () => onEdit(t) }}
                   swipeLeft={{ icon: Trash2, label: 'Delete', tone: 'debt', onAction: () => onDelete(t) }}
                 >
-                  <Pressable onPress={() => onEdit(t)} onLongPress={() => onEdit(t)} dim={0.75} accessibilityRole="button" accessibilityHint="Swipe left to delete" testID={`txn-${t.note ?? t.id}`} className="min-h-16 flex-row items-center gap-3 rounded-lg border border-border/60 bg-surface px-4 py-3">
+                  <Pressable onPress={() => onEdit(t)} onLongPress={() => onEdit(t)} dim={0.75} accessibilityRole="button" accessibilityHint="Swipe left to delete" testID={`txn-${t.note ?? t.id}`} className={compact ? 'min-h-12 flex-row items-center gap-3 rounded-lg border border-border/60 bg-surface px-4 py-2' : 'min-h-16 flex-row items-center gap-3 rounded-lg border border-border/60 bg-surface px-4 py-3'}>
                     <View className={cn('h-10 w-10 items-center justify-center rounded-full', tone)}>
                       <Icon icon={t.type === 'settlement' ? HandCoins : ArrowLeftRight} size={18} tone={t.type === 'settlement' ? 'primary' : sign > 0 ? 'credit' : 'debt'} />
                     </View>

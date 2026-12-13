@@ -5,6 +5,7 @@ import { Pressable } from './Pressable';
 import { Text } from './Text';
 import { Icon } from './Icon';
 import { cn } from './cn';
+import { useSettings } from '@/features/settings/store';
 
 /** A list item drawn as its own card, with a check circle while selecting. */
 export function CardRow({
@@ -34,6 +35,7 @@ export function CardRow({
   accessibilityLabel: string;
   testID?: string;
 }) {
+  const compact = useSettings((s) => s.density === 'compact');
   return (
     <Pressable
       onPress={onPress}
@@ -43,7 +45,7 @@ export function CardRow({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={selecting ? { selected: !!selected } : {}}
       testID={testID}
-      className={cn('min-h-[72px] flex-row items-center gap-3 rounded-lg border bg-surface py-3 pl-4 pr-2', selected ? 'border-primary bg-primary-soft/40' : 'border-border/60')}
+      className={cn('flex-row items-center gap-3 rounded-lg border bg-surface pl-4 pr-2', compact ? 'min-h-[58px] py-2' : 'min-h-[72px] py-3', selected ? 'border-primary bg-primary-soft/40' : 'border-border/60')}
     >
       {selecting ? (
         <View className={cn('h-6 w-6 items-center justify-center rounded-full border-2', selected ? 'border-primary bg-primary' : 'border-border')}>

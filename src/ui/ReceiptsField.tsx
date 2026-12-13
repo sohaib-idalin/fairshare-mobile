@@ -16,16 +16,26 @@ import { Icon } from "./Icon";
 import { useToast } from "./Toast";
 
 /** Shrinks a photo to at most 1600 px on its long side, as JPEG. */
-async function shrink(
-  asset: ImagePicker.ImagePickerAsset,
-): Promise<PendingAttachment> {
-  const long = Math.max(asset.width, asset.height);
+export async function shrinkPhoto(asset: {
+  uri: string;
+  width?: number | null;
+  height?: number | null;
+  fileName?: string | null;
+}): Promise<PendingAttachment> {
+  if (!asset.width || !asset.height) {
+    // A shared file may come without its size: read it first.
+    const probe = await manipulateAsync(asset.uri, []);
+    asset = { ...asset, width: probe.width, height: probe.height };
+  }
+  const width = asset.width ?? 0;
+  const height = asset.height ?? 0;
+  const long = Math.max(width, height);
   const resize =
     long > 1600
       ? [
           {
             resize:
-              asset.width >= asset.height ? { width: 1600 } : { height: 1600 },
+              width >= height ? { width: 1600 } : { height: 1600 },
           },
         ]
       : [];
@@ -89,7 +99,7 @@ export function ReceiptsField({
     const picked: PendingAttachment[] = [];
     for (const a of res.assets.slice(0, room)) {
       try {
-        const p = await shrink(a);
+        const p = await shrinkPhoto(a);
         if (p.size > MAX_FILE_BYTES)
           toast(`${p.name} is too large, even after shrinking.`);
         else picked.push(p);

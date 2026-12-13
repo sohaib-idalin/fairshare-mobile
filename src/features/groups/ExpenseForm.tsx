@@ -51,6 +51,7 @@ import type {
 } from "@/domain/types";
 import { SplitEditor } from "./SplitEditor";
 import { newSplitDraft, splitOutcome, type SplitDraft } from "./splitState";
+import { sfx } from "@/lib/sound";
 
 function safeParse(v: string | undefined, currency: string): number {
   if (!v || v.trim() === "") return 0;
@@ -66,11 +67,14 @@ export function ExpenseForm({
   group,
   members,
   editing,
+  initialReceipts,
   onClose,
 }: {
   group: Group;
   members: GroupMember[];
   editing?: Expense | undefined;
+  /** Receipt photos to start with, such as one shared from another app. */
+  initialReceipts?: PendingAttachment[];
   onClose: () => void;
 }) {
   const sheet = useRef<BottomSheetModal>(null);
@@ -137,7 +141,9 @@ export function ExpenseForm({
     ),
   );
   const [rateInput, setRateInput] = useState(editing?.rate?.rate ?? "");
-  const [attachments, setAttachments] = useState<PendingAttachment[]>([]);
+  const [attachments, setAttachments] = useState<PendingAttachment[]>(
+    () => initialReceipts ?? [],
+  );
   const [details, setDetails] = useState(
     !!editing && !!(editing.title || editing.note),
   );
@@ -320,6 +326,7 @@ export function ExpenseForm({
         await reconcileAttachments("expense", created.id, attachments);
         toast("Expense added");
       }
+      sfx.tap();
       if (haptics)
         Haptics.notificationAsync(
           Haptics.NotificationFeedbackType.Success,

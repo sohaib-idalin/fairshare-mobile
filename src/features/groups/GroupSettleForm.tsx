@@ -20,6 +20,7 @@ import { formatMinor } from "@/domain/money";
 import { humaneDate, todayISO } from "@/lib/dates";
 import { useSettings } from "@/features/settings/store";
 import type { Group, GroupMember } from "@/domain/types";
+import { sfx } from "@/lib/sound";
 
 export interface SettleSeed {
   from: string;
@@ -97,6 +98,7 @@ export function GroupSettleForm({
         Haptics.notificationAsync(
           Haptics.NotificationFeedbackType.Success,
         ).catch(() => {});
+      sfx.success();
       toast(`Recorded ${nameOf(from)} paying ${nameOf(to)}`);
       sheet.current?.dismiss();
     } finally {

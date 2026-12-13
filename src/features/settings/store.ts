@@ -7,6 +7,7 @@ import type { Accent } from '@/ui/theme/tokens';
 
 export type ThemePref = 'light' | 'dark' | 'system';
 export type DensityPref = 'comfortable' | 'compact';
+export type BackupSchedule = 'hourly' | 'daily' | 'weekly' | 'manual';
 
 export const ACCENTS: { value: Accent; label: string }[] = [
   { value: 'indigo', label: 'Indigo' },
@@ -47,6 +48,9 @@ export interface Settings {
   deviceName: string;
   /** Sort and filter choices on list screens, by key ("friends.sort"). */
   lists: Record<string, string>;
+  /** How often a cloud backup runs on its own, after a sync, when something changed. */
+  backupSchedule: BackupSchedule;
+  backupIncludeAttachments: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -68,6 +72,8 @@ export const DEFAULT_SETTINGS: Settings = {
   autoSync: true,
   deviceName: '',
   lists: {},
+  backupSchedule: 'daily',
+  backupIncludeAttachments: false,
 };
 
 const KEY = 'settings';

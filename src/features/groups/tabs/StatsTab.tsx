@@ -8,6 +8,8 @@ import { Money } from "@/ui/Money";
 import { Donut, Bars } from "@/ui/Charts";
 import { EmptyState, SectionHeader } from "@/ui/Controls";
 import { Avatar } from "@/ui/Avatar";
+import { Sparkline } from "@/ui/Sparkline";
+import { memberNetHistory } from "@/domain/history";
 import { useTheme } from "@/ui/theme/ThemeProvider";
 import { getCategory } from "@/domain/categories";
 import { formatMinor } from "@/domain/money";
@@ -147,6 +149,11 @@ function StatsBody({
     .filter((r) => r.paid > 0 || r.share > 0)
     .sort((a, b) => b.paid - a.paid);
   const max = Math.max(1, ...perMember.map((r) => Math.max(r.paid, r.share)));
+  const history = memberNetHistory(
+    expenses,
+    members.map((m) => m.id),
+    cur,
+  );
   const next =
     perMember.length > 1
       ? [...perMember].sort((a, b) => a.paid - a.share - (b.paid - b.share))[0]
@@ -241,9 +248,16 @@ function StatsBody({
                   style={{ width: `${(r.share / max) * 100}%` }}
                 />
               </View>
-              <Text variant="caption" tone="muted">
-                Fair share {fmt(r.share)}
-              </Text>
+              <View className="flex-row items-center justify-between gap-3">
+                <Text variant="caption" tone="muted" className="shrink">
+                  Fair share {fmt(r.share)}
+                </Text>
+                <Sparkline
+                  points={history.get(r.m.id) ?? []}
+                  label={`${r.m.kind === "you" ? "Your" : `${r.m.displayName}'s`} balance over time`}
+                  testID={`stats-spark-${r.m.displayName}`}
+                />
+              </View>
             </View>
           ))}
         </View>

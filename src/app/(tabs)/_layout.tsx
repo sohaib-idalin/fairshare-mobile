@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TabBar, type TabItem } from "@/ui/TabBar";
 import { QuickAddFab } from "@/features/quickadd/QuickAddFab";
 import { QuickAddHost } from "@/features/quickadd/QuickAddHost";
+import { SharedReceipts } from "@/features/quickadd/SharedReceipts";
 import { useSettings } from "@/features/settings/store";
 import { useUnreadActivity } from "@/features/activity/unread";
 import { db } from "@/data/db";
@@ -58,6 +59,7 @@ export default function TabsLayout() {
         <QuickAddFab bottomInset={80 + insets.bottom} />
       </View>
       <QuickAddHost />
+      <SharedReceipts />
     </View>
   );
 }

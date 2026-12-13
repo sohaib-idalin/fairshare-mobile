@@ -1,15 +1,16 @@
 import { create } from 'zustand';
+import type { PendingAttachment } from '@/data/attachments';
 
 /** The open quick-add flow. Pickers ask which friend or group before the form opens. */
 export type QuickAddFlow =
   | null
   | { type: 'pickFriend' }
-  | { type: 'pickGroup' }
+  | { type: 'pickGroup'; receipts?: PendingAttachment[] }
   | { type: 'newFriend' }
   | { type: 'newGroup' }
   | { type: 'txn'; friendId: string }
   | { type: 'settleFriend'; friendId: string }
-  | { type: 'expense'; groupId: string };
+  | { type: 'expense'; groupId: string; receipts?: PendingAttachment[] };
 
 interface QuickAddState {
   flow: QuickAddFlow;

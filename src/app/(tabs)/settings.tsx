@@ -26,6 +26,9 @@ import {
   Upload,
   User,
   Vibrate,
+  Gauge,
+  Volume2,
+  Rows3,
   type LucideIcon,
 } from "lucide-react-native";
 import { TopBar } from "@/ui/TopBar";
@@ -203,6 +206,21 @@ export default function SettingsTab() {
               >
                 <AccentSwatches />
               </Row>
+              <Row
+                icon={Rows3}
+                label="List density"
+                hint="Compact fits more rows on screen"
+                stack
+              >
+                <Segmented<"comfortable" | "compact">
+                  value={s.density}
+                  onChange={(density) => s.set({ density })}
+                  options={[
+                    { value: "comfortable", label: "Comfortable" },
+                    { value: "compact", label: "Compact" },
+                  ]}
+                />
+              </Row>
             </Section>
 
             <Section title="Preferences">
@@ -272,6 +290,17 @@ export default function SettingsTab() {
                 />
               </Row>
               <Row
+                icon={Volume2}
+                label="Sounds"
+                hint="Soft sounds when you save, settle or open Add"
+              >
+                <Switch
+                  value={s.sounds}
+                  onChange={(sounds) => s.set({ sounds })}
+                  label="Sounds"
+                />
+              </Row>
+              <Row
                 icon={TrendingUp}
                 label="This month on Home"
                 hint="A spending summary you can open"
@@ -302,6 +331,15 @@ export default function SettingsTab() {
             </Section>
 
             <Section title="Data">
+              {isCloudConfigured() ? (
+                <NavRow
+                  icon={Cloud}
+                  label="Cloud backups"
+                  hint="Back up now, set a schedule or restore"
+                  onPress={() => router.push("/backups")}
+                  testID="settings-backups"
+                />
+              ) : null}
               <NavRow
                 icon={Download}
                 label="Export all data"
@@ -377,7 +415,9 @@ export default function SettingsTab() {
                   FairShare {VERSION}
                 </Text>
                 <Text variant="caption" tone="muted" className="mt-0.5">
-                  Works offline. Your data never leaves this phone.
+                  {isCloudConfigured()
+                    ? "Works offline. Your data stays on this phone unless you sign in to sync it."
+                    : "Works offline. Your data never leaves this phone."}
                 </Text>
               </View>
               <AboutItem icon={HelpCircle} title="How FairShare works">
@@ -387,16 +427,28 @@ export default function SettingsTab() {
                 you always see who owes whom. Export a backup now and then and
                 keep it somewhere safe.
               </AboutItem>
-              <AboutItem icon={ShieldCheck} title="Privacy">
-                No analytics, no trackers and no advertising. Friends, groups
-                and receipt photos live only in this app&apos;s storage on your
-                phone. Uninstalling the app deletes them, so keep a backup.
-              </AboutItem>
+              <NavRow
+                icon={ShieldCheck}
+                label="Privacy and public links"
+                hint="What leaves this phone, and links anyone can open"
+                onPress={() => router.push("/privacy")}
+                testID="settings-privacy"
+              />
               <AboutItem icon={Scale} title="Open-source licenses">
                 React Native, Expo, React, Zustand, Drizzle ORM, big.js,
                 date-fns and NativeWind (MIT); lucide-react-native (ISC); Inter
                 (SIL Open Font License). Each stays under its own license.
               </AboutItem>
+              <AboutItem icon={Sparkles} title="What's new">
+                {`FairShare ${VERSION} is rebuilt as a real Android app. Lists, sheets and swipes run at your phone's full speed, and everything still works offline. New in this version: sounds you can turn on, a compact list setting, a balance history line for friends and group members, picking friends from your contacts, cloud backups, public read-only links, and receipts shared straight from your gallery or other apps.`}
+              </AboutItem>
+              <NavRow
+                icon={Gauge}
+                label="Diagnostics"
+                hint="Storage used, free space and item counts"
+                onPress={() => router.push("/diagnostics")}
+                testID="settings-diagnostics"
+              />
               <NavRow
                 icon={MessageSquare}
                 label="Send feedback"

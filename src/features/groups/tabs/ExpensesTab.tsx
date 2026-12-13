@@ -22,6 +22,7 @@ import { getCategory } from "@/domain/categories";
 import { dayLabel } from "@/lib/dates";
 import type { Expense, GroupMember } from "@/domain/types";
 import { ExpenseFilters } from "../ExpenseFilters";
+import { useSettings } from "@/features/settings/store";
 import {
   applyExpenseFilters,
   EMPTY_FILTERS,
@@ -60,6 +61,7 @@ export function ExpensesTab({
   selected: Set<string> | null;
   onSelect: (next: Set<string> | null) => void;
 }) {
+  const compact = useSettings((s) => s.density === "compact");
   const [limit, setLimit] = useState(60);
   const nameOf = (id: string) => members.find((m) => m.id === id)?.displayName;
 
@@ -211,7 +213,8 @@ export function ExpensesTab({
                     }
                     testID={`expense-${label}`}
                     className={cn(
-                      "min-h-[72px] flex-row items-center gap-3 rounded-lg border bg-surface px-4 py-3",
+                      "flex-row items-center gap-3 rounded-lg border bg-surface px-4",
+                      compact ? "min-h-[58px] py-2" : "min-h-[72px] py-3",
                       picked
                         ? "border-primary bg-primary-soft/40"
                         : "border-border/60",

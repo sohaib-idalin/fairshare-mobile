@@ -24,6 +24,7 @@ import { formatMinor } from '@/domain/money';
 import { humaneDate, todayISO } from '@/lib/dates';
 import { useSettings } from '@/features/settings/store';
 import type { Friend, FriendTransaction } from '@/domain/types';
+import { sfx } from '@/lib/sound';
 
 type TxnType = FriendTransaction['type'];
 
@@ -76,6 +77,7 @@ export function TransactionForm({ friend, editing, initialType, onClose }: { fri
 
   const done = (message: string) => {
     toast(message);
+    sfx.tap();
     if (haptics) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     sheet.current?.dismiss();
   };

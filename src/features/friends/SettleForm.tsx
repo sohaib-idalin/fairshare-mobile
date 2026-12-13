@@ -16,6 +16,7 @@ import { useSettings } from '@/features/settings/store';
 import type { CurrencyMap } from '@/domain/balance';
 import type { Friend } from '@/domain/types';
 import { settleRowState, settleSeed } from './settle';
+import { sfx } from '@/lib/sound';
 
 /** Settle the direct balance with a friend, one row per currency. Opens on mount. */
 export function SettleForm({ friend, directNet, onClose }: { friend: Friend; directNet: CurrencyMap; onClose: () => void }) {
@@ -53,6 +54,7 @@ export function SettleForm({ friend, directNet, onClose }: { friend: Friend; dir
         });
       }
       if (haptics) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      sfx.success();
       toast(`All square with ${friend.name}`);
       sheet.current?.dismiss();
     } finally {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Image, Share, View } from 'react-native';
 import { router, type Href } from 'expo-router';
-import { Cloud, CloudOff, Link2, LogOut, RefreshCw, RotateCcw, ShieldCheck, Smartphone, TriangleAlert } from 'lucide-react-native';
+import { Cloud, CloudOff, CloudUpload, Link2, LogOut, RefreshCw, RotateCcw, ShieldCheck, Smartphone, TriangleAlert } from 'lucide-react-native';
 import { TopBar } from '@/ui/TopBar';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
@@ -188,6 +188,12 @@ export default function AccountScreen() {
                 <Button label="Use saved version" size="sm" variant="outline" loading={busy} onPress={() => void run(() => discardFailedChange(f.key), 'Took the saved version back')} />
               </Row>
             ))}
+          </Section>
+        ) : null}
+
+        {user && !sync.otherAccount ? (
+          <Section title="Backups">
+            <NavRow icon={CloudUpload} label="Cloud backups" hint="Back up now, set a schedule or restore" onPress={() => router.push('/backups' as Href)} testID="account-backups" />
           </Section>
         ) : null}
 

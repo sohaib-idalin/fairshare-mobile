@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { Pressable } from './Pressable';
 import { Text } from './Text';
 import { cn } from './cn';
+import { useSettings } from '@/features/settings/store';
 
 export interface ListRowProps {
   title: string;
@@ -18,8 +19,9 @@ export interface ListRowProps {
 
 /** The core row: the whole row is the touch target, at least 64 dp tall. */
 export function ListRow({ title, subtitle, leading, trailing, onPress, onLongPress, accessibilityLabel, className, testID }: ListRowProps) {
+  const compact = useSettings((s) => s.density === 'compact');
   const body = (
-    <View className={cn('min-h-16 flex-row items-center gap-3 px-4 py-3', className)}>
+    <View className={cn('flex-row items-center gap-3 px-4', compact ? 'min-h-12 py-2' : 'min-h-16 py-3', className)}>
       {leading}
       <View className="min-w-0 flex-1">
         <Text variant="title" numberOfLines={1}>

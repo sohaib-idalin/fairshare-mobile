@@ -96,6 +96,10 @@ async function runCycle(kind: 'push' | 'full'): Promise<void> {
     failures = 0;
     const failed = await db.outbox.where('status').equals('failed').count();
     useSync.setState({ state: failed ? 'error' : 'idle', lastSyncedAt: Date.now(), lastError: failed ? 'Some changes could not be saved.' : null });
+    // A cloud backup on the schedule set in Settings, only when something changed.
+    // Public links show what this phone last sent; rebuild them (at most once a minute).
+    if (!failed) void import('@/cloud/publicLinks').then((m) => m.refreshPublicLinks()).catch(() => undefined);
+    if (!failed) void import('@/cloud/backup').then((m) => m.maybeAutoBackup()).catch(() => undefined);
   } catch (e) {
     if (stale()) return;
     failures++;

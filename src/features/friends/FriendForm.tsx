@@ -11,6 +11,8 @@ import { isNameTaken, friendNameTakenMessage } from '@/data/names';
 import { useAppData } from '@/data/useData';
 import { useSettings } from '@/features/settings/store';
 import type { Friend } from '@/domain/types';
+import { pickContact } from '@/lib/contacts';
+import { BookUser } from 'lucide-react-native';
 
 /** Add or edit a friend: name, default currency, phone for reminders, note. Opens on mount. */
 export function FriendForm({ editing, onClose, onCreated }: { editing?: Friend; onClose: () => void; onCreated?: (id: string) => void }) {
@@ -28,6 +30,18 @@ export function FriendForm({ editing, onClose, onCreated }: { editing?: Friend; 
   useEffect(() => {
     sheet.current?.present();
   }, []);
+
+  const fromContacts = async () => {
+    const r = await pickContact();
+    if (!r.ok) {
+      if (r.reason === 'denied') toast('FairShare needs contacts access to pick someone. You can allow it in Android settings.');
+      else if (r.reason === 'failed') toast("Contacts couldn't be opened.");
+      return;
+    }
+    if (r.contact.name) setName(r.contact.name.slice(0, 60));
+    if (r.contact.phone) setPhone(r.contact.phone);
+    setTouched(true);
+  };
 
   const trimmed = name.trim();
   const dup = isNameTaken(data.friends, trimmed, editing?.id);
@@ -78,6 +92,9 @@ export function FriendForm({ editing, onClose, onCreated }: { editing?: Friend; 
           returnKeyType="done"
           error={error}
         />
+        {editing ? null : (
+          <Button variant="ghost" icon={BookUser} label="Pick from contacts" onPress={() => void fromContacts()} testID="friend-from-contacts" />
+        )}
         <CurrencySelect label="Default currency" value={currency} onChange={setCurrency} />
         <TextField
           inSheet

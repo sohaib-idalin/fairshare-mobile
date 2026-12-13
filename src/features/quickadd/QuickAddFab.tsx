@@ -24,6 +24,7 @@ import { Text } from "@/ui/Text";
 import { Icon } from "@/ui/Icon";
 import { useTheme } from "@/ui/theme/ThemeProvider";
 import { useQuickAdd, type QuickAddFlow } from "./store";
+import { sfx } from "@/lib/sound";
 
 interface Action {
   label: string;
@@ -108,6 +109,7 @@ export function QuickAddFab({
   const [mounted, setMounted] = useState(false);
   if (open && !mounted) setMounted(true);
   useEffect(() => {
+    if (open) sfx.pop();
     const done = (finished?: boolean) => {
       "worklet";
       if (finished && !open) runOnJS(setMounted)(false);

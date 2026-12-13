@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Share, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { Cloud, Crown, HardDrive, Link2, LogOut, Share2, Users, type LucideIcon } from 'lucide-react-native';
+import { Cloud, Crown, Globe, HardDrive, Link2, LogOut, Share2, Users, type LucideIcon } from 'lucide-react-native';
 import { Text } from '@/ui/Text';
 import { Icon } from '@/ui/Icon';
 import { Button } from '@/ui/Button';
@@ -26,6 +26,7 @@ import {
   type InviteLink,
 } from '@/sync/tiers';
 import { errorText } from './errors';
+import { PublicLinkSheet } from './PublicLinkSheet';
 
 type Confirm = { title: string; body: string; label: string; danger?: boolean; run: () => Promise<unknown> };
 
@@ -95,6 +96,7 @@ function useCloudAction() {
 export function FriendSharingCard({ friend }: { friend: Friend }) {
   const { ask, dialog, busy, toast } = useCloudAction();
   const [invite, setInvite] = useState<{ link: InviteLink | null } | null>(null);
+  const [publicOpen, setPublicOpen] = useState(false);
   if (!isCloudConfigured()) return null;
   // Moving into the cloud can give a friend a new id (see sync/rekey.ts).
   const follow = (id: string) => {
@@ -182,6 +184,7 @@ export function FriendSharingCard({ friend }: { friend: Friend }) {
       <Shell icon={HardDrive} title="No longer shared" body="This history is kept on this phone." />
     ) : (
       <Shell icon={Users} title={`Shared with ${peer}`} body="You both see and edit the same history.">
+        <Button label="Public link" icon={Globe} size="sm" variant="ghost" onPress={() => setPublicOpen(true)} testID="sharing-public" />
         <Button label="Unlink" icon={LogOut} size="sm" variant="ghost" disabled={busy} onPress={unlink} />
       </Shell>
     );
@@ -192,6 +195,7 @@ export function FriendSharingCard({ friend }: { friend: Friend }) {
       {body}
       {dialog}
       {invite ? <InviteSheet kind="pair" refId={friend.id} title={`Invite ${friend.name}`} initial={invite.link} onClose={() => setInvite(null)} /> : null}
+      {publicOpen ? <PublicLinkSheet kind="pair" refId={friend.id} title={friend.name} onClose={() => setPublicOpen(false)} /> : null}
     </>
   );
 }
@@ -201,6 +205,7 @@ export function GroupSharingCard({ group, members }: { group: Group; members: Gr
   const myUid = useAuth((s) => s.user?.id);
   const [invite, setInvite] = useState<{ link: InviteLink | null } | null>(null);
   const [ownerOpen, setOwnerOpen] = useState(false);
+  const [publicOpen, setPublicOpen] = useState(false);
   const ownerSheet = useRef<BottomSheetModal>(null);
   useEffect(() => {
     if (ownerOpen) ownerSheet.current?.present();
@@ -248,6 +253,7 @@ export function GroupSharingCard({ group, members }: { group: Group; members: Gr
     <View>
       <Shell flush icon={Users} title="Shared group" body={`${joined.length} of ${active.length} ${people} joined.${isOwner ? " You're the owner." : ''}`}>
         <Button label="Invite link" icon={Share2} size="sm" variant="secondary" onPress={() => setInvite({ link: null })} />
+        <Button label="Public link" icon={Globe} size="sm" variant="ghost" onPress={() => setPublicOpen(true)} testID="sharing-public" />
         {isOwner && others.length > 0 ? <Button label="Change owner" icon={Crown} size="sm" variant="ghost" onPress={() => setOwnerOpen(true)} /> : null}
         {me ? (
           <Button
@@ -284,6 +290,7 @@ export function GroupSharingCard({ group, members }: { group: Group; members: Gr
         })}
       </View>
       {dialog}
+      {publicOpen ? <PublicLinkSheet kind="group" refId={group.id} title={group.name} onClose={() => setPublicOpen(false)} /> : null}
       {invite ? <InviteSheet kind="group" refId={group.id} title={`Invite to ${group.name}`} initial={invite.link} onClose={() => setInvite(null)} /> : null}
       {ownerOpen ? (
         <PickerSheet

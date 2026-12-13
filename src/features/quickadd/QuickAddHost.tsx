@@ -71,13 +71,15 @@ export function QuickAddHost() {
       />
       <PickerSheet
         ref={groupSheet}
-        title="Add an expense to"
+        title={flow?.type === 'pickGroup' && flow.receipts?.length ? 'Add the shared receipt to' : 'Add an expense to'}
         onDismiss={() => useQuickAdd.getState().flow?.type === 'pickGroup' && close()}
         items={groups}
         searchPlaceholder="Search groups"
         onPick={(id) => {
+          const cur = useQuickAdd.getState().flow;
+          const receipts = cur?.type === 'pickGroup' ? cur.receipts : undefined;
           groupSheet.current?.dismiss();
-          open({ type: 'expense', groupId: id });
+          open({ type: 'expense', groupId: id, ...(receipts ? { receipts } : {}) });
         }}
         footer={
           <Button

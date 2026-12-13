@@ -61,6 +61,7 @@ export function FormHost({
           key={flow.groupId}
           group={group}
           members={groupMembers(data, group.id)}
+          {...(flow.receipts ? { initialReceipts: flow.receipts } : {})}
           onClose={onClose}
         />
       ) : null;
