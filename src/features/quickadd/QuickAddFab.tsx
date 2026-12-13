@@ -1,6 +1,10 @@
 import { BackHandler, StyleSheet, View } from "react-native";
 import { useEffect } from "react";
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import {
   ArrowLeftRight,
   Boxes,
@@ -90,6 +94,14 @@ export function QuickAddFab({
   const start = useQuickAdd((s) => s.open);
   const actions = contextualActions(context);
 
+  // A plain opacity fade. A layout "entering" animation sometimes stayed at
+  // its first frame on Android, leaving the menu open but invisible.
+  const shown = useSharedValue(0);
+  useEffect(() => {
+    shown.value = open ? withTiming(1, { duration: 180 }) : 0;
+  }, [open, shown]);
+  const fade = useAnimatedStyle(() => ({ opacity: shown.value }));
+
   useEffect(() => {
     if (!open) return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -102,11 +114,7 @@ export function QuickAddFab({
   return (
     <>
       {open ? (
-        <Animated.View
-          entering={FadeIn.duration(180)}
-          exiting={FadeOut.duration(150)}
-          style={[StyleSheet.absoluteFill, { zIndex: 40 }]}
-        >
+        <Animated.View style={[StyleSheet.absoluteFill, { zIndex: 40 }, fade]}>
           <Pressable
             onPress={() => setMenu(false)}
             accessibilityLabel="Close quick add"
