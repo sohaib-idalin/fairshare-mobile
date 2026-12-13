@@ -137,7 +137,10 @@ jobs:
           rm -f "$RUNNER_TEMP/release.keystore"
           VERSION=$(node -p "require('../app.json').expo.version")
           mv app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/FairShare-$VERSION.apk"
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$RUNNER_TEMP/FairShare-$VERSION.apk" | head -n 3 || true
+          # Stop if the APK isn't signed with the release key (the debug key says "Android Debug").
+          SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)apksigner
+          "$SIGNER" verify --print-certs "$RUNNER_TEMP/FairShare-$VERSION.apk" | tee "$RUNNER_TEMP/certs.txt" | head -n 3
+          if grep -q "Android Debug" "$RUNNER_TEMP/certs.txt"; then echo "::error::The APK is signed with the debug key."; exit 1; fi
           ls -l "$RUNNER_TEMP"/FairShare-*.apk
       - uses: actions/upload-artifact@v4
         with:

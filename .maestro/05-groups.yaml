@@ -27,9 +27,18 @@ appId: com.sohaibidalin.fairshare
 - takeScreenshot: ${MODE}-05d-stats
 - scroll
 - takeScreenshot: ${MODE}-05e-stats-more
+# With large text the Settings tab sits past the screen's edge, so swipe the tabs.
+- swipe:
+    from:
+      id: "group-tab-balances"
+    direction: LEFT
 - tapOn:
     id: "group-tab-settings"
 - takeScreenshot: ${MODE}-05f-settings
+- swipe:
+    from:
+      id: "group-tab-settings"
+    direction: RIGHT
 - tapOn:
     id: "group-tab-expenses"
 - tapOn:

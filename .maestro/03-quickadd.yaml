@@ -23,6 +23,11 @@ appId: com.sohaibidalin.fairshare
     visible: "Search currencies"
     timeout: 5000
 - takeScreenshot: ${MODE}-03c-currency
+- scrollUntilVisible:
+    element:
+      id: "pick-EUR"
+    direction: DOWN
+    centerElement: true
 - tapOn:
     id: "pick-EUR"
 - extendedWaitUntil:

@@ -45,9 +45,14 @@ appId: com.sohaibidalin.fairshare
     element:
       id: "txn-save"
     direction: DOWN
+    centerElement: true
 - takeScreenshot: ${MODE}-04d-add-form-bottom
 - tapOn:
     id: "txn-save"
+- extendedWaitUntil:
+    notVisible:
+      id: "txn-save"
+    timeout: 5000
 - extendedWaitUntil:
     visible: "Taxi ${MODE}"
     timeout: 5000
