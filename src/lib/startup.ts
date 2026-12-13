@@ -6,6 +6,8 @@ import * as schema from '@/data/schema';
 import { openStore, type SqliteDb } from '@/data/store';
 import { setAttachmentFiles } from '@/data/attachments';
 import { setDeviceId, uuidv7 } from '@/domain/ids';
+import { registerCustomCategories } from '@/domain/categories';
+import { subscribe } from '@/data/changes';
 
 /**
  * Everything that must happen once, before the first screen reads data:
@@ -35,12 +37,20 @@ export function startApp(): void {
     setDeviceId(id);
   }
 
+  // Custom categories live in the database; the pickers read them from a
+  // registry so getCategory() stays synchronous. Keep it current.
+  const loadCategories = () => registerCustomCategories(store.customCategories.allSync());
+  loadCategories();
+  subscribe((tables) => {
+    if (tables.has('customCategories')) loadCategories();
+  });
+
   const folder = new Directory(Paths.document, 'attachments');
   setAttachmentFiles({
     keep: async (sourceUri, id) => {
       if (!folder.exists) folder.create({ intermediates: true });
       const target = new File(folder, id);
-      new File(sourceUri).copy(target);
+      await new File(sourceUri).copy(target);
       return target.uri;
     },
     remove: async (uri) => {

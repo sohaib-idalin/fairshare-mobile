@@ -56,7 +56,7 @@ const ACTIONS: {
 
 export default function Home() {
   const data = useAppData();
-  const { defaultCurrency, rates, displayName } = useSettings();
+  const { defaultCurrency, rates, displayName, showInsights, showNeedsAttention } = useSettings();
   const quickAdd = useQuickAdd((s) => s.open);
   const totals = overallTotals(data);
   const conv = convertMapTo(totals.net, defaultCurrency, rates);
@@ -110,7 +110,7 @@ export default function Home() {
           onPressOwe={() => router.navigate("/friends")}
         />
 
-        {oweMe + iOwe > 0 ? (
+        {showNeedsAttention && oweMe + iOwe > 0 ? (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -223,7 +223,7 @@ export default function Home() {
           </View>
         ) : null}
 
-        <ThisMonth data={data} currency={defaultCurrency} rates={rates} />
+        {showInsights ? <ThisMonth data={data} currency={defaultCurrency} rates={rates} /> : null}
       </Screen>
     </View>
   );

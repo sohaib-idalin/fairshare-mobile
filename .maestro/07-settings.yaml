@@ -1,0 +1,64 @@
+# Settings: sections, a new category, exchange rates, trash and the reset check.
+appId: com.sohaibidalin.fairshare
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Overall balance"
+    timeout: 30000
+- tapOn:
+    id: "tab-settings"
+- extendedWaitUntil:
+    id: "settings-screen"
+    timeout: 5000
+- takeScreenshot: ${MODE}-07a-settings
+- scrollUntilVisible:
+    element:
+      id: "category-new"
+    direction: DOWN
+- takeScreenshot: ${MODE}-07b-settings-more
+- tapOn:
+    id: "category-new"
+- extendedWaitUntil:
+    id: "category-name"
+    timeout: 5000
+- inputText: "Pets ${MODE}"
+- takeScreenshot: ${MODE}-07c-new-category
+- tapOn:
+    id: "category-save"
+- extendedWaitUntil:
+    visible: "Pets ${MODE}"
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      id: "settings-trash"
+    direction: DOWN
+- takeScreenshot: ${MODE}-07d-settings-data
+- tapOn:
+    id: "settings-trash"
+- extendedWaitUntil:
+    id: "trash-screen"
+    timeout: 5000
+- takeScreenshot: ${MODE}-07e-trash
+- back
+- scrollUntilVisible:
+    element:
+      id: "settings-reset"
+    direction: DOWN
+- tapOn:
+    id: "settings-reset"
+- extendedWaitUntil:
+    id: "confirm-type"
+    timeout: 5000
+- takeScreenshot: ${MODE}-07f-reset-check
+- tapOn: "Cancel"
+- scrollUntilVisible:
+    element:
+      id: "settings-rates"
+    direction: UP
+- tapOn:
+    id: "settings-rates"
+- extendedWaitUntil:
+    id: "rates-screen"
+    timeout: 5000
+- takeScreenshot: ${MODE}-07g-rates
+- back
