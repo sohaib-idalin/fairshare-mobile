@@ -12,6 +12,22 @@ appId: com.sohaibidalin.fairshare
       id: "settings-screen"
     timeout: 5000
 - takeScreenshot: ${MODE}-07a-settings
+# Search: find a setting by another word for it, then jump to it.
+- tapOn:
+    id: "settings-search"
+- inputText: "cents"
+- extendedWaitUntil:
+    visible:
+      id: "settings-result-Round balances"
+    timeout: 5000
+- hideKeyboard
+- takeScreenshot: ${MODE}-07a2-search
+- tapOn:
+    id: "settings-result-Round balances"
+- extendedWaitUntil:
+    visible: "Round balances"
+    timeout: 5000
+- takeScreenshot: ${MODE}-07a3-jumped
 - scrollUntilVisible:
     element:
       id: "category-new"

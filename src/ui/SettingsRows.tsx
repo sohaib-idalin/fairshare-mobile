@@ -1,17 +1,43 @@
-import type { ReactNode } from 'react';
-import { View } from 'react-native';
-import { ChevronRight, type LucideIcon } from 'lucide-react-native';
-import { ListGroup } from '@/ui/Card';
-import { Text } from '@/ui/Text';
-import { Icon } from '@/ui/Icon';
-import { Pressable } from '@/ui/Pressable';
-import { Badge } from '@/ui/Controls';
+import { createContext, useContext } from "react";
+import type { ReactNode } from "react";
+import { View } from "react-native";
+import { ChevronRight, type LucideIcon } from "lucide-react-native";
+import { ListGroup } from "@/ui/Card";
+import { Text } from "@/ui/Text";
+import { Icon } from "@/ui/Icon";
+import { Pressable } from "@/ui/Pressable";
+import { Badge } from "@/ui/Controls";
 
 /** Rows for settings-style screens: a titled group, a setting, and a row that opens a screen. */
-export function Section({ title, danger, children }: { title: string; danger?: boolean; children: ReactNode }) {
+/** Tells the settings page where each section sits, so search can jump to it. */
+export const SectionLayout = createContext<
+  ((title: string, y: number) => void) | null
+>(null);
+
+export function Section({
+  title,
+  danger,
+  children,
+}: {
+  title: string;
+  danger?: boolean;
+  children: ReactNode;
+}) {
+  const report = useContext(SectionLayout);
   return (
-    <View className="mt-7">
-      <Text variant="label" weight="semibold" tone={danger ? 'debt' : 'primary'} className="mb-2 px-1" accessibilityRole="header">
+    <View
+      className="mt-7"
+      onLayout={
+        report ? (e) => report(title, e.nativeEvent.layout.y) : undefined
+      }
+    >
+      <Text
+        variant="label"
+        weight="semibold"
+        tone={danger ? "debt" : "primary"}
+        className="mb-2 px-1"
+        accessibilityRole="header"
+      >
         {title}
       </Text>
       <ListGroup>{children}</ListGroup>
@@ -20,7 +46,19 @@ export function Section({ title, danger, children }: { title: string; danger?: b
 }
 
 /** A setting with its control on the right, or under the label with `stack`. */
-export function Row({ icon, label, hint, stack, children }: { icon: LucideIcon; label: string; hint?: string; stack?: boolean; children: ReactNode }) {
+export function Row({
+  icon,
+  label,
+  hint,
+  stack,
+  children,
+}: {
+  icon: LucideIcon;
+  label: string;
+  hint?: string;
+  stack?: boolean;
+  children: ReactNode;
+}) {
   const head = (
     <View className="min-w-0 flex-1 flex-row items-center gap-3">
       <Icon icon={icon} size={19} tone="muted-fg" />
@@ -80,9 +118,9 @@ export function NavRow({
       testID={testID}
       className="min-h-16 flex-row items-center gap-3 px-4 py-3"
     >
-      <Icon icon={icon} size={19} tone={danger ? 'debt' : 'muted-fg'} />
+      <Icon icon={icon} size={19} tone={danger ? "debt" : "muted-fg"} />
       <View className="min-w-0 flex-1">
-        <Text weight="medium" tone={danger ? 'debt' : 'fg'}>
+        <Text weight="medium" tone={danger ? "debt" : "fg"}>
           {busy ? `${label}…` : label}
         </Text>
         {hint ? (
