@@ -513,7 +513,9 @@ function AccentSwatches() {
   const accent = useSettings((st) => st.accent);
   const set = useSettings((st) => st.set);
   return (
-    <View className="flex-row flex-wrap gap-3" accessibilityRole="radiogroup">
+    // One row always: on a narrow screen or with large text the swatches
+    // shrink and their gaps close up rather than wrap to a second line.
+    <View className="flex-row items-center gap-2" accessibilityRole="radiogroup">
       {ACCENTS.map((a) => {
         const p = palette(scheme, a.value);
         const on = a.value === accent;
@@ -526,13 +528,13 @@ function AccentSwatches() {
             accessibilityLabel={a.label}
             testID={`accent-${a.value}`}
             className={cn(
-              "h-11 w-11 items-center justify-center rounded-full border-2",
+              "aspect-square max-w-11 flex-1 items-center justify-center rounded-full border-2",
               on ? "border-fg" : "border-transparent",
             )}
           >
             <View
-              className="h-8 w-8 rounded-full"
-              style={{ backgroundColor: color(p, "primary") }}
+              className="rounded-full"
+              style={{ width: "74%", height: "74%", backgroundColor: color(p, "primary") }}
             />
           </Pressable>
         );

@@ -34,7 +34,7 @@ export default function TabsLayout() {
   return (
     <View className="flex-1 bg-bg">
       <Tabs
-        screenOptions={{ headerShown: false, animation: "fade" }}
+        screenOptions={{ headerShown: false, animation: "none", freezeOnBlur: true }}
         tabBar={(p) => (
           <TabBar
             items={items}

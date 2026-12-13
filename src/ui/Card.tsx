@@ -12,7 +12,7 @@ export function ListGroup({ children, className }: { children: React.ReactNode; 
   return (
     <View className={cn('overflow-hidden rounded-lg border border-border/60 bg-surface', className)}>
       {items.map((child, i) => (
-        <View key={i} className={i > 0 ? 'border-t border-border/60' : ''}>
+        <View key={i} className={i > 0 ? 'border-t border-border/60' : 'border-t-0'}>
           {child}
         </View>
       ))}

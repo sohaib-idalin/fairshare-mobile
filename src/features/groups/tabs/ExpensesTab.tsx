@@ -283,7 +283,7 @@ export function ExpensesTab({
                         </Text>
                       </View>
                     </View>
-                    <View className="items-end">
+                    <View className="max-w-[50%] items-end">
                       <Money
                         minor={e.amountMinor}
                         currency={e.currency}

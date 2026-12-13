@@ -7,7 +7,8 @@ import { Button, IconButton } from '@/ui/Button';
 import { Card, ListGroup } from '@/ui/Card';
 import { ListRow } from '@/ui/ListRow';
 import { Avatar, AvatarStack } from '@/ui/Avatar';
-import { BalanceLines, Money } from '@/ui/Money';
+import { BalanceLines, Money, NetTotal } from '@/ui/Money';
+import { CardRow } from '@/ui/CardRow';
 import { BalanceCard } from '@/ui/BalanceCard';
 import { Badge, Chip, EmptyState, SectionHeader, Segmented, Skeleton, Switch } from '@/ui/Controls';
 import { TextField } from '@/ui/TextField';
@@ -33,6 +34,7 @@ export default function Gallery() {
         {page === 'buttons' && <ButtonsPage />}
         {page === 'lists' && <ListsPage />}
         {page === 'money' && <MoneyPage />}
+        {page === 'big' && <BigNumbersPage />}
         {page === 'overlays' && <OverlaysPage />}
       </ScrollView>
     </View>
@@ -163,6 +165,54 @@ function ListsPage() {
         <EmptyState icon={Users} title="No friends yet" body="Add someone to start tracking who owes what.">
           <Button label="Add friend" icon={Plus} />
         </EmptyState>
+      </Card>
+    </View>
+  );
+}
+
+/** The largest amounts the app accepts, in every place that shows one. */
+function BigNumbersPage() {
+  const huge = 9876543210987; // 98,765,432,109.87
+  return (
+    <View className="gap-4 pt-2">
+      <BalanceCard net={{ MAD: huge }} owed={{ MAD: huge }} owe={{ MAD: 123456789012 }} meter={{ owed: huge, owe: 123456789012 }} />
+      <BalanceCard
+        net={{ MAD: -huge, EUR: 4500000000 }}
+        owed={{ EUR: 4500000000, USD: 99999999999 }}
+        owe={{ MAD: huge }}
+        converted={{ minor: -huge, currency: 'MAD', approx: true }}
+        meter={{ owed: 4500000000, owe: huge }}
+      />
+      <CardRow
+        title="Karim Benali with a long name"
+        subtitle="+98,765,432,109.87 · −1,234,567.00"
+        leading={<Avatar name="Karim Benali" />}
+        trailing={<BalanceLines map={{ MAD: huge, EUR: -123456789012 }} />}
+        onPress={() => {}}
+        accessibilityLabel="Karim"
+      />
+      <CardRow title="Trip" leading={<Avatar name="Trip" />} trailing={<BalanceLines map={{ JPY: 9999999999999 }} />} onPress={() => {}} accessibilityLabel="Trip" />
+      <Card className="flex-row items-center gap-3 p-4">
+        <View className="min-w-0 flex-1">
+          <Text variant="title" numberOfLines={1}>
+            Villa for the whole family
+          </Text>
+          <Text variant="caption" tone="muted">
+            Paid by you
+          </Text>
+        </View>
+        <View className="max-w-[50%] items-end">
+          <Money minor={huge} currency="MAD" variant="title" />
+          <Money minor={-huge} currency="MAD" tone="signed" showPlus variant="caption" weight="semibold" />
+        </View>
+      </Card>
+      <Card className="flex-row items-center justify-between gap-3 p-4">
+        <Text variant="label" weight="semibold" tone="primary" className="shrink">
+          Your net across all groups
+        </Text>
+        <View className="min-w-0 flex-1">
+          <NetTotal map={{ MAD: huge, EUR: -4500000000 }} defaultCurrency="MAD" rates={{ EUR: '10.8' }} />
+        </View>
       </Card>
     </View>
   );

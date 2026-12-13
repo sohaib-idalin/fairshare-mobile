@@ -1,11 +1,10 @@
 import type { AppData } from './useData';
-import type { Expense, Group, GroupMember } from '@/domain/types';
+import type { Expense, FriendTransaction, Group, GroupMember } from '@/domain/types';
 import {
   directFriendNet,
   friendGroupLines,
-  friendGroupNet,
-  friendGroupSettleNet,
   groupMemberNets,
+  groupSettlePlan,
   mergeCurrencyMaps,
   nonZero,
   type CurrencyMap,
@@ -136,26 +135,101 @@ export function canDeleteFriend(data: AppData, friendId: string): boolean {
  * were added. Splits give rounding remainders by this order, so it must not
  * depend on how the store happens to return rows.
  */
+// ---------- Indexes ----------
+// Each screen asks for a group's expenses or a friend's transactions many times
+// per render (once per row, once per total). Filtering and sorting the whole
+// table each time was the app's slowest work, so each table is grouped once and
+// the result is kept for as long as that table's array is unchanged. The data
+// layer swaps an array only when its table changes. Results are shared: callers
+// must copy before changing one in place.
+
+function indexBy<T, K extends string>(
+  cache: WeakMap<T[], Map<K, T[]>>,
+  list: T[],
+  keyOf: (x: T) => K | undefined,
+  keep: (x: T) => boolean,
+  order: (a: T, b: T) => number,
+): Map<K, T[]> {
+  let hit = cache.get(list);
+  if (!hit) {
+    hit = new Map();
+    for (const x of list) {
+      const k = keyOf(x);
+      if (k === undefined || !keep(x)) continue;
+      const bucket = hit.get(k);
+      if (bucket) bucket.push(x);
+      else hit.set(k, [x]);
+    }
+    for (const bucket of hit.values()) bucket.sort(order);
+    cache.set(list, hit);
+  }
+  return hit;
+}
+
+const newestFirst = (a: { occurredOn: string; updatedAt: number }, b: { occurredOn: string; updatedAt: number }) =>
+  a.occurredOn < b.occurredOn ? 1 : a.occurredOn > b.occurredOn ? -1 : b.updatedAt - a.updatedAt;
+
+const membersIdx = new WeakMap<GroupMember[], Map<string, GroupMember[]>>();
+const expensesIdx = new WeakMap<Expense[], Map<string, Expense[]>>();
+const txnsIdx = new WeakMap<FriendTransaction[], Map<string, FriendTransaction[]>>();
+const netsIdx = new WeakMap<Expense[], ReturnType<typeof groupMemberNets>>();
+const NO_MEMBERS: GroupMember[] = [];
+const NO_EXPENSES: Expense[] = [];
+const NO_TXNS: FriendTransaction[] = [];
+
+function membersOf(data: AppData, groupId: string): GroupMember[] {
+  return (
+    indexBy(membersIdx, data.members, (m) => m.groupId, (m) => !m.deletedAt, (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).get(groupId) ??
+    NO_MEMBERS
+  );
+}
+
+const planIdx = new WeakMap<Expense[], ReturnType<typeof groupSettlePlan>>();
+
+/** The group's settle plan, worked out once per expense list. */
+function planOf(exps: Expense[]) {
+  let hit = planIdx.get(exps);
+  if (!hit) {
+    hit = groupSettlePlan(exps);
+    planIdx.set(exps, hit);
+  }
+  return hit;
+}
+
+/** Same as the domain's friendGroupSettleNet, reading the shared plan. */
+function settleNetFrom(plan: ReturnType<typeof groupSettlePlan>, youId: string, friendMemberId: string): CurrencyMap {
+  const out: CurrencyMap = {};
+  for (const t of plan) {
+    if (t.from === friendMemberId && t.to === youId) out[t.currency] = (out[t.currency] ?? 0) + t.amount;
+    else if (t.from === youId && t.to === friendMemberId) out[t.currency] = (out[t.currency] ?? 0) - t.amount;
+  }
+  return nonZero(out);
+}
+
+/** Member balances for one group's expense list, worked out once per list. */
+function netsOf(exps: Expense[]) {
+  let hit = netsIdx.get(exps);
+  if (!hit) {
+    hit = groupMemberNets(exps);
+    netsIdx.set(exps, hit);
+  }
+  return hit;
+}
+
 export function groupMembers(data: AppData, groupId: string): GroupMember[] {
-  return data.members
-    .filter((m) => m.groupId === groupId && !m.deletedAt)
-    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return [...membersOf(data, groupId)];
 }
 
 export function youMember(data: AppData, groupId: string): GroupMember | undefined {
-  return data.members.find((m) => m.groupId === groupId && m.kind === 'you' && !m.deletedAt);
+  return membersOf(data, groupId).find((m) => m.kind === 'you');
 }
 
 export function groupExpenses(data: AppData, groupId: string): Expense[] {
-  return data.expenses
-    .filter((e) => e.groupId === groupId && notDeleted(e))
-    .sort((a, b) => (a.occurredOn < b.occurredOn ? 1 : a.occurredOn > b.occurredOn ? -1 : b.updatedAt - a.updatedAt));
+  return indexBy(expensesIdx, data.expenses, (e) => e.groupId, notDeleted, newestFirst).get(groupId) ?? NO_EXPENSES;
 }
 
-export function friendTxns(data: AppData, friendId: string) {
-  return data.transactions
-    .filter((t) => t.friendId === friendId && notDeleted(t))
-    .sort((a, b) => (a.occurredOn < b.occurredOn ? 1 : a.occurredOn > b.occurredOn ? -1 : b.updatedAt - a.updatedAt));
+export function friendTxns(data: AppData, friendId: string): FriendTransaction[] {
+  return indexBy(txnsIdx, data.transactions, (t) => t.friendId, notDeleted, newestFirst).get(friendId) ?? NO_TXNS;
 }
 
 export interface FriendGroupDerived {
@@ -179,21 +253,41 @@ export interface FriendGroupDerived {
  * it is zero exactly when the friend is settled in the group, so a group
  * settle-up — simplified or not — always clears the friend view too.
  */
+const derivedIdx = new WeakMap<AppData, Map<string, FriendGroupDerived[]>>();
+
 export function friendGroupDerived(data: AppData, friendId: string): FriendGroupDerived[] {
+  // The same snapshot is asked about the same friend by the row, the totals and
+  // the sort; work it out once.
+  let byFriend = derivedIdx.get(data);
+  if (!byFriend) {
+    byFriend = new Map();
+    derivedIdx.set(data, byFriend);
+  }
+  const hit = byFriend.get(friendId);
+  if (hit) return hit;
+  const out = computeFriendGroupDerived(data, friendId);
+  byFriend.set(friendId, out);
+  return out;
+}
+
+function computeFriendGroupDerived(data: AppData, friendId: string): FriendGroupDerived[] {
   const out: FriendGroupDerived[] = [];
   for (const g of data.groups) {
     if (!notDeleted(g) || g.archived) continue;
     const you = youMember(data, g.id);
-    const fms = data.members.filter((m) => m.groupId === g.id && m.linkedFriendId === friendId && !m.deletedAt);
+    const fms = membersOf(data, g.id).filter((m) => m.linkedFriendId === friendId);
     if (!you || fms.length === 0) continue;
     const exps = groupExpenses(data, g.id);
-    const net = nonZero(
-      mergeCurrencyMaps(...fms.map((fm) => friendGroupSettleNet(exps, you.id, fm.id))),
-    );
+    const plan = planOf(exps);
+    const net = nonZero(mergeCurrencyMaps(...fms.map((fm) => settleNetFrom(plan, you.id, fm.id))));
     if (Object.keys(net).length === 0) continue; // settled between you two → hide
-    const gross = nonZero(mergeCurrencyMaps(...fms.map((fm) => friendGroupNet(exps, you.id, fm.id))));
-    const lines = sumLinesByExpense(fms.flatMap((fm) => friendGroupLines(exps, you.id, fm.id)));
-    out.push({ group: g, net, gross, lines, youMemberId: you.id, friendMemberIds: fms.map((m) => m.id) });
+    // The raw pairwise total is the sum of the per-expense lines, so read the
+    // expenses once for both.
+    const raw = fms.flatMap((fm) => friendGroupLines(exps, you.id, fm.id));
+    const gross: CurrencyMap = {};
+    for (const l of raw) gross[l.currency] = (gross[l.currency] ?? 0) + l.delta;
+    const lines = sumLinesByExpense(raw);
+    out.push({ group: g, net, gross: nonZero(gross), lines, youMemberId: you.id, friendMemberIds: fms.map((m) => m.id) });
   }
   return out.sort((a, b) => magnitude(b.net) - magnitude(a.net));
 }
@@ -274,7 +368,7 @@ export function usedCurrencies(data: AppData): string[] {
 export function yourGroupNet(data: AppData, groupId: string): CurrencyMap {
   const you = youMember(data, groupId);
   if (!you) return {};
-  const nets = groupMemberNets(groupExpenses(data, groupId));
+  const nets = netsOf(groupExpenses(data, groupId));
   return nonZero(nets[you.id] ?? {});
 }
 
@@ -285,7 +379,7 @@ export interface MemberNetRow {
 
 export function memberNetRows(data: AppData, groupId: string): MemberNetRow[] {
   const members = groupMembers(data, groupId);
-  const nets = groupMemberNets(groupExpenses(data, groupId));
+  const nets = netsOf(groupExpenses(data, groupId));
   return members
     .map((member) => ({ member, net: nonZero(nets[member.id] ?? {}) }))
     .sort((a, b) => magnitude(b.net) - magnitude(a.net));

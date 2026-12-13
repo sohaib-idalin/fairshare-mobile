@@ -4,6 +4,7 @@ import { useSettings } from '@/features/settings/store';
 import { convertMapTo } from '@/domain/rates';
 import { getCurrency } from '@/domain/currency';
 import { Text, type TextProps, type TextTone } from './Text';
+import { cn } from './cn';
 
 export type MoneyTone = 'signed' | 'plain';
 
@@ -26,7 +27,9 @@ export function Money({
   const prefix = tone === 'signed' && minor < 0 ? '−' : tone === 'signed' && minor > 0 && showPlus ? '+' : '';
   const t: TextTone = tone !== 'signed' ? color : minor > 0 ? 'credit' : minor < 0 ? 'debt' : 'muted';
   return (
-    <Text tabular {...text} tone={t} numberOfLines={1} adjustsFontSizeToFit>
+    // `shrink` lets a long figure give way inside a row, so the font shrinks to
+    // fit instead of the amount pushing the name off the card.
+    <Text tabular {...text} className={cn('shrink', text.className)} tone={t} numberOfLines={1} adjustsFontSizeToFit>
       {prefix}
       {abs}
     </Text>
@@ -99,7 +102,7 @@ export function NetTotal({
   const { total, exact } = convertMapTo(map, defaultCurrency, rates);
   return (
     <View className={items}>
-      <View className="flex-row items-baseline gap-1">
+      <View className="max-w-full flex-row items-baseline gap-1">
         {!exact || !single ? (
           <Text variant="label" tone="muted" weight="normal">
             ≈

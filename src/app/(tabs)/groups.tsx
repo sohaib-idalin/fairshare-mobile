@@ -1,11 +1,12 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { router } from 'expo-router';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { Archive, ArrowDownUp, Boxes, Check, Pin, PinOff, Plus, Receipt, Trash2 } from 'lucide-react-native';
+import { Archive, Boxes, Pin, PinOff, Plus, Receipt, Trash2 } from 'lucide-react-native';
 import { TopBar } from '@/ui/TopBar';
 import { Screen } from '@/ui/Screen';
-import { Chip, EmptyState } from '@/ui/Controls';
+import { EmptyState } from '@/ui/Controls';
+import { FilterChips, ListToolbar, SelectToggle, SortChip } from '@/ui/ListControls';
 import { Button, IconButton } from '@/ui/Button';
 import { Text } from '@/ui/Text';
 import { Avatar, AvatarStack } from '@/ui/Avatar';
@@ -17,7 +18,6 @@ import { useBackWhile } from '@/ui/useBackWhile';
 import { Collapsible } from '@/ui/Collapsible';
 import { ConfirmDialog } from '@/ui/Dialog';
 import { useToast } from '@/ui/Toast';
-import { Pressable } from '@/ui/Pressable';
 import { ListRow } from '@/ui/ListRow';
 import { CardRow } from '@/ui/CardRow';
 import { Icon } from '@/ui/Icon';
@@ -157,24 +157,18 @@ export default function Groups() {
               </View>
             </View>
 
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 pb-1" className="-mx-4 mb-2 px-4">
-              <Chip label="All" icon={filter === 'all' ? Check : undefined} selected={filter === 'all'} onPress={() => setFilter('all')} />
-              <Chip label="You're owed" icon={filter === 'owesMe' ? Check : undefined} selected={filter === 'owesMe'} onPress={() => setFilter('owesMe')} />
-              <Chip label="You owe" icon={filter === 'iOwe' ? Check : undefined} selected={filter === 'iOwe'} onPress={() => setFilter('iOwe')} />
-              <View className="w-2" />
-              <Chip label={SORTS.find((s) => s.value === sort)!.label} icon={ArrowDownUp} onPress={() => sortSheet.current?.present()} />
-            </ScrollView>
+            <ListToolbar sort={<SortChip label={SORTS.find((s) => s.value === sort)!.label} onPress={() => sortSheet.current?.present()} testID="groups-sort" />}>
+              <FilterChips<Filter> value={filter} onChange={setFilter} options={[{ value: 'all', label: 'All' }, { value: 'owesMe', label: "You're owed" }, { value: 'iOwe', label: 'You owe' }]} testID="groups-filter" />
+            </ListToolbar>
 
-            <View className="mb-2 min-h-10 flex-row items-center justify-between">
-              <Text variant="label" tone="muted" weight="normal">
-                {rows.length} {rows.length === 1 ? 'group' : 'groups'}
-              </Text>
-              <Pressable onPress={() => setSelected((s) => (s ? null : new Set()))} hitSlop={10} accessibilityRole="button" testID="groups-select">
-                <Text variant="label" weight="semibold" tone="primary">
-                  {selected ? 'Done' : 'Select'}
-                </Text>
-              </Pressable>
-            </View>
+            <SelectToggle
+              active={!!selected}
+              count={selected?.size ?? 0}
+              total={rows.length}
+              unit="group"
+              onToggle={() => setSelected((s) => (s ? null : new Set()))}
+              testID="groups-select"
+            />
 
             <View className="gap-2">
               {rows.map(({ group, members, net, count: n, last }) => (

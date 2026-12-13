@@ -1,6 +1,14 @@
-import type { ReactNode, Ref } from "react";
+import { useCallback, type ReactNode, type Ref } from "react";
 import type { ScrollViewInstance } from "react-native";
-import { RefreshControl, ScrollView, View } from "react-native";
+import { RefreshControl, View } from "react-native";
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
+import { useFocusEffect } from "expo-router";
+import { EASE_EMPHASIZED, PAGE_IN_MS } from "./motion";
 import { useTheme } from "./theme/ThemeProvider";
 import { cn } from "./cn";
 
@@ -30,9 +38,30 @@ export function Screen({
   scrollRef?: Ref<ScrollViewInstance>;
 }) {
   const { c } = useTheme();
+  // The web app's page-in, played each time the page comes into view (a tab
+  // switch or opening it), and reset on leaving so it never flashes.
+  const reduced = useReducedMotion();
+  const enter = useSharedValue(reduced ? 1 : 0);
+  useFocusEffect(
+    useCallback(() => {
+      if (reduced) return;
+      enter.set(
+        withTiming(1, { duration: PAGE_IN_MS, easing: EASE_EMPHASIZED }),
+      );
+      return () => enter.set(0);
+    }, [enter, reduced]),
+  );
+  const pageIn = useAnimatedStyle(() => ({
+    opacity: enter.value,
+    transform: [
+      { translateY: (1 - enter.value) * 10 },
+      { scale: 0.994 + enter.value * 0.006 },
+    ],
+  }));
   return (
-    <ScrollView
-      ref={scrollRef}
+    <Animated.ScrollView
+      ref={scrollRef as never}
+      style={pageIn}
       testID={testID}
       className="flex-1 bg-bg"
       contentContainerStyle={{
@@ -60,6 +89,6 @@ export function Screen({
       ) : (
         <View className={cn("px-4", className)}>{children}</View>
       )}
-    </ScrollView>
+    </Animated.ScrollView>
   );
 }

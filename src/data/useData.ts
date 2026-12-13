@@ -13,13 +13,29 @@ export interface AppData {
 
 const APP_TABLES: TableName[] = ['friends', 'friendTransactions', 'groups', 'groupMembers', 'expenses'];
 
+const READERS = {
+  friends: () => db.friends.allSync(),
+  transactions: () => db.friendTransactions.allSync(),
+  groups: () => db.groups.allSync(),
+  members: () => db.groupMembers.allSync(),
+  expenses: () => db.expenses.allSync(),
+} satisfies { [K in keyof AppData]: () => AppData[K] };
+
+const KEY_OF: Partial<Record<TableName, keyof AppData>> = {
+  friends: 'friends',
+  friendTransactions: 'transactions',
+  groups: 'groups',
+  groupMembers: 'members',
+  expenses: 'expenses',
+};
+
 function readAppData(): AppData {
   return {
-    friends: db.friends.allSync(),
-    transactions: db.friendTransactions.allSync(),
-    groups: db.groups.allSync(),
-    members: db.groupMembers.allSync(),
-    expenses: db.expenses.allSync(),
+    friends: READERS.friends(),
+    transactions: READERS.transactions(),
+    groups: READERS.groups(),
+    members: READERS.members(),
+    expenses: READERS.expenses(),
   };
 }
 
@@ -30,6 +46,10 @@ function readAppData(): AppData {
  * person's expenses), so reading it whole is fast and keeps screens simple.
  */
 let snapshot: AppData | null = null;
+// Tables changed since the last read. Only these are read again, so a new
+// expense doesn't re-read every friend and transaction, and the lists that
+// didn't change keep their identity (memoised work on them is reused).
+const stale = new Set<keyof AppData>();
 const appListeners = new Set<() => void>();
 let unsubscribeBus: (() => void) | null = null;
 
@@ -37,13 +57,24 @@ function ensureBus() {
   if (unsubscribeBus) return;
   unsubscribeBus = subscribe((tables) => {
     if (!APP_TABLES.some((t) => tables.has(t))) return;
-    snapshot = null;
+    for (const t of tables) {
+      const k = KEY_OF[t];
+      if (k) stale.add(k);
+    }
     for (const l of appListeners) l();
   });
 }
 
 function getAppData(): AppData {
-  if (!snapshot) snapshot = readAppData();
+  if (!snapshot) {
+    snapshot = readAppData();
+    stale.clear();
+  } else if (stale.size) {
+    const next = { ...snapshot };
+    for (const k of stale) (next as Record<keyof AppData, unknown>)[k] = READERS[k]();
+    stale.clear();
+    snapshot = next;
+  }
   return snapshot;
 }
 
@@ -62,6 +93,7 @@ export function useAppData(): AppData {
 /** Drop the cached snapshot (after switching databases in tests, or a reset). */
 export function invalidateAppData(): void {
   snapshot = null;
+  stale.clear();
   for (const l of appListeners) l();
 }
 

@@ -61,7 +61,7 @@ export function BalanceCard({ net, owed, owe, converted, meter, onPressOwed, onP
         </Text>
       ) : converted ? (
         <View className="mt-1">
-          <View className="flex-row items-baseline gap-1">
+          <View className="max-w-full flex-row items-baseline gap-1">
             {converted.approx ? (
               <Text variant="title" tone="muted" weight="normal">
                 ≈

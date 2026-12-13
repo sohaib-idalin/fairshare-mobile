@@ -99,7 +99,7 @@ export default function FriendDetail() {
                 </Text>
               ) : (
                 entries.map(([cur, v]) => (
-                  <View key={cur} className="flex-row items-baseline gap-2">
+                  <View key={cur} className="max-w-full flex-row items-baseline gap-2">
                     <Money minor={v} currency={cur} tone="signed" variant="headline" weight="extrabold" />
                     <Text variant="label" tone="muted">
                       {v > 0 ? 'owes you' : 'you owe'}
@@ -169,7 +169,7 @@ export default function FriendDetail() {
             key: 'statement',
             label: 'Share statement (PDF)',
             icon: FileText,
-            onPress: () => void shareStatement(friendStatementHtml(friend, txns), `${friend.name} statement`).catch(() => toast("The statement couldn't be made.")),
+            onPress: () => void shareStatement(friendStatementHtml(friend, txns, groups.map((g) => ({ name: g.group.name, net: g.net }))), `${friend.name} statement`).catch(() => toast("The statement couldn't be made.")),
           },
           friend.archived
             ? { key: 'unarchive', label: 'Unarchive', icon: Archive, onPress: () => void setFriendArchived(friend.id, false).then(() => toast('Unarchived')) }
@@ -321,10 +321,10 @@ function Ledger({
                       </View>
                       {t.note ? <Text variant="label" tone="muted" weight="normal">{txnLabel(t)}</Text> : null}
                     </View>
-                    <View className="items-end">
+                    <View className="max-w-[50%] items-end">
                       <Money minor={sign * t.amountMinor} currency={t.currency} tone="signed" showPlus variant="title" />
                       {running ? (
-                        <View className="flex-row items-baseline gap-1">
+                        <View className="max-w-full flex-row items-baseline gap-1">
                           <Text variant="caption" tone="muted">bal</Text>
                           <Money minor={runningById.get(t.id) ?? 0} currency={t.currency} tone="signed" variant="caption" />
                         </View>

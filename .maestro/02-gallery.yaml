@@ -26,6 +26,12 @@ appId: com.sohaibidalin.fairshare
 - takeScreenshot: ${MODE}-02d-money
 - scroll
 - takeScreenshot: ${MODE}-02d-money-2
+- openLink: fairshare://gallery?page=big
+- extendedWaitUntil:
+    visible: "Gallery: big"
+- takeScreenshot: ${MODE}-02d-big
+- scroll
+- takeScreenshot: ${MODE}-02d-big-2
 - openLink: fairshare://gallery?page=overlays
 - extendedWaitUntil:
     visible: "Gallery: overlays"
