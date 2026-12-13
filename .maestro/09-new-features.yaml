@@ -36,7 +36,6 @@ appId: com.sohaibidalin.fairshare
     element:
       id: "settings-diagnostics"
     direction: DOWN
-    centerElement: true
 - takeScreenshot: ${MODE}-09c-about
 - tapOn:
     id: "settings-diagnostics"
