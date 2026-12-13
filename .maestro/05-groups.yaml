@@ -107,6 +107,11 @@ appId: com.sohaibidalin.fairshare
 - tapOn:
     id: "group-tab-balances"
 - takeScreenshot: ${MODE}-05m-new-balances
+- scrollUntilVisible:
+    element:
+      id: "settle-all"
+    direction: DOWN
+    centerElement: true
 - tapOn:
     id: "settle-all"
 - extendedWaitUntil:

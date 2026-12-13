@@ -30,8 +30,9 @@ appId: com.sohaibidalin.fairshare
     id: "friend-row-Karim"
 - scrollUntilVisible:
     element:
-      id: "sharing-local"
+      id: "sharing-sync"
     direction: DOWN
+    centerElement: true
 - takeScreenshot: ${MODE}-08b-friend-sharing
 - tapOn:
     id: "sharing-sync"

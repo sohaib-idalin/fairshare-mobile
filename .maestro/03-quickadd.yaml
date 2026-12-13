@@ -37,7 +37,11 @@ appId: com.sohaibidalin.fairshare
     id: "friend-save"
 - tapOn:
     id: "tab-friends"
-- assertVisible: "Nadia ${MODE}"
+# With large text the new friend sits below the screen's edge.
+- scrollUntilVisible:
+    element: "Nadia ${MODE}"
+    direction: DOWN
+    centerElement: true
 - takeScreenshot: ${MODE}-03d-friend-added
 - tapOn:
     id: "quick-add"

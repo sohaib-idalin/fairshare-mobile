@@ -22,7 +22,8 @@ failed=0
 for MODE in ${MODES:-light dark}; do
   if [ "$MODE" = dark ]; then adb shell cmd uimode night yes; else adb shell cmd uimode night no; fi
   if [ "$MODE" = large ]; then adb shell settings put system font_scale 1.3; else adb shell settings put system font_scale 1.0; fi
-  sleep 2
+  # Switching night mode restarts the UI, which can drop Maestro's driver.
+  sleep 8
   # Each mode gets its own copy of the flows with ${MODE} filled in, so the
   # screenshot names and typed text don't depend on Maestro's variables.
   dir="$OUT/$MODE"
@@ -31,7 +32,14 @@ for MODE in ${MODES:-light dark}; do
   for flow in "$dir"/*.yaml; do
     name=$(basename "$flow" .yaml)
     log="$OUT/$MODE-$name.log"
-    if (cd "$dir" && maestro test --test-output-dir "$dir/debug-$name" "$flow" > "$log" 2>&1); then
+    run() { (cd "$dir" && maestro test --test-output-dir "$dir/debug-$name" "$flow" > "$log" 2>&1); }
+    ok=0
+    if run; then ok=1
+    # 01-start clears the app's data first, so it is safe to run again. Its
+    # rare failures come before any step (the driver lost after a mode switch).
+    elif [ "$name" = 01-start ]; then echo "::warning title=$MODE $name::retrying once"; sleep 5; run && ok=1
+    fi
+    if [ "$ok" = 1 ]; then
       echo "::notice title=$MODE $name::passed"
     else
       failed=1
