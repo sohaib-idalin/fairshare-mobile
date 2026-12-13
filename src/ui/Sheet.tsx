@@ -40,6 +40,9 @@ export const Sheet = forwardRef<
     <BottomSheetModal
       ref={inner}
       enableDynamicSizing
+      // A sheet opened over another (a picker over its form) stacks on top.
+      // "switch", the default, hides the form and can dismiss it for good.
+      stackBehavior="push"
       // A tall form stops below the status bar instead of running under it.
       topInset={insets.top}
       onChange={onChange}
