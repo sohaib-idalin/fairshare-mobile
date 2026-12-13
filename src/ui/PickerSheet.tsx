@@ -97,7 +97,6 @@ export const PickerSheet = forwardRef<
         onDismiss?.();
       }}
       keyboardBehavior="extend"
-      android_keyboardInputMode="adjustResize"
       backgroundStyle={{ backgroundColor: c("surface"), borderRadius: 28 }}
       handleIndicatorStyle={{ backgroundColor: c("muted-fg", 0.4), width: 36 }}
     >

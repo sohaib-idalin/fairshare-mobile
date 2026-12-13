@@ -35,8 +35,7 @@ appId: com.sohaibidalin.fairshare
 - tapOn:
     id: "group-add-expense"
 - extendedWaitUntil:
-    visible:
-      id: "expense-save"
+    visible: "Add to Marrakech Trip"
     timeout: 5000
 - takeScreenshot: ${MODE}-05g-expense-form
 - back
@@ -78,8 +77,7 @@ appId: com.sohaibidalin.fairshare
 - tapOn:
     id: "group-add-expense"
 - extendedWaitUntil:
-    visible:
-      id: "expense-save"
+    visible: "Add to Marrakech Trip"
     timeout: 5000
 - tapOn:
     id: "key-9"

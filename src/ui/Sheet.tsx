@@ -48,9 +48,10 @@ export const Sheet = forwardRef<
         onHidden();
         onDismiss?.();
       }}
+      // The app draws edge to edge, so Android doesn't shrink the window for the
+      // keyboard; the sheet lifts itself by the keyboard's height instead.
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
-      android_keyboardInputMode="adjustResize"
       backgroundStyle={{ backgroundColor: c("surface"), borderRadius: 28 }}
       handleIndicatorStyle={{ backgroundColor: c("muted-fg", 0.4), width: 36 }}
     >
