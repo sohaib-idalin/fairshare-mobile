@@ -77,6 +77,10 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', icon,
         tone={textTone[tone as keyof typeof textTone]}
         className={cn(size === 'lg' ? 'text-body' : 'text-sm', danger && 'text-white')}
         numberOfLines={1}
+        // With large system text a long label like "Record payment" shrinks a
+        // little instead of being cut.
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
       >
         {label}
       </Text>
