@@ -15,7 +15,7 @@ export default function JoinWithLink() {
   return (
     <View className="flex-1 bg-bg" testID="join-paste-screen">
       <TopBar back title="Join with an invite link" />
-      <Screen className="px-5 pt-2">
+      <Screen className="px-5 pt-2" followFocus>
         <Text tone="muted" className="mb-4">
           Paste the link a friend or group sent you. It looks like a web address that ends in /join/ and a code.
         </Text>

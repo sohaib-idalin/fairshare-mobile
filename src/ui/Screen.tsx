@@ -25,6 +25,7 @@ export function Screen({
   stickyHeaderIndices,
   testID,
   scrollRef,
+  followFocus = false,
 }: {
   children: ReactNode;
   className?: string;
@@ -36,6 +37,12 @@ export function Screen({
   testID?: string;
   /** To scroll the screen from code, like jumping to a section. */
   scrollRef?: Ref<ScrollViewInstance>;
+  /**
+   * Scroll to whatever takes focus, for pages whose own text fields sit low
+   * down. Off by default: when a sheet's text field closed, Android handed
+   * focus back into the page, and the page jumped to it by itself.
+   */
+  followFocus?: boolean;
 }) {
   const { c } = useTheme();
   // The web app's page-in, played each time the page comes into view (a tab
@@ -69,6 +76,7 @@ export function Screen({
         ...(stickyHeaderIndices ? { paddingHorizontal: 16 } : {}),
       }}
       keyboardShouldPersistTaps="handled"
+      scrollsChildToFocus={followFocus}
       {...(stickyHeaderIndices ? { stickyHeaderIndices } : {})}
       {...(onRefresh
         ? {

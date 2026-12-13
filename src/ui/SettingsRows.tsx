@@ -59,8 +59,11 @@ export function Row({
   stack?: boolean;
   children: ReactNode;
 }) {
+  // Stacked, the head sits in a column: flex-1 there would grow its height
+  // from zero, and Android sometimes laid it out at zero after the page came
+  // back into view, so the label and hint vanished above the control.
   const head = (
-    <View className="min-w-0 flex-1 flex-row items-center gap-3">
+    <View className={stack ? "flex-row items-center gap-3" : "min-w-0 flex-1 flex-row items-center gap-3"}>
       <Icon icon={icon} size={19} tone="muted-fg" />
       <View className="min-w-0 flex-1">
         <Text weight="medium">{label}</Text>

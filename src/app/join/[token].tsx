@@ -235,7 +235,7 @@ function Page({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View className="flex-1 bg-bg" testID="join-screen">
       <TopBar back title="Invite" />
-      <Screen className="px-5 pt-4" bottomSpace={32}>
+      <Screen className="px-5 pt-4" bottomSpace={32} followFocus>
         <Text variant="headline" weight="bold">
           {title}
         </Text>

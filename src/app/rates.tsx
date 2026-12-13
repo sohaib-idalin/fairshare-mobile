@@ -39,7 +39,7 @@ export default function RatesScreen() {
   return (
     <View className="flex-1 bg-bg" testID="rates-screen">
       <TopBar back title="Exchange rates" subtitle="Used only for rough totals" />
-      <Screen className="px-5 pt-2" bottomSpace={32}>
+      <Screen className="px-5 pt-2" bottomSpace={32} followFocus>
         <Text variant="label" weight="normal" tone="muted" className="mb-4">
           Amounts are always kept exactly, in their own currency. These rates only turn them into rough totals in {base}. Set how much {base} one unit of each currency is worth.
         </Text>

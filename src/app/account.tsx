@@ -75,7 +75,7 @@ export default function AccountScreen() {
   return (
     <View className="flex-1 bg-bg" testID="account-screen">
       <TopBar back title="Account and sync" />
-      <Screen className="px-5 pt-2" bottomSpace={32}>
+      <Screen className="px-5 pt-2" bottomSpace={32} followFocus>
         {!isCloudConfigured() ? (
           <Callout icon={CloudOff} title="No account in this copy" body="This build of FairShare runs without a cloud account. Everything stays on this phone." />
         ) : !user ? (
