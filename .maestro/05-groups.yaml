@@ -99,11 +99,11 @@ appId: com.sohaibidalin.fairshare
     timeout: 5000
 - tapOn:
     id: "group-name"
-# The tap can leave the cursor mid-name; move it to the end before erasing.
-- repeat:
-    times: 20
-    commands:
-      - pressKey: Remote Dpad Right
+- eraseText: 30
+# In large text the tap can land mid-name and leave the end behind; the
+# rest is short, so a second tap lands after it and clears it.
+- tapOn:
+    id: "group-name"
 - eraseText: 30
 - inputText: "Marrakech Riad"
 - hideKeyboard
@@ -123,11 +123,11 @@ appId: com.sohaibidalin.fairshare
     timeout: 5000
 - tapOn:
     id: "group-name"
-# The tap can leave the cursor mid-name; move it to the end before erasing.
-- repeat:
-    times: 20
-    commands:
-      - pressKey: Remote Dpad Right
+- eraseText: 30
+# In large text the tap can land mid-name and leave the end behind; the
+# rest is short, so a second tap lands after it and clears it.
+- tapOn:
+    id: "group-name"
 - eraseText: 30
 - inputText: "Marrakech Trip"
 - hideKeyboard
