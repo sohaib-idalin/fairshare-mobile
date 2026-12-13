@@ -8,6 +8,7 @@ appId: com.sohaibidalin.fairshare
 - tapOn:
     id: "quick-add"
 - assertVisible: "New friend"
+- waitForAnimationToEnd
 - takeScreenshot: ${MODE}-03a-menu
 - tapOn:
     id: "quick-newFriend"

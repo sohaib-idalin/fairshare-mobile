@@ -166,7 +166,7 @@ export default function GroupDetail() {
           />
         }
       />
-      <Screen bottomSpace={32} testID="group-screen">
+      <Screen bottomSpace={32} stickyHeaderIndices={[1]} testID="group-screen">
         <View
           className="mb-4 gap-4 rounded-xl border border-primary/15 bg-primary-soft/25 p-5"
           accessibilityLabel={balanceSentence(net, "The group")}
@@ -215,38 +215,40 @@ export default function GroupDetail() {
           </View>
         </View>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          className="-mx-5 mb-4"
-          contentContainerClassName="gap-1 px-5"
-          accessibilityRole="tablist"
-        >
-          {TABS.map((t) => {
-            const on = t.value === tab;
-            return (
-              <Pressable
-                key={t.value}
-                onPress={() => setTab(t.value)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                testID={`group-tab-${t.value}`}
-                className={cn(
-                  "min-h-[40px] justify-center rounded-full px-4",
-                  on ? "bg-fg" : "bg-transparent",
-                )}
-              >
-                <Text
-                  variant="label"
-                  weight={on ? "semibold" : "medium"}
-                  className={on ? "text-bg" : "text-muted-fg"}
+        {/* The tabs stay at the top while a long tab scrolls. */}
+        <View className="-mx-4 mb-2 bg-bg py-2">
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerClassName="gap-1 px-4"
+            accessibilityRole="tablist"
+          >
+            {TABS.map((t) => {
+              const on = t.value === tab;
+              return (
+                <Pressable
+                  key={t.value}
+                  onPress={() => setTab(t.value)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: on }}
+                  testID={`group-tab-${t.value}`}
+                  className={cn(
+                    "min-h-[40px] justify-center rounded-full px-4",
+                    on ? "bg-fg" : "bg-transparent",
+                  )}
                 >
-                  {t.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+                  <Text
+                    variant="label"
+                    weight={on ? "semibold" : "medium"}
+                    className={on ? "text-bg" : "text-muted-fg"}
+                  >
+                    {t.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </View>
 
         {tab === "expenses" ? (
           <ExpensesTab

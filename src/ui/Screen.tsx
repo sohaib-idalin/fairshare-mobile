@@ -13,6 +13,7 @@ export function Screen({
   bottomSpace = 104,
   onRefresh,
   refreshing = false,
+  stickyHeaderIndices,
   testID,
 }: {
   children: ReactNode;
@@ -20,6 +21,8 @@ export function Screen({
   bottomSpace?: number;
   onRefresh?: () => void;
   refreshing?: boolean;
+  /** Children (by position) that stay at the top while the rest scrolls, like a tab bar. */
+  stickyHeaderIndices?: number[];
   testID?: string;
 }) {
   const { c } = useTheme();
@@ -27,13 +30,15 @@ export function Screen({
     <ScrollView
       testID={testID}
       className="flex-1 bg-bg"
-      contentContainerStyle={{ paddingBottom: bottomSpace }}
+      contentContainerStyle={{ paddingBottom: bottomSpace, ...(stickyHeaderIndices ? { paddingHorizontal: 16 } : {}) }}
       keyboardShouldPersistTaps="handled"
+      {...(stickyHeaderIndices ? { stickyHeaderIndices } : {})}
       {...(onRefresh
         ? { refreshControl: <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[c('primary')]} progressBackgroundColor={c('surface')} /> }
         : {})}
     >
-      <View className={cn('px-4', className)}>{children}</View>
+      {/* Sticky headers have to be direct children of the scroll view. */}
+      {stickyHeaderIndices ? children : <View className={cn('px-4', className)}>{children}</View>}
     </ScrollView>
   );
 }

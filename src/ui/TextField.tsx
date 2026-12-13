@@ -1,4 +1,4 @@
-import { forwardRef, useState, type ComponentRef } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ComponentRef } from 'react';
 import { TextInput, View, type TextInputProps } from 'react-native';
 import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import { Text } from './Text';
@@ -14,11 +14,24 @@ export interface TextFieldProps extends TextInputProps {
   inSheet?: boolean;
 }
 
+/** How long a sheet takes to slide up; focusing sooner leaves it under the keyboard. */
+const SHEET_FOCUS_DELAY = 450;
+
 /** A labelled text box in the web app's tinted style; the outline turns primary on focus. */
-export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldProps>(function TextField({ label, hint, error, className, inSheet, onFocus, onBlur, ...props }, ref) {
+export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldProps>(function TextField({ label, hint, error, className, inSheet, autoFocus, onFocus, onBlur, ...props }, ref) {
   const Input = (inSheet ? BottomSheetTextInput : TextInput) as typeof TextInput;
   const { c } = useTheme();
   const [focused, setFocused] = useState(false);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  useImperativeHandle(ref, () => input.current as ComponentRef<typeof TextInput>);
+  // In a sheet the keyboard has to wait until the sheet is up; otherwise the
+  // sheet measures itself under the keyboard and its content stays hidden.
+  const delayFocus = !!(inSheet && autoFocus);
+  useEffect(() => {
+    if (!delayFocus) return;
+    const t = setTimeout(() => input.current?.focus(), SHEET_FOCUS_DELAY);
+    return () => clearTimeout(t);
+  }, [delayFocus]);
   return (
     <View className={className ?? ''}>
       {label ? (
@@ -27,7 +40,8 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldPro
         </Text>
       ) : null}
       <Input
-        ref={ref}
+        ref={input}
+        autoFocus={autoFocus && !inSheet}
         accessibilityLabel={label}
         placeholderTextColor={c('muted-fg', 0.8)}
         selectionColor={c('primary')}

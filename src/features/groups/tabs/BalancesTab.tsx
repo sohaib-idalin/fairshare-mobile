@@ -96,11 +96,16 @@ export function BalancesTab({
         <SectionHeader
           title={pairwise ? "Who owes whom" : "Fewest payments to settle"}
         />
-        <Switch
-          value={pairwise}
-          onChange={setPairwise}
-          label="Show every pair, not simplified"
-        />
+        <View className="flex-row items-center justify-between gap-3">
+          <Text variant="caption" tone="muted" className="flex-1">
+            Show every pair instead of the fewest payments
+          </Text>
+          <Switch
+            value={pairwise}
+            onChange={setPairwise}
+            label="Show every pair instead of the fewest payments"
+          />
+        </View>
         {plan.length === 0 ? (
           <View className="flex-row items-center gap-3 rounded-lg bg-credit/10 px-4 py-4">
             <Icon icon={CheckCheck} size={20} tone="credit" />

@@ -40,6 +40,8 @@ export const Sheet = forwardRef<
     <BottomSheetModal
       ref={inner}
       enableDynamicSizing
+      // A tall form stops below the status bar instead of running under it.
+      topInset={insets.top}
       onChange={onChange}
       backdropComponent={backdrop}
       onDismiss={() => {
