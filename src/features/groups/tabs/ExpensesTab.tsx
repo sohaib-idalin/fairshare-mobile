@@ -139,6 +139,7 @@ export function ExpensesTab({
             variant="secondary"
             size="sm"
             label="Clear filters"
+            className="self-center"
             onPress={() => onFilters(EMPTY_FILTERS)}
             testID="filters-clear-empty"
           />

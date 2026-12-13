@@ -215,7 +215,7 @@ export default function Groups() {
                   <Text tone="muted" className="text-center">
                     {filtered ? `No groups match “${filter === 'owesMe' ? "You're owed" : 'You owe'}”.` : 'No groups to show.'}
                   </Text>
-                  {filtered ? <Button label="Show all groups" variant="secondary" size="sm" onPress={() => setFilter('all')} /> : null}
+                  {filtered ? <Button label="Show all groups" variant="secondary" size="sm" className="self-center" onPress={() => setFilter('all')} /> : null}
                 </View>
               ) : null}
             </View>

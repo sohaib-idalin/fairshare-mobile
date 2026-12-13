@@ -19,7 +19,61 @@ fi
 adb logcat -c
 
 failed=0
+# "motion" turns Android's animations on and records the screen while the
+# flows in .maestro/motion/ run, then turns the video into contact sheets
+# (motion-<flow>-sheet-NN.png, 4 frames a second) printed like screenshots.
+motion() {
+  adb shell settings put global window_animation_scale 1
+  adb shell settings put global transition_animation_scale 1
+  adb shell settings put global animator_duration_scale 1
+  adb shell cmd uimode night no
+  adb shell settings put system font_scale 1.0
+  sleep 8
+  dir="$OUT/motion"
+  mkdir -p "$dir"
+  for flow in "$FLOWS"/motion/*.yaml; do
+    [ -f "$flow" ] || continue
+    name=$(basename "$flow" .yaml)
+    cp "$flow" "$dir/"
+    adb shell rm -f /sdcard/rec.mp4
+    adb shell screenrecord --size 540x1200 --bit-rate 3000000 --time-limit 180 /sdcard/rec.mp4 &
+    rec=$!
+    sleep 1
+    if (cd "$dir" && maestro test --test-output-dir "$dir/debug-$name" "$dir/$name.yaml" > "$OUT/motion-$name.log" 2>&1); then
+      echo "::notice title=motion $name::passed"
+    else
+      failed=1
+      echo "::error title=motion $name::failed: $(grep -E 'FAILED|not found|is false' "$OUT/motion-$name.log" | head -n 3 | tr '\n' ' ' | cut -c1-500)"
+    fi
+    cat "$OUT/motion-$name.log"
+    adb shell pkill -INT screenrecord || true
+    wait "$rec" 2>/dev/null || true
+    sleep 3
+    adb pull /sdcard/rec.mp4 "$OUT/motion-$name.mp4" > /dev/null 2>&1 || { echo "::warning title=motion $name::no recording"; continue; }
+    frames="$OUT/frames-$name"
+    mkdir -p "$frames"
+    ffmpeg -loglevel error -i "$OUT/motion-$name.mp4" -vf "fps=4,scale=270:-2" "$frames/f%04d.png"
+    n=$(ls "$frames" | wc -l)
+    echo "motion $name: $n frames"
+    # 24 frames a sheet, each labelled with its time in seconds.
+    i=0
+    for f in "$frames"/f*.png; do
+      t=$(awk -v k="$i" 'BEGIN{printf "%.2f", k/4}')
+      convert "$f" -gravity north -background white -splice 0x18 -pointsize 14 -annotate +0+2 "${t}s" "$f"
+      i=$((i+1))
+    done
+    ls "$frames"/f*.png | split -l 24 - "$frames/list-"
+    k=0
+    for l in "$frames"/list-*; do
+      k=$((k+1))
+      montage $(cat "$l") -tile 6x4 -geometry +2+2 "$OUT/motion-$name-sheet-$(printf %02d $k).png"
+    done
+    rm -rf "$frames" "$OUT/motion-$name.mp4"
+  done
+}
+
 for MODE in ${MODES:-light dark}; do
+  if [ "$MODE" = motion ]; then motion; continue; fi
   if [ "$MODE" = dark ]; then adb shell cmd uimode night yes; else adb shell cmd uimode night no; fi
   if [ "$MODE" = large ]; then adb shell settings put system font_scale 1.3; else adb shell settings put system font_scale 1.0; fi
   # Switching night mode restarts the UI, which can drop Maestro's driver.
@@ -58,7 +112,7 @@ done
 
 # Maestro saves takeScreenshot pictures inside each flow's output folder.
 # Keep the ones the flows named (<mode>-...); its own debug pictures stay out.
-find "$OUT" -mindepth 2 -type f \( -name 'light-*.png' -o -name 'dark-*.png' -o -name 'large-*.png' \) | while read -r f; do
+find "$OUT" -mindepth 2 -type f \( -name 'light-*.png' -o -name 'dark-*.png' -o -name 'large-*.png' -o -name 'motion-*.png' \) | while read -r f; do
   mv "$f" "$OUT/"
 done
 echo "Collected $(find "$OUT" -maxdepth 1 -name '*.png' | wc -l) screenshots"

@@ -1,0 +1,80 @@
+# Settings with Android animations on, while the screen is recorded: quick tab
+# switches, theme, accent, density, a new category (keyboard in a sheet),
+# search, and a sub-page and back. Used to see layout glitches that only show
+# when the page-in animation and the keyboard really run.
+appId: com.sohaibidalin.fairshare
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Overall balance"
+    timeout: 30000
+- tapOn:
+    id: "tab-settings"
+- takeScreenshot: motion-10a-open
+- tapOn:
+    id: "tab-index"
+- tapOn:
+    id: "tab-settings"
+- tapOn:
+    id: "tab-friends"
+- tapOn:
+    id: "tab-settings"
+- takeScreenshot: motion-10b-switched
+- tapOn: "Dark"
+- takeScreenshot: motion-10c-dark
+- tapOn: "Light"
+- tapOn: "System"
+- tapOn:
+    id: "accent-violet"
+- takeScreenshot: motion-10d-violet
+- tapOn:
+    id: "accent-indigo"
+- tapOn: "Compact"
+- tapOn: "Comfortable"
+- takeScreenshot: motion-10e-after-toggles
+- scrollUntilVisible:
+    element:
+      id: "category-new"
+    direction: DOWN
+- takeScreenshot: motion-10f-before-sheet
+- tapOn:
+    id: "category-new"
+- extendedWaitUntil:
+    visible:
+      id: "category-name"
+    timeout: 5000
+- inputText: "Motion"
+- tapOn:
+    id: "category-save"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: motion-10g-after-sheet
+- tapOn:
+    id: "tab-groups"
+- tapOn:
+    id: "tab-settings"
+- takeScreenshot: motion-10h-back-from-groups
+- scrollUntilVisible:
+    element:
+      id: "settings-rates"
+    direction: UP
+- tapOn:
+    id: "settings-rates"
+- extendedWaitUntil:
+    visible:
+      id: "rates-screen"
+    timeout: 5000
+- back
+- takeScreenshot: motion-10i-back-from-rates
+- scrollUntilVisible:
+    element:
+      id: "settings-search"
+    direction: UP
+- tapOn:
+    id: "settings-search"
+- inputText: "theme"
+- tapOn: "Clear search"
+- hideKeyboard
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: motion-10j-after-search

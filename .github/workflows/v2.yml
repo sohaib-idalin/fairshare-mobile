@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       modes:
-        description: Modes to run the flows in (light, dark, large)
+        description: Modes to run the flows in (light, dark, large; motion records Settings with animations on)
         default: light dark
       release:
         description: Also build the signed phone APK (arm64 and armv7) and keep it as an artifact
@@ -74,6 +74,7 @@ jobs:
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           command -v convert || sudo apt-get install -y -qq imagemagick > /dev/null
+          command -v ffmpeg || sudo apt-get install -y -qq ffmpeg > /dev/null
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
