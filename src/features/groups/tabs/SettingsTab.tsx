@@ -117,7 +117,8 @@ export function SettingsTab({
       <View className="gap-2">
         <SectionHeader title={`Members · ${members.length}`} />
         <Text variant="caption" tone="muted" className="px-1">
-          Default shares are used when you split an expense by shares.
+          Default shares are used when you split an expense by shares. Use 0
+          to leave someone out by default.
         </Text>
         <View className="overflow-hidden rounded-lg border border-border/60 bg-surface">
           {members.map((m, i) => {
@@ -146,7 +147,8 @@ export function SettingsTab({
                     variant="secondary"
                     onPress={() =>
                       void updateMember(m.id, {
-                        defaultWeight: Math.max(1, w - 1),
+                        // 0 leaves them out of share splits by default, as in the web app.
+                        defaultWeight: Math.max(0, w - 1),
                       })
                     }
                   />

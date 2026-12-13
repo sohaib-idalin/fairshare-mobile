@@ -27,18 +27,55 @@ appId: com.sohaibidalin.fairshare
 - takeScreenshot: ${MODE}-05d-stats
 - scroll
 - takeScreenshot: ${MODE}-05e-stats-more
-# With large text the Settings tab sits past the screen's edge, so swipe the tabs.
-- swipe:
-    from:
-      id: "group-tab-balances"
-    direction: LEFT
 - tapOn:
     id: "group-tab-settings"
 - takeScreenshot: ${MODE}-05f-settings
-- swipe:
-    from:
-      id: "group-tab-settings"
-    direction: RIGHT
+# Group settings: a share can go down to 0, and the group can be renamed.
+- scrollUntilVisible:
+    element: "One share less for Sara"
+    direction: DOWN
+    centerElement: true
+- tapOn: "One share less for Sara"
+- assertVisible: "0"
+- tapOn: "One share more for Sara"
+- scrollUntilVisible:
+    element:
+      id: "group-edit"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "group-edit"
+- extendedWaitUntil:
+    visible: "Edit group"
+    timeout: 5000
+- tapOn:
+    id: "group-name"
+- eraseText: 30
+- inputText: "Marrakech Riad"
+- hideKeyboard
+- takeScreenshot: ${MODE}-05f2-edit-group
+- tapOn:
+    id: "group-save"
+- extendedWaitUntil:
+    visible: "Marrakech Riad"
+    timeout: 5000
+- assertNotVisible: "Edit group"
+# Put the name back for the steps that follow.
+- tapOn:
+    id: "group-edit"
+- extendedWaitUntil:
+    visible: "Edit group"
+    timeout: 5000
+- tapOn:
+    id: "group-name"
+- eraseText: 30
+- inputText: "Marrakech Trip"
+- hideKeyboard
+- tapOn:
+    id: "group-save"
+- extendedWaitUntil:
+    notVisible: "Edit group"
+    timeout: 5000
 - tapOn:
     id: "group-tab-expenses"
 - tapOn:

@@ -1,7 +1,16 @@
 import { useMemo, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { HandCoins, Pin, PinOff, Receipt } from "lucide-react-native";
+import {
+  ChartPie,
+  HandCoins,
+  History,
+  Pin,
+  PinOff,
+  Receipt,
+  Scale,
+  Settings2,
+} from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import { TopBar } from "@/ui/TopBar";
 import { Screen } from "@/ui/Screen";
@@ -10,9 +19,8 @@ import { AvatarStack } from "@/ui/Avatar";
 import { Button, IconButton } from "@/ui/Button";
 import { BalanceLines, balanceSentence } from "@/ui/Money";
 import { Badge } from "@/ui/Controls";
-import { Pressable } from "@/ui/Pressable";
+import { SectionTabs, type SectionTab } from "@/ui/SectionTabs";
 import { useToast } from "@/ui/Toast";
-import { cn } from "@/ui/cn";
 import { useAppData, useLiveRead } from "@/data/useData";
 import { db } from "@/data/db";
 import { groupExpenses, groupMembers, yourGroupNet } from "@/data/select";
@@ -39,12 +47,12 @@ import { SettingsTab } from "@/features/groups/tabs/SettingsTab";
 import type { Expense } from "@/domain/types";
 
 type Tab = "expenses" | "balances" | "stats" | "activity" | "settings";
-const TABS: { value: Tab; label: string }[] = [
-  { value: "expenses", label: "Expenses" },
-  { value: "balances", label: "Balances" },
-  { value: "stats", label: "Stats" },
-  { value: "activity", label: "Activity" },
-  { value: "settings", label: "Settings" },
+const TABS: SectionTab<Tab>[] = [
+  { value: "expenses", label: "Expenses", icon: Receipt },
+  { value: "balances", label: "Balances", icon: Scale },
+  { value: "stats", label: "Stats", icon: ChartPie },
+  { value: "activity", label: "Activity", icon: History },
+  { value: "settings", label: "Settings", icon: Settings2 },
 ];
 
 type Open =
@@ -217,37 +225,12 @@ export default function GroupDetail() {
 
         {/* The tabs stay at the top while a long tab scrolls. */}
         <View className="-mx-4 mb-2 bg-bg py-2">
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerClassName="gap-1 px-4"
-            accessibilityRole="tablist"
-          >
-            {TABS.map((t) => {
-              const on = t.value === tab;
-              return (
-                <Pressable
-                  key={t.value}
-                  onPress={() => setTab(t.value)}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: on }}
-                  testID={`group-tab-${t.value}`}
-                  className={cn(
-                    "min-h-[40px] justify-center rounded-full px-4",
-                    on ? "bg-fg" : "bg-transparent",
-                  )}
-                >
-                  <Text
-                    variant="label"
-                    weight={on ? "semibold" : "medium"}
-                    className={on ? "text-bg" : "text-muted-fg"}
-                  >
-                    {t.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
+          <SectionTabs
+            items={TABS}
+            value={tab}
+            onChange={setTab}
+            testIDPrefix="group-tab"
+          />
         </View>
 
         {tab === "expenses" ? (
