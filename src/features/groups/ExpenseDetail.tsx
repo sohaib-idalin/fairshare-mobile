@@ -11,6 +11,7 @@ import { Icon } from "@/ui/Icon";
 import { Badge } from "@/ui/Controls";
 import { ReceiptsField } from "@/ui/ReceiptsField";
 import { EditHistory } from "@/ui/EditHistory";
+import { ExpenseComments } from "@/features/cloud/ExpenseComments";
 import { useToast } from "@/ui/Toast";
 import { categoryIcon } from "@/ui/categoryIcons";
 import { addExpense, deleteExpense, restoreExpense } from "@/data/repos";
@@ -219,6 +220,7 @@ export function ExpenseDetail({
         ) : null}
 
         <ReceiptsField value={receipts} readOnly />
+        {e.tier === "shared" ? <ExpenseComments expenseId={e.id} /> : null}
         <EditHistory entityType="expense" entityId={e.id} />
 
         <View className="flex-row gap-2">
