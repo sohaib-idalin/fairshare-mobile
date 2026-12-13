@@ -20,7 +20,7 @@ appId: com.sohaibidalin.fairshare
     id: "accent-indigo"
 # Leave and come back: the page should look the same as the first time.
 - tapOn:
-    id: "tab-home"
+    id: "tab-index"
 - tapOn:
     id: "tab-settings"
 - extendedWaitUntil:

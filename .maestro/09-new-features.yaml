@@ -1,0 +1,61 @@
+# The features added on Dec 13: compact lists, diagnostics, and the privacy
+# page (signed out it explains what leaves the phone and lists no links).
+appId: com.sohaibidalin.fairshare
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Overall balance"
+    timeout: 30000
+- tapOn:
+    id: "tab-settings"
+- extendedWaitUntil:
+    visible:
+      id: "settings-screen"
+    timeout: 5000
+- scrollUntilVisible:
+    element: "Compact"
+    direction: DOWN
+- tapOn: "Compact"
+- tapOn:
+    id: "tab-friends"
+- takeScreenshot: ${MODE}-09a-compact-friends
+- tapOn:
+    id: "tab-groups"
+- takeScreenshot: ${MODE}-09b-compact-groups
+- tapOn:
+    id: "tab-settings"
+- extendedWaitUntil:
+    visible:
+      id: "settings-screen"
+    timeout: 5000
+- scrollUntilVisible:
+    element: "Comfortable"
+    direction: DOWN
+- tapOn: "Comfortable"
+- scrollUntilVisible:
+    element:
+      id: "settings-diagnostics"
+    direction: DOWN
+    centerElement: true
+- takeScreenshot: ${MODE}-09c-about
+- tapOn:
+    id: "settings-diagnostics"
+- extendedWaitUntil:
+    visible:
+      id: "diag-db"
+    timeout: 10000
+- takeScreenshot: ${MODE}-09d-diagnostics
+- back
+- scrollUntilVisible:
+    element:
+      id: "settings-privacy"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "settings-privacy"
+- extendedWaitUntil:
+    visible:
+      id: "privacy-screen"
+    timeout: 5000
+- takeScreenshot: ${MODE}-09e-privacy
+- back
