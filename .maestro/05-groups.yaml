@@ -105,8 +105,9 @@ appId: com.sohaibidalin.fairshare
 - takeScreenshot: ${MODE}-05f2-edit-group
 - tapOn:
     id: "group-save"
+# The top bar shows the emoji and the name together.
 - extendedWaitUntil:
-    visible: "Marrakech Riad"
+    visible: ".*Marrakech Riad"
     timeout: 5000
 - assertNotVisible: "Edit group"
 # Put the name back for the steps that follow.

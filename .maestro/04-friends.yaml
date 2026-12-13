@@ -45,7 +45,6 @@ appId: com.sohaibidalin.fairshare
     element:
       id: "txn-save"
     direction: DOWN
-    centerElement: true
 - takeScreenshot: ${MODE}-04d-add-form-bottom
 - tapOn:
     id: "txn-save"

@@ -41,7 +41,6 @@ appId: com.sohaibidalin.fairshare
 - scrollUntilVisible:
     element: "Nadia ${MODE}"
     direction: DOWN
-    centerElement: true
 - takeScreenshot: ${MODE}-03d-friend-added
 - tapOn:
     id: "quick-add"

@@ -50,7 +50,8 @@ export function TabBar({
             >
               {({ pressed }) => (
                 <>
-                  <View className={cn('h-8 w-14 items-center justify-center rounded-full', on ? 'bg-primary-soft' : pressed && 'bg-muted')}>
+                  {/* The radius is set directly: on Android the class alone left the pill square. */}
+                  <View className={cn('h-8 w-14 items-center justify-center', on ? 'bg-primary-soft' : pressed && 'bg-muted')} style={{ borderRadius: 16 }}>
                     <Icon icon={it.icon} size={22} tone={on ? 'primary' : 'muted-fg'} strokeWidth={on ? 2.4 : 2} />
                     {badge > 0 ? (
                       <View className="absolute -top-0.5 right-2.5 h-[18px] min-w-[18px] items-center justify-center rounded-full bg-debt px-1">
