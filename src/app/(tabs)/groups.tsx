@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -13,6 +13,7 @@ import { BalanceLines, NetTotal, balanceSentence } from '@/ui/Money';
 import { MenuSheet } from '@/ui/MenuSheet';
 import { SwipeRow } from '@/ui/SwipeRow';
 import { SelectionBar } from '@/ui/SelectionBar';
+import { useBackWhile } from '@/ui/useBackWhile';
 import { Collapsible } from '@/ui/Collapsible';
 import { ConfirmDialog } from '@/ui/Dialog';
 import { useToast } from '@/ui/Toast';
@@ -46,6 +47,8 @@ export default function Groups() {
   const [sort, setSort] = useListPref<Sort>('groups.sort', 'recent');
   const [filter, setFilter] = useListPref<Filter>('groups.filter', 'all');
   const [selected, setSelected] = useState<Set<string> | null>(null);
+  const endSelection = useCallback(() => setSelected(null), []);
+  useBackWhile(!!selected, endSelection);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const sortSheet = useRef<BottomSheetModal>(null);
 

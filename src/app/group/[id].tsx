@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { BackHandler, View } from "react-native";
+import { useCallback, useMemo, useState } from "react";
+import { View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import {
   ChartPie,
@@ -16,6 +16,7 @@ import {
 import * as Haptics from "expo-haptics";
 import { TopBar } from "@/ui/TopBar";
 import { SelectionBar } from "@/ui/SelectionBar";
+import { useBackWhile } from "@/ui/useBackWhile";
 import { ConfirmDialog } from "@/ui/Dialog";
 import { Screen } from "@/ui/Screen";
 import { Text } from "@/ui/Text";
@@ -85,14 +86,8 @@ export default function GroupDetail() {
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   // Back leaves selection before it leaves the page.
-  useEffect(() => {
-    if (!selected) return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      setSelected(null);
-      return true;
-    });
-    return () => sub.remove();
-  }, [selected]);
+  const endSelection = useCallback(() => setSelected(null), []);
+  useBackWhile(!!selected, endSelection);
   const [open, setOpen] = useState<Open>(
     expenseParam ? { kind: "detail", id: expenseParam } : null,
   );
