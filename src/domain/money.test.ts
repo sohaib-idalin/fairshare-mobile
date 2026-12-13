@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   parseAmount, toDecimalString, convert, money, formatMoney, add, subtract,
-  formatMinor, isAmountInRange, clampToSafeMinor, MAX_MINOR,
+  formatMinor, isAmountInRange, clampToSafeMinor, MAX_MINOR, roundToWhole,
 } from './money';
 
 describe('money parsing & formatting', () => {
@@ -97,5 +97,15 @@ describe('currency conversion (Money_Specification example E)', () => {
     // $10.00 at 150 JPY/USD → ¥1500
     const out = convert(money(1000, 'USD'), 'JPY', '150');
     expect(out.minor).toBe(1500);
+  });
+});
+
+describe('round balances', () => {
+  it('rounds to whole units and formats without decimals', () => {
+    expect(roundToWhole(1260, 'EUR')).toBe(1300);
+    expect(roundToWhole(-1249, 'EUR')).toBe(-1200);
+    expect(roundToWhole(500, 'JPY')).toBe(500);
+    expect(formatMinor(1260, 'EUR', 'en-US', { whole: true })).toBe('€13');
+    expect(formatMinor(1260, 'EUR', 'en-US')).toBe('€12.60');
   });
 });

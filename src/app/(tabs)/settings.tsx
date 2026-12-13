@@ -11,6 +11,7 @@ import {
   Cloud,
   Coins,
   Download,
+  Hash,
   HelpCircle,
   Languages,
   MessageSquare,
@@ -19,7 +20,6 @@ import {
   Scale,
   ShieldCheck,
   Sparkles,
-  Tag,
   Trash2,
   TrendingUp,
   Upload,
@@ -54,9 +54,9 @@ import { useAppData, useLiveRead } from '@/data/useData';
 import { trashCount } from '@/data/select';
 import { db } from '@/data/db';
 import { clearFriends, clearGroups, importBundle, seedDemo } from '@/data/dataio';
+import { NewCategorySheet } from '@/features/settings/NewCategorySheet';
 import { addCustomCategory, deleteCustomCategory } from '@/data/extras';
 import { resetApp } from '@/data/reset';
-import { MAX_CATEGORY_LABEL, allCategories } from '@/domain/categories';
 
 const VERSION = Constants.expoConfig?.version ?? '2.0.0';
 
@@ -132,6 +132,9 @@ export default function SettingsTab() {
             <CurrencySelect value={s.defaultCurrency} onChange={(defaultCurrency) => s.set({ defaultCurrency })} testID="settings-currency" />
           </Row>
           <NumberFormatRow />
+          <Row icon={Hash} label="Round balances" hint="Show balances in whole units, without cents">
+            <Switch value={s.roundBalances} onChange={(roundBalances) => s.set({ roundBalances })} label="Round balances" />
+          </Row>
           <Row icon={CalendarDays} label="Week starts on" stack>
             <Segmented<'1' | '0' | '6'>
               value={String(s.weekStart) as '1' | '0' | '6'}
@@ -452,50 +455,6 @@ function CustomCategories() {
         }}
       />
     </>
-  );
-}
-
-function NewCategorySheet({ onClose, onSave }: { onClose: () => void; onSave: (label: string) => Promise<void> }) {
-  const sheet = useRef<BottomSheetModal>(null);
-  const [label, setLabel] = useState('');
-  useEffect(() => {
-    sheet.current?.present();
-  }, []);
-  const trimmed = label.trim();
-  const taken = allCategories().some((c) => c.label.toLowerCase() === trimmed.toLowerCase());
-  const error = trimmed && taken ? 'A category with this name exists' : undefined;
-  return (
-    <Sheet ref={sheet} title="New category" onDismiss={onClose}>
-      <View className="gap-4 pb-2">
-        <TextField
-          inSheet
-          autoFocus
-          label="Name"
-          value={label}
-          onChangeText={setLabel}
-          maxLength={MAX_CATEGORY_LABEL}
-          error={error}
-          hint="It shows in the category list on every expense and payment."
-          testID="category-name"
-        />
-        <View className="flex-row items-center gap-2 rounded-md bg-muted/60 px-3 py-2.5">
-          <Icon icon={Tag} size={16} tone="muted-fg" />
-          <Text variant="caption" tone="muted" className="flex-1">
-            Built-in categories can&apos;t be removed, so they aren&apos;t listed here.
-          </Text>
-        </View>
-        <Button
-          label="Add category"
-          block
-          disabled={!trimmed || taken}
-          testID="category-save"
-          onPress={async () => {
-            await onSave(trimmed);
-            sheet.current?.dismiss();
-          }}
-        />
-      </View>
-    </Sheet>
   );
 }
 

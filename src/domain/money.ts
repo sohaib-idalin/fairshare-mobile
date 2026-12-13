@@ -118,10 +118,10 @@ export function formatMinor(
   minor: number,
   currency: string,
   locale: string = navigatorLocale(),
-  opts: { signDisplay?: 'auto' | 'always' | 'never' | 'exceptZero' } = {},
+  opts: { signDisplay?: 'auto' | 'always' | 'never' | 'exceptZero'; whole?: boolean } = {},
 ): string {
-  const exp = currencyExponent(currency);
-  const value = minor / Math.pow(10, exp);
+  const exp = opts.whole ? 0 : currencyExponent(currency);
+  const value = opts.whole ? roundToWhole(minor, currency) / Math.pow(10, currencyExponent(currency)) : minor / Math.pow(10, exp);
   if (!Number.isFinite(value)) return '—';
   try {
     return new Intl.NumberFormat(locale, {
@@ -136,6 +136,12 @@ export function formatMinor(
     const meta = getCurrency(currency);
     return `${value.toFixed(exp)} ${meta.code}`;
   }
+}
+
+/** Round minor units to the nearest whole unit, e.g. 12.60 → 13.00, for "Round balances". */
+export function roundToWhole(minor: number, currency: string): number {
+  const factor = Math.pow(10, currencyExponent(currency));
+  return Math.round(minor / factor) * factor;
 }
 
 /** Format Money for display via Intl.NumberFormat with the correct currency. */

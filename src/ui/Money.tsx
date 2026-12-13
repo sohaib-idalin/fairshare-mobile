@@ -1,5 +1,6 @@
 import { View } from 'react-native';
-import { formatMinor, resolveLocale } from '@/domain/money';
+import { formatMinor, resolveLocale, roundToWhole } from '@/domain/money';
+import { useSettings } from '@/features/settings/store';
 import { convertMapTo } from '@/domain/rates';
 import { getCurrency } from '@/domain/currency';
 import { Text, type TextProps, type TextTone } from './Text';
@@ -17,9 +18,11 @@ export function Money({
   tone = 'plain',
   showPlus,
   color = 'fg',
+  round = false,
   ...text
-}: { minor: number; currency: string; tone?: MoneyTone; showPlus?: boolean; color?: TextTone } & Omit<TextProps, 'tone' | 'children'>) {
-  const abs = formatMinor(Math.abs(minor), currency, undefined, { signDisplay: 'never' });
+}: { minor: number; currency: string; tone?: MoneyTone; showPlus?: boolean; color?: TextTone; round?: boolean } & Omit<TextProps, 'tone' | 'children'>) {
+  if (round) minor = roundToWhole(minor, currency);
+  const abs = formatMinor(Math.abs(minor), currency, undefined, { signDisplay: 'never', whole: round });
   const prefix = tone === 'signed' && minor < 0 ? '−' : tone === 'signed' && minor > 0 && showPlus ? '+' : '';
   const t: TextTone = tone !== 'signed' ? color : minor > 0 ? 'credit' : minor < 0 ? 'debt' : 'muted';
   return (
@@ -42,6 +45,7 @@ export function BalanceLines({
   variant?: TextProps['variant'];
   align?: 'left' | 'right';
 }) {
+  const round = useSettings((st) => st.roundBalances);
   const entries = Object.entries(map).filter(([, v]) => v !== 0);
   if (entries.length === 0)
     return (
@@ -52,7 +56,7 @@ export function BalanceLines({
   return (
     <View className={align === 'right' ? 'items-end' : 'items-start'}>
       {entries.map(([cur, v]) => (
-        <Money key={cur} minor={v} currency={cur} tone="signed" variant={variant ?? 'title'} />
+        <Money key={cur} minor={v} currency={cur} tone="signed" round={round} variant={variant ?? 'title'} />
       ))}
     </View>
   );
@@ -80,6 +84,7 @@ export function NetTotal({
   emptyLabel?: string;
   align?: 'left' | 'right';
 }) {
+  const round = useSettings((st) => st.roundBalances);
   const entries = Object.entries(map).filter(([, v]) => v !== 0);
   const items = align === 'right' ? 'items-end' : 'items-start';
   if (entries.length === 0)
@@ -100,11 +105,11 @@ export function NetTotal({
             ≈
           </Text>
         ) : null}
-        <Money minor={total} currency={defaultCurrency} tone="signed" variant={variant} />
+        <Money minor={total} currency={defaultCurrency} tone="signed" round={round} variant={variant} />
       </View>
       <View className={`flex-row flex-wrap gap-x-2 ${align === 'right' ? 'justify-end' : ''}`}>
         {entries.map(([cur, v]) => (
-          <Money key={cur} minor={v} currency={cur} tone="signed" showPlus variant="caption" />
+          <Money key={cur} minor={v} currency={cur} tone="signed" showPlus round={round} variant="caption" />
         ))}
       </View>
     </View>

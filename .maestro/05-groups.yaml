@@ -19,6 +19,31 @@ appId: com.sohaibidalin.fairshare
       id: "group-screen"
     timeout: 5000
 - takeScreenshot: ${MODE}-05b-group
+# Filters: open the panel, keep only expenses with a receipt, then take the
+# filter off with the chip under the search.
+- tapOn:
+    id: "group-filters"
+- extendedWaitUntil:
+    visible:
+      id: "filter-receipt"
+    timeout: 5000
+- takeScreenshot: ${MODE}-05b2-filters
+- tapOn:
+    id: "filter-receipt"
+- tapOn:
+    id: "filters-done"
+- extendedWaitUntil:
+    visible:
+      id: "filter-chip-receipt"
+    timeout: 5000
+- assertVisible: "Filters 1"
+- takeScreenshot: ${MODE}-05b3-filtered
+- tapOn:
+    id: "filter-chip-receipt"
+- extendedWaitUntil:
+    notVisible:
+      id: "filter-chip-receipt"
+    timeout: 5000
 - tapOn:
     id: "group-tab-balances"
 - takeScreenshot: ${MODE}-05c-balances

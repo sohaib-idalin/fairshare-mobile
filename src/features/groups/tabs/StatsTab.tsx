@@ -1,5 +1,8 @@
 import { View } from "react-native";
-import { BarChart3 } from "lucide-react-native";
+import { BarChart3, FileText } from "lucide-react-native";
+import { Button } from "@/ui/Button";
+import { useToast } from "@/ui/Toast";
+import { groupStatementHtml, shareStatement } from "@/lib/statement";
 import { Text } from "@/ui/Text";
 import { Money } from "@/ui/Money";
 import { Donut, Bars } from "@/ui/Charts";
@@ -11,16 +14,64 @@ import { formatMinor } from "@/domain/money";
 import { humaneDate } from "@/lib/dates";
 import { format, parseISO } from "date-fns";
 import type { Expense, Group, GroupMember } from "@/domain/types";
+import { ExpenseFilters } from "../ExpenseFilters";
+import { anyFilter, applyExpenseFilters, type ExpenseFilterState } from "../filters";
 
-/** What the group spent, on what, by whom, in the group's own currency. */
+/** The filter bar over the group's stats; the same filters as the expense list. */
 export function StatsTab({
   group,
   members,
   expenses,
+  withReceipts,
+  filters,
+  onFilters,
 }: {
   group: Group;
   members: GroupMember[];
   expenses: Expense[];
+  withReceipts: Set<string>;
+  filters: ExpenseFilterState;
+  onFilters: (f: ExpenseFilterState) => void;
+}) {
+  const toast = useToast();
+  const nameOf = (id: string) => members.find((m) => m.id === id)?.displayName;
+  const scoped = applyExpenseFilters(expenses, filters, withReceipts, nameOf);
+  const categoriesInUse = [...new Set(expenses.map((e) => e.category).filter((c): c is string => !!c))];
+  return (
+    <View className="gap-4">
+      {expenses.length > 0 ? (
+        <ExpenseFilters value={filters} onChange={onFilters} members={members} categoriesInUse={categoriesInUse} />
+      ) : null}
+      <StatsBody group={group} members={members} expenses={scoped} filtered={anyFilter(filters)} />
+      {expenses.length > 0 ? (
+        <Button
+          variant="secondary"
+          icon={FileText}
+          label="Share statement (PDF)"
+          block
+          testID="group-statement"
+          onPress={() =>
+            void shareStatement(groupStatementHtml(group, members, expenses), `${group.name} statement`).catch(() =>
+              toast("The statement couldn't be made."),
+            )
+          }
+        />
+      ) : null}
+    </View>
+  );
+}
+
+/** What the group spent, on what, by whom, in the group's own currency. */
+function StatsBody({
+  group,
+  members,
+  expenses,
+  filtered,
+}: {
+  group: Group;
+  members: GroupMember[];
+  expenses: Expense[];
+  filtered: boolean;
 }) {
   const { c } = useTheme();
   const cur = group.currency;
@@ -35,8 +86,8 @@ export function StatsTab({
     return (
       <EmptyState
         icon={BarChart3}
-        title="Nothing to chart yet"
-        body={`Stats count expenses in ${cur}. Add one and it shows here.`}
+        title={filtered ? "No matching expenses" : "Nothing to chart yet"}
+        body={filtered ? "Nothing matches those filters." : `Stats count expenses in ${cur}. Add one and it shows here.`}
       />
     );
   }

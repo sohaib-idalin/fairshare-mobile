@@ -1,18 +1,25 @@
-import { useMemo, useRef } from 'react';
+import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { ChevronDown } from 'lucide-react-native';
+import { ChevronDown, Plus } from 'lucide-react-native';
 import { allCategories, getCategory } from '@/domain/categories';
 import { Pressable } from './Pressable';
 import { Text } from './Text';
 import { Icon } from './Icon';
 import { PickerSheet } from './PickerSheet';
 import { categoryIcon } from './categoryIcons';
+import { Button } from './Button';
+import { useToast } from './Toast';
+import { addCustomCategory } from '@/data/extras';
+import { NewCategorySheet } from '@/features/settings/NewCategorySheet';
 
 /** A field for the category, opening a list with each category's icon. */
 export function CategorySelect({ value, onChange, allowClear, label = 'Category' }: { value: string; onChange: (key: string) => void; allowClear?: boolean; label?: string }) {
   const sheet = useRef<BottomSheetModal>(null);
-  const items = useMemo(() => {
+  const [adding, setAdding] = useState(false);
+  const toast = useToast();
+  // Rebuilt each render, so a category added from here shows straight away.
+  const items = (() => {
     const list = allCategories().map((c) => ({
       value: c.key,
       label: c.label,
@@ -23,7 +30,7 @@ export function CategorySelect({ value, onChange, allowClear, label = 'Category'
       ),
     }));
     return allowClear ? [{ value: '', label: 'No category' }, ...list] : list;
-  }, [allowClear]);
+  })();
   const cat = value ? getCategory(value) : null;
   return (
     <View>
@@ -53,7 +60,30 @@ export function CategorySelect({ value, onChange, allowClear, label = 'Category'
           onChange(k);
           sheet.current?.dismiss();
         }}
+        footer={
+          <Button
+            variant="tonal"
+            icon={Plus}
+            label="New category"
+            block
+            testID="category-new"
+            onPress={() => {
+              sheet.current?.dismiss();
+              setAdding(true);
+            }}
+          />
+        }
       />
+      {adding ? (
+        <NewCategorySheet
+          onClose={() => setAdding(false)}
+          onSave={async (name) => {
+            const cat = await addCustomCategory(name);
+            onChange(cat.key);
+            toast(`Added ${cat.label}`);
+          }}
+        />
+      ) : null}
     </View>
   );
 }

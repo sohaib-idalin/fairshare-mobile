@@ -41,6 +41,7 @@ import {
 import { GroupForm } from "@/features/groups/GroupForm";
 import { ExpensesTab } from "@/features/groups/tabs/ExpensesTab";
 import { BalancesTab } from "@/features/groups/tabs/BalancesTab";
+import { EMPTY_FILTERS, type ExpenseFilterState } from "@/features/groups/filters";
 import { StatsTab } from "@/features/groups/tabs/StatsTab";
 import { ActivityTab } from "@/features/groups/tabs/ActivityTab";
 import { SettingsTab } from "@/features/groups/tabs/SettingsTab";
@@ -71,6 +72,7 @@ export default function GroupDetail() {
   const toast = useToast();
   const haptics = useSettings((s) => s.haptics);
   const [tab, setTab] = useState<Tab>("expenses");
+  const [filters, setFilters] = useState<ExpenseFilterState>(EMPTY_FILTERS);
   const [open, setOpen] = useState<Open>(
     expenseParam ? { kind: "detail", id: expenseParam } : null,
   );
@@ -239,6 +241,8 @@ export default function GroupDetail() {
             members={members}
             youId={you?.id ?? ""}
             withReceipts={withReceipts}
+            filters={filters}
+            onFilters={setFilters}
             onOpen={(e) => setOpen({ kind: "detail", id: e.id })}
             onEdit={(e) => setOpen({ kind: "expense", editing: e })}
             onDelete={(e) => void removeExpense(e)}
@@ -253,7 +257,14 @@ export default function GroupDetail() {
             onManual={() => setOpen({ kind: "settle" })}
           />
         ) : tab === "stats" ? (
-          <StatsTab group={group} members={members} expenses={expenses} />
+          <StatsTab
+            group={group}
+            members={members}
+            expenses={expenses}
+            withReceipts={withReceipts}
+            filters={filters}
+            onFilters={setFilters}
+          />
         ) : tab === "activity" ? (
           <ActivityTab groupId={group.id} />
         ) : (

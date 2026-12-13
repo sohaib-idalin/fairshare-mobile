@@ -15,12 +15,13 @@ import { Money } from "@/ui/Money";
 import { Icon } from "@/ui/Icon";
 import { SwipeRow } from "@/ui/SwipeRow";
 import { Pressable } from "@/ui/Pressable";
-import { SearchField } from "@/ui/SearchField";
 import { categoryIcon } from "@/ui/categoryIcons";
 import { cn } from "@/ui/cn";
 import { getCategory } from "@/domain/categories";
 import { dayLabel } from "@/lib/dates";
 import type { Expense, GroupMember } from "@/domain/types";
+import { ExpenseFilters } from "../ExpenseFilters";
+import { applyExpenseFilters, EMPTY_FILTERS, type ExpenseFilterState } from "../filters";
 
 /** The group's expenses by day, newest first. Tap to open, swipe right to edit, left to delete. */
 export function ExpensesTab({
@@ -28,6 +29,8 @@ export function ExpensesTab({
   members,
   youId,
   withReceipts,
+  filters,
+  onFilters,
   onOpen,
   onEdit,
   onDelete,
@@ -37,13 +40,14 @@ export function ExpensesTab({
   members: GroupMember[];
   youId: string;
   withReceipts: Set<string>;
+  filters: ExpenseFilterState;
+  onFilters: (f: ExpenseFilterState) => void;
   onOpen: (e: Expense) => void;
   onEdit: (e: Expense) => void;
   onDelete: (e: Expense) => void;
   onAdd: () => void;
 }) {
   const [limit, setLimit] = useState(60);
-  const [query, setQuery] = useState("");
   const nameOf = (id: string) => members.find((m) => m.id === id)?.displayName;
 
   if (expenses.length === 0) {
@@ -63,20 +67,8 @@ export function ExpensesTab({
     );
   }
 
-  const q = query.trim().toLowerCase();
-  const filtered = q
-    ? expenses.filter((e) =>
-        [
-          e.title,
-          e.note,
-          getCategory(e.category).label,
-          ...e.payers.map((p) => nameOf(p.memberId)),
-          ...e.splits.map((s) => nameOf(s.memberId)),
-        ]
-          .filter(Boolean)
-          .some((s) => s!.toLowerCase().includes(q)),
-      )
-    : expenses;
+  const filtered = applyExpenseFilters(expenses, filters, withReceipts, nameOf);
+  const categoriesInUse = [...new Set(expenses.map((e) => e.category).filter((c): c is string => !!c))];
 
   const days: { day: string; items: Expense[] }[] = [];
   for (const e of filtered.slice(0, limit)) {
@@ -88,18 +80,17 @@ export function ExpensesTab({
 
   return (
     <View className="gap-4">
-      {expenses.length > 8 ? (
-        <SearchField
-          value={query}
-          onChange={setQuery}
-          placeholder="Search this group"
-          testID="group-expense-query"
-        />
+      {expenses.length > 0 ? (
+        <ExpenseFilters value={filters} onChange={onFilters} members={members} categoriesInUse={categoriesInUse} />
       ) : null}
       {filtered.length === 0 ? (
-        <Text tone="muted" className="py-8 text-center">
-          Nothing in this group matches “{query}”.
-        </Text>
+        <View className="items-center gap-3 py-8">
+          <Text weight="semibold">No matching expenses</Text>
+          <Text tone="muted" className="text-center">
+            Nothing in this group matches those filters.
+          </Text>
+          <Button variant="secondary" size="sm" label="Clear filters" onPress={() => onFilters(EMPTY_FILTERS)} testID="filters-clear-empty" />
+        </View>
       ) : null}
       {days.map((g) => (
         <View key={g.day}>
