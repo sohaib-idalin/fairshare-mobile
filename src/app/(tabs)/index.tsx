@@ -145,7 +145,14 @@ export default function Home() {
               <View className="h-9 w-9 items-center justify-center rounded-full bg-primary-soft">
                 <Icon icon={a.icon} size={18} tone="primary" />
               </View>
-              <Text variant="caption" weight="medium" numberOfLines={1}>
+              {/* With large system text, "Transaction" shrinks to fit rather than being cut. */}
+              <Text
+                variant="caption"
+                weight="medium"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+              >
                 {a.label}
               </Text>
             </Pressable>
