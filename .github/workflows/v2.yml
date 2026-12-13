@@ -8,6 +8,14 @@ on:
   push:
     branches: [v2]
   workflow_dispatch:
+    inputs:
+      modes:
+        description: Modes to run the flows in (light, dark, large)
+        default: light dark
+      release:
+        description: Also build the signed phone APK (arm64 and armv7) and keep it as an artifact
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -38,6 +46,7 @@ jobs:
     env:
       EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
       EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      MODES: ${{ inputs.modes || 'light dark' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -85,3 +94,53 @@ jobs:
       - name: Print the screenshots
         if: always()
         run: bash .github/scripts/print-screens.sh "$RUNNER_TEMP/screens"
+
+  release:
+    # The APK for real phones. Signed with the same key as main's builds
+    # (secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD, alias
+    # "fairshare"), kept for 30 days as the run's FairShare-v2-apk artifact.
+    needs: check
+    if: github.event_name == 'workflow_dispatch' && inputs.release
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KEYSTORE_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - name: Build number
+        # Each run gets a higher versionCode, so a new APK installs over the old one.
+        run: node -e "const f='app.json',a=JSON.parse(require('fs').readFileSync(f,'utf8'));a.expo.android.versionCode=1000+Number(process.env.GITHUB_RUN_NUMBER);require('fs').writeFileSync(f,JSON.stringify(a,null,2))"
+      - run: npx expo prebuild --platform android --no-install
+      - name: Build the signed APK
+        working-directory: android
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "::error::The signing secrets are missing."; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.keystore" \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PW" \
+            -Pandroid.injected.signing.key.alias=fairshare \
+            -Pandroid.injected.signing.key.password="$KEYSTORE_PW"
+          rm -f "$RUNNER_TEMP/release.keystore"
+          VERSION=$(node -p "require('../app.json').expo.version")
+          mv app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/FairShare-$VERSION.apk"
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$RUNNER_TEMP/FairShare-$VERSION.apk" | head -n 3 || true
+          ls -l "$RUNNER_TEMP"/FairShare-*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FairShare-v2-apk
+          path: ${{ runner.temp }}/FairShare-*.apk
+          retention-days: 30

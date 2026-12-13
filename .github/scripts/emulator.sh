@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Installs the APK on the running emulator and runs every Maestro flow in
-# .maestro/ in order, once in light mode and once in dark mode. Screenshots land
-# in $OUT as <mode>-<name>.png. Results show as annotations on the run.
+# .maestro/ in order, once for each mode in $MODES (default "light dark"; "large"
+# is light mode with Android's text size at 130%). Screenshots land in $OUT as
+# <mode>-<name>.png. Results show as annotations on the run.
 set -u
 APK="$1"
 OUT="$2"
@@ -18,8 +19,9 @@ fi
 adb logcat -c
 
 failed=0
-for MODE in light dark; do
+for MODE in ${MODES:-light dark}; do
   if [ "$MODE" = dark ]; then adb shell cmd uimode night yes; else adb shell cmd uimode night no; fi
+  if [ "$MODE" = large ]; then adb shell settings put system font_scale 1.3; else adb shell settings put system font_scale 1.0; fi
   sleep 2
   # Each mode gets its own copy of the flows with ${MODE} filled in, so the
   # screenshot names and typed text don't depend on Maestro's variables.
@@ -48,12 +50,12 @@ done
 
 # Maestro saves takeScreenshot pictures inside each flow's output folder.
 # Keep the ones the flows named (<mode>-...); its own debug pictures stay out.
-find "$OUT" -mindepth 2 -type f \( -name 'light-*.png' -o -name 'dark-*.png' \) | while read -r f; do
+find "$OUT" -mindepth 2 -type f \( -name 'light-*.png' -o -name 'dark-*.png' -o -name 'large-*.png' \) | while read -r f; do
   mv "$f" "$OUT/"
 done
 echo "Collected $(find "$OUT" -maxdepth 1 -name '*.png' | wc -l) screenshots"
 find "$OUT" -mindepth 2 -name '*.png' | head -n 5
-rm -rf "$OUT"/light/debug-* "$OUT"/dark/debug-*
+rm -rf "$OUT"/*/debug-*
 
 adb logcat -d -b crash > "$OUT/crash.txt" 2>&1
 if grep -qE "FATAL EXCEPTION|Fatal signal|backtrace:" "$OUT/crash.txt"; then
