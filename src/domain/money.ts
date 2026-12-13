@@ -124,18 +124,42 @@ export function formatMinor(
   const value = opts.whole ? roundToWhole(minor, currency) / Math.pow(10, currencyExponent(currency)) : minor / Math.pow(10, exp);
   if (!Number.isFinite(value)) return '—';
   try {
-    return new Intl.NumberFormat(locale, {
+    const out = new Intl.NumberFormat(locale, {
       style: 'currency',
       currency,
       minimumFractionDigits: exp,
       maximumFractionDigits: exp,
       signDisplay: opts.signDisplay ?? 'auto',
     }).format(value);
+    // Android's JavaScript engine (Hermes) can return the number without any
+    // currency mark. Add it back the way a browser shows it, so "650.00" never
+    // stands alone and two currencies are never confused.
+    return hasCurrencyMark(out) ? out : withCurrencyMark(out, currency, locale);
   } catch {
     // Unknown ISO code → fall back to a symbol-less format.
     const meta = getCurrency(currency);
     return `${value.toFixed(exp)} ${meta.code}`;
   }
+}
+
+/** Anything besides digits, separators, spaces and signs counts as a currency mark. */
+export function hasCurrencyMark(formatted: string): boolean {
+  return /[^\d\s.,'’\u00a0\u202f+\-−]/.test(formatted);
+}
+
+/** Browser-style marks for the common currencies; others show their ISO code. */
+const MARKS: Record<string, string> = { USD: '$', EUR: '€', GBP: '£', JPY: '¥', INR: '₹', ILS: '₪', KRW: '₩', VND: '₫', NGN: '₦', PHP: '₱' };
+/** Languages that write the currency after the amount ("650,00 €"). */
+const AFTER = new Set(['fr', 'de', 'es', 'it', 'pt', 'nl', 'ru', 'pl', 'sv', 'nb', 'no', 'da', 'fi', 'cs', 'sk', 'hu', 'ro', 'bg', 'el', 'uk', 'hr', 'sl', 'lt', 'lv', 'et', 'ca', 'ar']);
+
+function withCurrencyMark(num: string, currency: string, locale: string): string {
+  const mark = MARKS[currency] ?? currency;
+  const lang = locale.toLowerCase().split(/[-_]/)[0] ?? 'en';
+  const m = /^([+\-−]?)(.*)$/.exec(num.trim());
+  const sign = m?.[1] ?? '';
+  const digits = m?.[2] ?? num;
+  if (AFTER.has(lang)) return `${sign}${digits}\u00a0${mark}`;
+  return mark.length === 1 ? `${sign}${mark}${digits}` : `${sign}${mark}\u00a0${digits}`;
 }
 
 /** Round minor units to the nearest whole unit, e.g. 12.60 → 13.00, for "Round balances". */

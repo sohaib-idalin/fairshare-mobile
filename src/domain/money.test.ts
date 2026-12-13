@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   parseAmount, toDecimalString, convert, money, formatMoney, add, subtract,
-  formatMinor, isAmountInRange, clampToSafeMinor, MAX_MINOR, roundToWhole,
+  formatMinor, isAmountInRange, clampToSafeMinor, MAX_MINOR, roundToWhole, hasCurrencyMark,
 } from './money';
 
 describe('money parsing & formatting', () => {
@@ -107,5 +107,33 @@ describe('round balances', () => {
     expect(roundToWhole(500, 'JPY')).toBe(500);
     expect(formatMinor(1260, 'EUR', 'en-US', { whole: true })).toBe('€13');
     expect(formatMinor(1260, 'EUR', 'en-US')).toBe('€12.60');
+  });
+});
+
+describe('currency mark fallback (Android)', () => {
+  it('spots a missing mark', () => {
+    expect(hasCurrencyMark('650.00')).toBe(false);
+    expect(hasCurrencyMark('−1,250.00')).toBe(false);
+    expect(hasCurrencyMark('$650.00')).toBe(true);
+    expect(hasCurrencyMark('MAD 650.00')).toBe(true);
+  });
+  it('adds the mark the way a browser shows it', () => {
+    const realIntl = globalThis.Intl;
+    const real = realIntl.NumberFormat;
+    // Pretend to be Hermes: format without any currency mark.
+    (globalThis as { Intl: typeof Intl }).Intl = {
+      ...realIntl,
+      NumberFormat: function (loc: string, o: Intl.NumberFormatOptions) {
+        return new real(loc, { ...o, style: 'decimal' });
+      } as unknown as typeof Intl.NumberFormat,
+    };
+    try {
+      expect(formatMinor(65000, 'USD', 'en-US')).toBe('$650.00');
+      expect(formatMinor(65000, 'MAD', 'en-US')).toBe('MAD 650.00');
+      expect(formatMinor(-1250, 'EUR', 'en-US')).toBe('-€12.50');
+      expect(formatMinor(65000, 'EUR', 'fr-FR')).toMatch(/^650,00\s€$/);
+    } finally {
+      (globalThis as { Intl: typeof Intl }).Intl = realIntl;
+    }
   });
 });
