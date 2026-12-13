@@ -17,12 +17,14 @@ appId: com.sohaibidalin.fairshare
 - tapOn:
     id: "home-search"
 - extendedWaitUntil:
-    id: "search-input"
+    visible:
+      id: "search-input"
     timeout: 5000
 - takeScreenshot: ${MODE}-06c-search-empty
 - inputText: "kar"
 - extendedWaitUntil:
-    id: "search-friend-Karim"
+    visible:
+      id: "search-friend-Karim"
     timeout: 5000
 - hideKeyboard
 - takeScreenshot: ${MODE}-06d-search-results

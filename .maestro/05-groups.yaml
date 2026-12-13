@@ -15,7 +15,8 @@ appId: com.sohaibidalin.fairshare
 - tapOn:
     id: "group-row-Marrakech Trip"
 - extendedWaitUntil:
-    id: "group-screen"
+    visible:
+      id: "group-screen"
     timeout: 5000
 - takeScreenshot: ${MODE}-05b-group
 - tapOn:
@@ -34,7 +35,8 @@ appId: com.sohaibidalin.fairshare
 - tapOn:
     id: "group-add-expense"
 - extendedWaitUntil:
-    id: "expense-save"
+    visible:
+      id: "expense-save"
     timeout: 5000
 - takeScreenshot: ${MODE}-05g-expense-form
 - back
@@ -69,13 +71,15 @@ appId: com.sohaibidalin.fairshare
 - tapOn:
     id: "group-save"
 - extendedWaitUntil:
-    id: "group-screen"
+    visible:
+      id: "group-screen"
     timeout: 5000
 - takeScreenshot: ${MODE}-05j-new-group
 - tapOn:
     id: "group-add-expense"
 - extendedWaitUntil:
-    id: "expense-save"
+    visible:
+      id: "expense-save"
     timeout: 5000
 - tapOn:
     id: "key-9"

@@ -85,6 +85,9 @@ export const PickerSheet = forwardRef<
     <BottomSheetModal
       ref={inner}
       onChange={onChange}
+      // Opens over the form that asked for it, which stays put underneath,
+      // rather than closing that form and bringing it back afterwards.
+      stackBehavior="push"
       snapPoints={["88%"]}
       enableDynamicSizing={false}
       backdropComponent={backdrop}
@@ -139,6 +142,7 @@ export const PickerSheet = forwardRef<
               onPress={() => onPick(item.value)}
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
+              testID={`pick-${item.value}`}
               className="min-h-14 flex-row items-center gap-3 px-5 py-2"
             >
               {item.leading}

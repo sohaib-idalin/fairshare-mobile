@@ -36,16 +36,23 @@ for MODE in light dark; do
       msg=$(grep -E 'FAILED|❌|not found|is false|Error|Exception' "$log" | head -n 4 | tr '\n' ' ' | cut -c1-700)
       echo "::error title=$MODE $name::failed: $msg"
       adb exec-out screencap -p > "$OUT/$MODE-$name-FAILED.png"
+      # What was on screen, as test ids and text, to see why a step missed.
+      adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+      echo "----- screen at failure ($MODE $name) -----"
+      adb exec-out cat /sdcard/ui.xml | grep -oE '(resource-id|text|content-desc)="[^"]+"' | head -n 150 | tr '\n' ' '
+      echo
     fi
     cat "$log"
   done
 done
 
-# Screenshots can land beside the flow or in the working folder; keep only
-# the ones the flows took (Maestro's own debug pictures stay out).
-find "$OUT" -path '*/debug-*' -prune -o -name '*.png' -print | while read -r f; do
-  [ "$(dirname "$f")" = "$OUT" ] || mv "$f" "$OUT/"
+# Maestro saves takeScreenshot pictures inside each flow's output folder.
+# Keep the ones the flows named (<mode>-...); its own debug pictures stay out.
+find "$OUT" -mindepth 2 -type f \( -name 'light-*.png' -o -name 'dark-*.png' \) | while read -r f; do
+  mv "$f" "$OUT/"
 done
+echo "Collected $(find "$OUT" -maxdepth 1 -name '*.png' | wc -l) screenshots"
+find "$OUT" -mindepth 2 -name '*.png' | head -n 5
 rm -rf "$OUT"/light/debug-* "$OUT"/dark/debug-*
 
 adb logcat -d -b crash > "$OUT/crash.txt" 2>&1

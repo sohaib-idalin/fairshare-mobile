@@ -22,7 +22,11 @@ appId: com.sohaibidalin.fairshare
     visible: "Search currencies"
     timeout: 5000
 - takeScreenshot: ${MODE}-03c-currency
-- tapOn: "EUR"
+- tapOn:
+    id: "pick-EUR"
+- extendedWaitUntil:
+    notVisible: "Search currencies"
+    timeout: 5000
 - tapOn:
     id: "friend-save"
 - tapOn:

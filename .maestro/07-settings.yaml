@@ -8,7 +8,8 @@ appId: com.sohaibidalin.fairshare
 - tapOn:
     id: "tab-settings"
 - extendedWaitUntil:
-    id: "settings-screen"
+    visible:
+      id: "settings-screen"
     timeout: 5000
 - takeScreenshot: ${MODE}-07a-settings
 - scrollUntilVisible:
@@ -19,7 +20,8 @@ appId: com.sohaibidalin.fairshare
 - tapOn:
     id: "category-new"
 - extendedWaitUntil:
-    id: "category-name"
+    visible:
+      id: "category-name"
     timeout: 5000
 - inputText: "Pets ${MODE}"
 - takeScreenshot: ${MODE}-07c-new-category
@@ -36,7 +38,8 @@ appId: com.sohaibidalin.fairshare
 - tapOn:
     id: "settings-trash"
 - extendedWaitUntil:
-    id: "trash-screen"
+    visible:
+      id: "trash-screen"
     timeout: 5000
 - takeScreenshot: ${MODE}-07e-trash
 - back
@@ -47,7 +50,8 @@ appId: com.sohaibidalin.fairshare
 - tapOn:
     id: "settings-reset"
 - extendedWaitUntil:
-    id: "confirm-type"
+    visible:
+      id: "confirm-type"
     timeout: 5000
 - takeScreenshot: ${MODE}-07f-reset-check
 - tapOn: "Cancel"
@@ -58,7 +62,8 @@ appId: com.sohaibidalin.fairshare
 - tapOn:
     id: "settings-rates"
 - extendedWaitUntil:
-    id: "rates-screen"
+    visible:
+      id: "rates-screen"
     timeout: 5000
 - takeScreenshot: ${MODE}-07g-rates
 - back
