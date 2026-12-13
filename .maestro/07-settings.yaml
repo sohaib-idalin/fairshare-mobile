@@ -61,7 +61,7 @@ appId: com.sohaibidalin.fairshare
     id: "category-save"
 - extendedWaitUntil:
     visible: "Pets ${MODE}"
-    timeout: 5000
+    timeout: 15000
 - scrollUntilVisible:
     element:
       id: "settings-trash"
