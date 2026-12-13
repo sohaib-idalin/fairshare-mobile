@@ -34,6 +34,7 @@ appId: com.sohaibidalin.fairshare
     element:
       id: "settings-trash"
     direction: DOWN
+    centerElement: true
 - takeScreenshot: ${MODE}-07d-settings-data
 - tapOn:
     id: "settings-trash"

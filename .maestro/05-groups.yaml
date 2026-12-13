@@ -77,7 +77,7 @@ appId: com.sohaibidalin.fairshare
 - tapOn:
     id: "group-add-expense"
 - extendedWaitUntil:
-    visible: "Add to Marrakech Trip"
+    visible: "Add to Rabat ${MODE}"
     timeout: 5000
 - tapOn:
     id: "key-9"
