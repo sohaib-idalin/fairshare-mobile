@@ -3,6 +3,7 @@ import type { BaseSQLiteDatabase, SQLiteColumn, SQLiteTable } from 'drizzle-orm/
 import * as schema from './schema';
 import { MIGRATIONS } from './migrations';
 import { notify, type TableName } from './changes';
+import type { OutboxEntry, SafetyExport } from '@/sync/types';
 import type {
   ActivityEntry,
   Attachment,
@@ -76,16 +77,33 @@ export class Table<T extends object> {
     const col = (this.table as unknown as Record<string, SQLiteColumn>)[field];
     if (!col) throw new Error(`No column ${field} on ${this.name}`);
     return {
-      equals: (value: string) => ({
-        toArray: async () => this.allSync(eq(col, value)),
-        allSync: () => this.allSync(eq(col, value)),
-        primaryKeys: async () => this.allSync(eq(col, value)).map((r) => this.keyOf(r)),
-        delete: async () => {
-          this.db.delete(this.table).where(eq(col, value)).run();
-          notify(this.name);
-        },
-      }),
+      equals: (value: string) => this.collection(eq(col, value)),
+      /** Rows whose column is any of `values` (none for an empty list). */
+      anyOf: (values: string[]) => this.collection(values.length ? inArray(col, values) : sql`0`),
     };
+  }
+  /** Reads and writes over the rows matching `cond`. */
+  private collection(cond: SQL) {
+    return {
+      toArray: async () => this.allSync(cond),
+      allSync: () => this.allSync(cond),
+      count: async () => this.allSync(cond).length,
+      primaryKeys: async () => this.allSync(cond).map((r) => this.keyOf(r)),
+      delete: async () => {
+        this.db.delete(this.table).where(cond).run();
+        notify(this.name);
+      },
+      modify: async (change: Partial<T> | ((row: T) => void)) => this.modifyRows(this.allSync(cond), change),
+    };
+  }
+  /** Changes each row, by a patch or by a function that edits the row in place. */
+  private async modifyRows(rows: T[], change: Partial<T> | ((row: T) => void)): Promise<void> {
+    for (const r of rows) {
+      const next = { ...r };
+      if (typeof change === 'function') change(next);
+      else Object.assign(next, change);
+      this.putSync(next);
+    }
   }
   /** Rows with `a` and `b` equal to the pair: `where('[a+b]').equals([x, y])`. */
   whereCompound(a: keyof T & string, b: keyof T & string) {
@@ -134,6 +152,7 @@ export class Table<T extends object> {
       count: async () => rows().length,
       primaryKeys: async () => rows().map((r) => this.keyOf(r)),
       delete: async () => this.bulkDelete(rows().map((r) => this.keyOf(r))),
+      modify: async (change: Partial<T> | ((row: T) => void)) => this.modifyRows(rows(), change),
     };
   }
   toCollection() {
@@ -183,7 +202,7 @@ export class Table<T extends object> {
     return r?.n ?? 0;
   }
   private keyOf(row: T): string {
-    const k = this.name === 'customCategories' || this.name === 'meta' ? 'key' : 'id';
+    const k = this.name === 'customCategories' || this.name === 'meta' || this.name === 'outbox' ? 'key' : 'id';
     return (row as Record<string, unknown>)[k] as string;
   }
 }
@@ -192,6 +211,7 @@ export class Table<T extends object> {
 const ALL_TABLES: TableName[] = [
   'friends', 'friendTransactions', 'groups', 'groupMembers', 'expenses', 'comments',
   'attachments', 'activity', 'customCategories', 'expenseTemplates', 'editHistory', 'meta',
+  'outbox', 'safetyExports',
 ];
 
 export class Store {
@@ -207,6 +227,8 @@ export class Store {
   readonly expenseTemplates: Table<ExpenseTemplate>;
   readonly editHistory: Table<EditHistoryEntry>;
   readonly meta: Table<{ key: string; value: unknown }>;
+  readonly outbox: Table<OutboxEntry>;
+  readonly safetyExports: Table<SafetyExport>;
   private txQueue: Promise<unknown> = Promise.resolve();
 
   constructor(readonly db: SqliteDb) {
@@ -223,6 +245,13 @@ export class Store {
     this.expenseTemplates = new Table(db, s.expenseTemplates, 'expenseTemplates', s.expenseTemplates.id);
     this.editHistory = new Table(db, s.editHistory, 'editHistory', s.editHistory.id);
     this.meta = new Table(db, s.meta, 'meta', s.meta.key);
+    this.outbox = new Table(db, s.outbox, 'outbox', s.outbox.key);
+    this.safetyExports = new Table(db, s.safetyExports, 'safetyExports', s.safetyExports.id);
+  }
+
+  /** A table by name, as the web app's `db.table(name)`. */
+  table(name: 'friends' | 'friendTransactions' | 'groups' | 'groupMembers' | 'expenses' | 'comments'): Table<object> {
+    return this[name] as unknown as Table<object>;
   }
 
   /**

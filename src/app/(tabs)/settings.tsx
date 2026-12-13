@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Share, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import Constants from 'expo-constants';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
@@ -8,6 +8,7 @@ import {
   Bell,
   CalendarDays,
   ChevronRight,
+  Cloud,
   Coins,
   Download,
   HelpCircle,
@@ -28,11 +29,10 @@ import {
 } from 'lucide-react-native';
 import { TopBar } from '@/ui/TopBar';
 import { Screen } from '@/ui/Screen';
-import { ListGroup } from '@/ui/Card';
 import { Text } from '@/ui/Text';
 import { Icon } from '@/ui/Icon';
 import { Pressable } from '@/ui/Pressable';
-import { Segmented, Switch, Badge } from '@/ui/Controls';
+import { Segmented, Switch } from '@/ui/Controls';
 import { Button } from '@/ui/Button';
 import { TextField } from '@/ui/TextField';
 import { CurrencySelect } from '@/ui/CurrencySelect';
@@ -46,6 +46,10 @@ import { categoryIcon } from '@/ui/categoryIcons';
 import { cn } from '@/ui/cn';
 import { ACCENTS, NUMBER_FORMATS, useSettings, type ThemePref } from '@/features/settings/store';
 import { pickBackup, shareBackup, type PickedBackup } from '@/features/settings/backup';
+import { NavRow, Row, Section } from '@/ui/SettingsRows';
+import { isCloudConfigured } from '@/cloud/config';
+import { useAuth } from '@/cloud/auth';
+import { useSync } from '@/sync/status';
 import { useAppData, useLiveRead } from '@/data/useData';
 import { trashCount } from '@/data/select';
 import { db } from '@/data/db';
@@ -103,15 +107,7 @@ export default function SettingsTab() {
     <View className="flex-1 bg-bg" testID="settings-screen">
       <TopBar large title="Settings" />
       <Screen className="px-5 pt-1">
-        <View className="flex-row items-start gap-3 rounded-lg bg-primary-soft/40 p-4">
-          <Icon icon={ShieldCheck} size={18} tone="primary" />
-          <View className="min-w-0 flex-1">
-            <Text weight="medium">Kept on this phone</Text>
-            <Text variant="caption" tone="muted" className="mt-0.5">
-              Everything is stored privately here, with no account. Export under Data is your backup.
-            </Text>
-          </View>
-        </View>
+        <AccountEntry />
 
         <Section title="Appearance">
           <Row icon={Palette} label="Theme" hint="System follows your phone" stack>
@@ -265,95 +261,6 @@ export default function SettingsTab() {
         <Button variant="secondary" size="sm" icon={Download} label="Export a backup first" onPress={doExport} />
       </ConfirmDialog>
     </View>
-  );
-}
-
-function Section({ title, danger, children }: { title: string; danger?: boolean; children: ReactNode }) {
-  return (
-    <View className="mt-7">
-      <Text variant="label" weight="semibold" tone={danger ? 'debt' : 'primary'} className="mb-2 px-1" accessibilityRole="header">
-        {title}
-      </Text>
-      <ListGroup>{children}</ListGroup>
-    </View>
-  );
-}
-
-/** A setting with its control on the right, or under the label with `stack`. */
-function Row({ icon, label, hint, stack, children }: { icon: LucideIcon; label: string; hint?: string; stack?: boolean; children: ReactNode }) {
-  const head = (
-    <View className="min-w-0 flex-1 flex-row items-center gap-3">
-      <Icon icon={icon} size={19} tone="muted-fg" />
-      <View className="min-w-0 flex-1">
-        <Text weight="medium">{label}</Text>
-        {hint ? (
-          <Text variant="caption" tone="muted" className="mt-0.5">
-            {hint}
-          </Text>
-        ) : null}
-      </View>
-    </View>
-  );
-  if (stack) {
-    return (
-      <View className="gap-3 px-4 py-3.5">
-        {head}
-        <View className="pl-8">{children}</View>
-      </View>
-    );
-  }
-  return (
-    <View className="min-h-16 flex-row items-center gap-3 px-4 py-3">
-      {head}
-      {children}
-    </View>
-  );
-}
-
-function NavRow({
-  icon,
-  label,
-  hint,
-  badge,
-  danger,
-  disabled,
-  busy,
-  onPress,
-  testID,
-}: {
-  icon: LucideIcon;
-  label: string;
-  hint?: string;
-  badge?: string | undefined;
-  danger?: boolean;
-  disabled?: boolean;
-  busy?: boolean;
-  onPress: () => void;
-  testID?: string;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled || busy}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      testID={testID}
-      className="min-h-16 flex-row items-center gap-3 px-4 py-3"
-    >
-      <Icon icon={icon} size={19} tone={danger ? 'debt' : 'muted-fg'} />
-      <View className="min-w-0 flex-1">
-        <Text weight="medium" tone={danger ? 'debt' : 'fg'}>
-          {busy ? `${label}…` : label}
-        </Text>
-        {hint ? (
-          <Text variant="caption" tone="muted" className="mt-0.5">
-            {hint}
-          </Text>
-        ) : null}
-      </View>
-      {badge ? <Badge label={badge} tone="muted" /> : null}
-      <Icon icon={ChevronRight} size={18} tone="muted-fg" />
-    </Pressable>
   );
 }
 
@@ -639,5 +546,50 @@ function ImportSheet({ picked, onMerge, onReplace, onClose }: { picked: PickedBa
         </View>
       </View>
     </Sheet>
+  );
+}
+
+/** The top of Settings: who is signed in, or that everything is kept on this phone. */
+function AccountEntry() {
+  const user = useAuth((st) => st.user);
+  const syncState = useSync((st) => st.state);
+  if (!isCloudConfigured()) {
+    return (
+      <View className="flex-row items-start gap-3 rounded-lg bg-primary-soft/40 p-4">
+        <Icon icon={ShieldCheck} size={18} tone="primary" />
+        <View className="min-w-0 flex-1">
+          <Text weight="medium">Kept on this phone</Text>
+          <Text variant="caption" tone="muted" className="mt-0.5">
+            Everything is stored privately here, with no account. Export under Data is your backup.
+          </Text>
+        </View>
+      </View>
+    );
+  }
+  return (
+    <Pressable
+      onPress={() => router.push('/account' as Href)}
+      accessibilityRole="button"
+      accessibilityLabel={user ? `Account, ${user.email}` : 'Sign in to sync'}
+      testID="settings-account"
+      className="flex-row items-center gap-3 rounded-lg bg-primary-soft/40 p-4"
+    >
+      <Icon icon={user ? Cloud : ShieldCheck} size={20} tone="primary" />
+      <View className="min-w-0 flex-1">
+        <Text weight="medium" numberOfLines={1}>
+          {user ? user.name || user.email : 'Kept on this phone'}
+        </Text>
+        <Text variant="caption" tone="muted" className="mt-0.5" numberOfLines={2}>
+          {user
+            ? syncState === 'error'
+              ? 'Some changes need attention'
+              : syncState === 'offline'
+                ? 'Offline. Changes sync later'
+                : 'Signed in. Account and sync'
+            : 'No account needed. Sign in with Google to sync and share'}
+        </Text>
+      </View>
+      <Icon icon={ChevronRight} size={18} tone="muted-fg" />
+    </Pressable>
   );
 }

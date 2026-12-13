@@ -25,5 +25,11 @@ export const MIGRATIONS: string[][] = [
     "CREATE INDEX `members_friend` ON `group_members` (`linked_friend_id`);",
     "CREATE TABLE `groups` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`name` text NOT NULL,\n\t`emoji` text,\n\t`color` text,\n\t`currency` text NOT NULL,\n\t`note` text,\n\t`archived` integer DEFAULT false NOT NULL,\n\t`pinned` integer DEFAULT false NOT NULL,\n\t`created_at` text NOT NULL,\n\t`updated_at` integer NOT NULL,\n\t`server_updated_at` integer,\n\t`deleted_at` text,\n\t`rev` integer DEFAULT 1 NOT NULL,\n\t`last_edited_by` text NOT NULL,\n\t`tier` text DEFAULT 'local' NOT NULL,\n\t`synced_updated_at` integer,\n\t`cloud_retired` integer\n);",
     "CREATE TABLE `meta` (\n\t`key` text PRIMARY KEY NOT NULL,\n\t`value` text\n);"
+  ],
+  [
+    "CREATE TABLE `outbox` (\n\t`key` text PRIMARY KEY NOT NULL,\n\t`entity` text NOT NULL,\n\t`id` text NOT NULL,\n\t`status` text NOT NULL,\n\t`attempts` integer NOT NULL,\n\t`code` text NOT NULL,\n\t`error` text NOT NULL,\n\t`next_attempt_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL\n);",
+    "CREATE INDEX `outbox_status` ON `outbox` (`status`);",
+    "CREATE TABLE `safety_exports` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`reason` text NOT NULL,\n\t`json` text NOT NULL\n);",
+    "CREATE INDEX `safety_created` ON `safety_exports` (`created_at`);"
   ]
 ];

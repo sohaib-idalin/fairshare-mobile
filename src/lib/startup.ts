@@ -8,6 +8,9 @@ import { setAttachmentFiles } from '@/data/attachments';
 import { setDeviceId, uuidv7 } from '@/domain/ids';
 import { registerCustomCategories } from '@/domain/categories';
 import { subscribe } from '@/data/changes';
+import { isCloudConfigured } from '@/cloud/config';
+import { initAuth, onAuthChange } from '@/cloud/auth';
+import { initSync } from '@/sync/controller';
 
 /**
  * Everything that must happen once, before the first screen reads data:
@@ -58,4 +61,12 @@ export function startApp(): void {
       if (f.exists) f.delete();
     },
   });
+
+  // Sign-in and sync. The cloud client loads only on a phone that has signed
+  // in before; a phone that never signs in never pays for it.
+  if (isCloudConfigured()) {
+    onAuthChange((user) => store.meta.putSync({ key: 'cloud.used', value: !!user }));
+    initSync();
+    if (store.meta.getSync('cloud.used')?.value === true) void initAuth();
+  }
 }

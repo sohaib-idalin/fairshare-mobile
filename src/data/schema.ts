@@ -1,6 +1,7 @@
 import { index, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import type { ExpensePayer, ExpenseSplit, RateSnapshot, EditChange, Tier } from '@/domain/types';
 import type { SplitMethod } from '@/domain/split';
+import type { Entity } from '@/sync/types';
 
 /**
  * The phone's database. One real table per kind of thing, with the same
@@ -193,3 +194,32 @@ export const meta = sqliteTable('meta', {
   key: text('key').primaryKey(),
   value: text('value', { mode: 'json' }).$type<unknown>(),
 });
+
+/** Rows whose last push failed (sync). The queue itself is the data; see sync/engine.ts. */
+export const outbox = sqliteTable(
+  'outbox',
+  {
+    key: text('key').primaryKey(),
+    entity: text('entity').$type<Entity>().notNull(),
+    id: text('id').notNull(),
+    status: text('status').$type<'retrying' | 'failed'>().notNull(),
+    attempts: integer('attempts').notNull(),
+    code: text('code').notNull(),
+    error: text('error').notNull(),
+    nextAttemptAt: integer('next_attempt_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [index('outbox_status').on(t.status)],
+);
+
+/** Copies of the data taken before a risky sync step (moving tiers, signing out). */
+export const safetyExports = sqliteTable(
+  'safety_exports',
+  {
+    id: text('id').primaryKey(),
+    createdAt: integer('created_at').notNull(),
+    reason: text('reason').notNull(),
+    json: text('json').notNull(),
+  },
+  (t) => [index('safety_created').on(t.createdAt)],
+);

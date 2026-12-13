@@ -1,0 +1,43 @@
+# Account and sharing, signed out: the account screen, the paste-a-link
+# screen is behind sign-in, and a friend's "on this phone only" card.
+appId: com.sohaibidalin.fairshare
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Overall balance"
+    timeout: 30000
+- tapOn:
+    id: "tab-settings"
+- extendedWaitUntil:
+    visible:
+      id: "settings-account"
+    timeout: 5000
+- tapOn:
+    id: "settings-account"
+- extendedWaitUntil:
+    visible:
+      id: "account-screen"
+    timeout: 5000
+- extendedWaitUntil:
+    visible:
+      id: "signin-google"
+    timeout: 15000
+- takeScreenshot: ${MODE}-08a-account
+- back
+- tapOn:
+    id: "tab-friends"
+- tapOn:
+    id: "friend-row-Karim"
+- scrollUntilVisible:
+    element:
+      id: "sharing-local"
+    direction: DOWN
+- takeScreenshot: ${MODE}-08b-friend-sharing
+- tapOn:
+    id: "sharing-sync"
+- extendedWaitUntil:
+    visible: "Sign in with Google"
+    timeout: 5000
+- takeScreenshot: ${MODE}-08c-sign-in-ask
+- tapOn: "Cancel"
+- back

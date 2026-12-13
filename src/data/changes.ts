@@ -15,7 +15,9 @@ export type TableName =
   | 'customCategories'
   | 'expenseTemplates'
   | 'editHistory'
-  | 'meta';
+  | 'meta'
+  | 'outbox'
+  | 'safetyExports';
 
 type Listener = (tables: Set<TableName>) => void;
 const listeners = new Set<Listener>();

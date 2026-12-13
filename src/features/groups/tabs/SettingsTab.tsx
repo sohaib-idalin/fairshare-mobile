@@ -20,6 +20,7 @@ import { Icon } from "@/ui/Icon";
 import { ConfirmDialog } from "@/ui/Dialog";
 import { useToast } from "@/ui/Toast";
 import { cn } from "@/ui/cn";
+import { GroupSharingCard } from "@/features/cloud/SharingCard";
 import { useAppData } from "@/data/useData";
 import {
   activeFriends,
@@ -112,6 +113,7 @@ export function SettingsTab({
 
   return (
     <View className="gap-6">
+      <GroupSharingCard group={group} members={members} />
       <View className="gap-2">
         <SectionHeader title={`Members · ${members.length}`} />
         <Text variant="caption" tone="muted" className="px-1">

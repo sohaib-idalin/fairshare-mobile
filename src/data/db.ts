@@ -11,3 +11,6 @@ export const db: Store = new Proxy({} as Store, {
     return typeof v === 'function' ? (v as (...a: unknown[]) => unknown).bind(s) : v;
   },
 });
+
+/** The web app's name for the database type, kept for ported code. */
+export type FairShareDB = Store;

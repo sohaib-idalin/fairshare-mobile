@@ -14,6 +14,7 @@ import { Chip, EmptyState } from '@/ui/Controls';
 import { Icon } from '@/ui/Icon';
 import { Money, BalanceLines, balanceSentence, compactSigned } from '@/ui/Money';
 import { MenuSheet } from '@/ui/MenuSheet';
+import { FriendSharingCard } from '@/features/cloud/SharingCard';
 import { SwipeRow } from '@/ui/SwipeRow';
 import { Pressable } from '@/ui/Pressable';
 import { ConfirmDialog } from '@/ui/Dialog';
@@ -157,6 +158,7 @@ export default function FriendDetail() {
         ) : (
           <Ledger txns={txns} running={running} withReceipts={withReceipts} onEdit={(t) => setOpen({ kind: 'txn', editing: t })} onDelete={(t) => void removeTxn(t)} />
         )}
+        <FriendSharingCard friend={friend} />
       </Screen>
 
       <MenuSheet
