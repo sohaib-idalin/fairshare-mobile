@@ -78,3 +78,35 @@ appId: com.sohaibidalin.fairshare
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: motion-10j-after-search
+# The same new-category step after jumping from a search result, as the
+# settings flow does when its new row ended up scrolled away.
+- tapOn:
+    id: "settings-search"
+- inputText: "cents"
+- extendedWaitUntil:
+    visible:
+      id: "settings-result-Round balances"
+    timeout: 5000
+- hideKeyboard
+- tapOn:
+    id: "settings-result-Round balances"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: motion-10k-jumped
+- scrollUntilVisible:
+    element:
+      id: "category-new"
+    direction: DOWN
+- takeScreenshot: motion-10l-before-sheet-2
+- tapOn:
+    id: "category-new"
+- extendedWaitUntil:
+    visible:
+      id: "category-name"
+    timeout: 5000
+- inputText: "Motion two"
+- tapOn:
+    id: "category-save"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: motion-10m-after-sheet-2

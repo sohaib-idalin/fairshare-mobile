@@ -31,6 +31,9 @@ motion() {
   sleep 8
   dir="$OUT/motion"
   mkdir -p "$dir"
+  # A fresh install opens on the welcome screen: set the app up first.
+  sed "s/\${MODE}/motion/g" "$FLOWS/01-start.yaml" > "$dir/01-start.yaml"
+  (cd "$dir" && maestro test "$dir/01-start.yaml" > "$OUT/motion-01-start.log" 2>&1) || { sleep 5; (cd "$dir" && maestro test "$dir/01-start.yaml" > "$OUT/motion-01-start.log" 2>&1); } || echo "::warning title=motion 01-start::setup failed"
   for flow in "$FLOWS"/motion/*.yaml; do
     [ -f "$flow" ] || continue
     name=$(basename "$flow" .yaml)
