@@ -2,6 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import {
   ArrowRight,
+  Check,
   Paperclip,
   Pencil,
   Receipt,
@@ -21,9 +22,16 @@ import { getCategory } from "@/domain/categories";
 import { dayLabel } from "@/lib/dates";
 import type { Expense, GroupMember } from "@/domain/types";
 import { ExpenseFilters } from "../ExpenseFilters";
-import { applyExpenseFilters, EMPTY_FILTERS, type ExpenseFilterState } from "../filters";
+import {
+  applyExpenseFilters,
+  EMPTY_FILTERS,
+  type ExpenseFilterState,
+} from "../filters";
 
-/** The group's expenses by day, newest first. Tap to open, swipe right to edit, left to delete. */
+/**
+ * The group's expenses by day, newest first. Tap to open, swipe right to edit, left to delete.
+ * Long press, or Select, picks several at once.
+ */
 export function ExpensesTab({
   expenses,
   members,
@@ -35,6 +43,8 @@ export function ExpensesTab({
   onEdit,
   onDelete,
   onAdd,
+  selected,
+  onSelect,
 }: {
   expenses: Expense[];
   members: GroupMember[];
@@ -46,6 +56,9 @@ export function ExpensesTab({
   onEdit: (e: Expense) => void;
   onDelete: (e: Expense) => void;
   onAdd: () => void;
+  /** The picked expense ids, or null when not selecting. */
+  selected: Set<string> | null;
+  onSelect: (next: Set<string> | null) => void;
 }) {
   const [limit, setLimit] = useState(60);
   const nameOf = (id: string) => members.find((m) => m.id === id)?.displayName;
@@ -68,7 +81,16 @@ export function ExpensesTab({
   }
 
   const filtered = applyExpenseFilters(expenses, filters, withReceipts, nameOf);
-  const categoriesInUse = [...new Set(expenses.map((e) => e.category).filter((c): c is string => !!c))];
+  const categoriesInUse = [
+    ...new Set(expenses.map((e) => e.category).filter((c): c is string => !!c)),
+  ];
+
+  const toggle = (id: string) => {
+    const next = new Set(selected ?? []);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    onSelect(next);
+  };
 
   const days: { day: string; items: Expense[] }[] = [];
   for (const e of filtered.slice(0, limit)) {
@@ -81,7 +103,29 @@ export function ExpensesTab({
   return (
     <View className="gap-4">
       {expenses.length > 0 ? (
-        <ExpenseFilters value={filters} onChange={onFilters} members={members} categoriesInUse={categoriesInUse} />
+        <ExpenseFilters
+          value={filters}
+          onChange={onFilters}
+          members={members}
+          categoriesInUse={categoriesInUse}
+        />
+      ) : null}
+      {filtered.length > 0 ? (
+        <View className="-mb-2 min-h-10 flex-row items-center justify-between px-1">
+          <Text variant="label" tone="muted" weight="normal">
+            {filtered.length} {filtered.length === 1 ? "expense" : "expenses"}
+          </Text>
+          <Pressable
+            onPress={() => onSelect(selected ? null : new Set())}
+            hitSlop={10}
+            accessibilityRole="button"
+            testID="group-select"
+          >
+            <Text variant="label" weight="semibold" tone="primary">
+              {selected ? "Done" : "Select"}
+            </Text>
+          </Pressable>
+        </View>
       ) : null}
       {filtered.length === 0 ? (
         <View className="items-center gap-3 py-8">
@@ -89,7 +133,13 @@ export function ExpensesTab({
           <Text tone="muted" className="text-center">
             Nothing in this group matches those filters.
           </Text>
-          <Button variant="secondary" size="sm" label="Clear filters" onPress={() => onFilters(EMPTY_FILTERS)} testID="filters-clear-empty" />
+          <Button
+            variant="secondary"
+            size="sm"
+            label="Clear filters"
+            onPress={() => onFilters(EMPTY_FILTERS)}
+            testID="filters-clear-empty"
+          />
         </View>
       ) : null}
       {days.map((g) => (
@@ -112,6 +162,7 @@ export function ExpensesTab({
               const transfer = e.type === "transfer";
               const income = e.type === "income";
               const label = e.title || getCategory(e.category).label;
+              const picked = !!selected?.has(e.id);
               const payerNames = e.payers
                 .map((p) => nameOf(p.memberId))
                 .filter((n): n is string => !!n);
@@ -128,27 +179,63 @@ export function ExpensesTab({
               return (
                 <SwipeRow
                   key={e.id}
-                  swipeRight={{
-                    icon: Pencil,
-                    label: "Edit",
-                    tone: "primary",
-                    onAction: () => onEdit(e),
-                  }}
-                  swipeLeft={{
-                    icon: Trash2,
-                    label: "Delete",
-                    tone: "debt",
-                    onAction: () => onDelete(e),
-                  }}
+                  {...(selected
+                    ? {}
+                    : {
+                        swipeRight: {
+                          icon: Pencil,
+                          label: "Edit",
+                          tone: "primary" as const,
+                          onAction: () => onEdit(e),
+                        },
+                        swipeLeft: {
+                          icon: Trash2,
+                          label: "Delete",
+                          tone: "debt" as const,
+                          onAction: () => onDelete(e),
+                        },
+                      })}
                 >
                   <Pressable
-                    onPress={() => onOpen(e)}
+                    onPress={() => (selected ? toggle(e.id) : onOpen(e))}
+                    onLongPress={() =>
+                      selected ? toggle(e.id) : onSelect(new Set([e.id]))
+                    }
                     dim={0.75}
                     accessibilityRole="button"
-                    accessibilityHint="Swipe right to edit, left to delete"
+                    accessibilityState={selected ? { selected: picked } : {}}
+                    accessibilityHint={
+                      selected
+                        ? "Tap to pick or unpick"
+                        : "Swipe right to edit, left to delete. Long press to select several"
+                    }
                     testID={`expense-${label}`}
-                    className="min-h-[72px] flex-row items-center gap-3 rounded-lg border border-border/60 bg-surface px-4 py-3"
+                    className={cn(
+                      "min-h-[72px] flex-row items-center gap-3 rounded-lg border bg-surface px-4 py-3",
+                      picked
+                        ? "border-primary bg-primary-soft/40"
+                        : "border-border/60",
+                    )}
                   >
+                    {selected ? (
+                      <View
+                        className={cn(
+                          "h-6 w-6 items-center justify-center rounded-full border-2",
+                          picked
+                            ? "border-primary bg-primary"
+                            : "border-border",
+                        )}
+                      >
+                        {picked ? (
+                          <Icon
+                            icon={Check}
+                            size={14}
+                            tone="primary-fg"
+                            strokeWidth={3}
+                          />
+                        ) : null}
+                      </View>
+                    ) : null}
                     <View
                       className={cn(
                         "h-10 w-10 items-center justify-center rounded-full",

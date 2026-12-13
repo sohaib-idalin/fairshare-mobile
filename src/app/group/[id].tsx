@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
-import { View } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import { BackHandler, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import {
   ChartPie,
+  CheckCheck,
   HandCoins,
   History,
   Pin,
@@ -10,9 +11,12 @@ import {
   Receipt,
   Scale,
   Settings2,
+  Trash2,
 } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import { TopBar } from "@/ui/TopBar";
+import { SelectionBar } from "@/ui/SelectionBar";
+import { ConfirmDialog } from "@/ui/Dialog";
 import { Screen } from "@/ui/Screen";
 import { Text } from "@/ui/Text";
 import { AvatarStack } from "@/ui/Avatar";
@@ -41,7 +45,11 @@ import {
 import { GroupForm } from "@/features/groups/GroupForm";
 import { ExpensesTab } from "@/features/groups/tabs/ExpensesTab";
 import { BalancesTab } from "@/features/groups/tabs/BalancesTab";
-import { EMPTY_FILTERS, type ExpenseFilterState } from "@/features/groups/filters";
+import {
+  applyExpenseFilters,
+  EMPTY_FILTERS,
+  type ExpenseFilterState,
+} from "@/features/groups/filters";
 import { StatsTab } from "@/features/groups/tabs/StatsTab";
 import { ActivityTab } from "@/features/groups/tabs/ActivityTab";
 import { SettingsTab } from "@/features/groups/tabs/SettingsTab";
@@ -73,6 +81,18 @@ export default function GroupDetail() {
   const haptics = useSettings((s) => s.haptics);
   const [tab, setTab] = useState<Tab>("expenses");
   const [filters, setFilters] = useState<ExpenseFilterState>(EMPTY_FILTERS);
+  const [selected, setSelected] = useState<Set<string> | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  // Back leaves selection before it leaves the page.
+  useEffect(() => {
+    if (!selected) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      setSelected(null);
+      return true;
+    });
+    return () => sub.remove();
+  }, [selected]);
   const [open, setOpen] = useState<Open>(
     expenseParam ? { kind: "detail", id: expenseParam } : null,
   );
@@ -134,6 +154,38 @@ export default function GroupDetail() {
     toast("Expense deleted", { undo: () => void restoreExpense(e.id) });
   };
 
+  const nameOf = (mid: string) =>
+    members.find((m) => m.id === mid)?.displayName;
+  const visibleIds = applyExpenseFilters(
+    expenses,
+    filters,
+    withReceipts,
+    nameOf,
+  ).map((e) => e.id);
+  const count = selected?.size ?? 0;
+
+  const bulkDelete = async () => {
+    setConfirmDelete(false);
+    const ids = [...(selected ?? [])];
+    for (const eid of ids) await deleteExpense(eid);
+    setSelected(null);
+    toast(
+      `Deleted ${ids.length} ${ids.length === 1 ? "expense" : "expenses"}`,
+      {
+        undo: () => {
+          void (async () => {
+            for (const eid of ids) await restoreExpense(eid);
+          })();
+        },
+      },
+    );
+  };
+
+  const changeTab = (t: Tab) => {
+    setSelected(null);
+    setTab(t);
+  };
+
   const settleAll = async (plan: SettleSeed[]) => {
     for (const p of plan) {
       await addExpense({
@@ -162,20 +214,44 @@ export default function GroupDetail() {
 
   return (
     <View className="flex-1 bg-bg">
-      <TopBar
-        back
-        title={`${group.emoji ? `${group.emoji} ` : ""}${group.name}`}
-        actions={
-          <IconButton
-            icon={group.pinned ? PinOff : Pin}
-            label={group.pinned ? "Unpin group" : "Pin group"}
-            onPress={() =>
-              void updateGroup(group.id, { pinned: !group.pinned })
-            }
-            testID="group-pin"
-          />
-        }
-      />
+      {selected ? (
+        <SelectionBar
+          count={count}
+          onCancel={() => setSelected(null)}
+          actions={
+            <>
+              <IconButton
+                icon={CheckCheck}
+                label="Select all"
+                onPress={() => setSelected(new Set(visibleIds))}
+                testID="group-select-all"
+              />
+              <IconButton
+                icon={Trash2}
+                label="Delete selected"
+                tone="debt"
+                onPress={() => count > 0 && setConfirmDelete(true)}
+                testID="group-delete-selected"
+              />
+            </>
+          }
+        />
+      ) : (
+        <TopBar
+          back
+          title={`${group.emoji ? `${group.emoji} ` : ""}${group.name}`}
+          actions={
+            <IconButton
+              icon={group.pinned ? PinOff : Pin}
+              label={group.pinned ? "Unpin group" : "Pin group"}
+              onPress={() =>
+                void updateGroup(group.id, { pinned: !group.pinned })
+              }
+              testID="group-pin"
+            />
+          }
+        />
+      )}
       <Screen bottomSpace={32} stickyHeaderIndices={[1]} testID="group-screen">
         <View
           className="mb-4 gap-4 rounded-xl border border-primary/15 bg-primary-soft/25 p-5"
@@ -219,7 +295,7 @@ export default function GroupDetail() {
               variant="secondary"
               className="flex-1"
               disabled={members.length < 2}
-              onPress={() => setTab("balances")}
+              onPress={() => changeTab("balances")}
               testID="group-settle"
             />
           </View>
@@ -230,7 +306,7 @@ export default function GroupDetail() {
           <SectionTabs
             items={TABS}
             value={tab}
-            onChange={setTab}
+            onChange={changeTab}
             testIDPrefix="group-tab"
           />
         </View>
@@ -247,6 +323,8 @@ export default function GroupDetail() {
             onEdit={(e) => setOpen({ kind: "expense", editing: e })}
             onDelete={(e) => void removeExpense(e)}
             onAdd={() => setOpen({ kind: "expense" })}
+            selected={selected}
+            onSelect={setSelected}
           />
         ) : tab === "balances" ? (
           <BalancesTab
@@ -305,6 +383,15 @@ export default function GroupDetail() {
       {open?.kind === "edit" ? (
         <GroupForm editing={group} onClose={() => setOpen(null)} />
       ) : null}
+      <ConfirmDialog
+        open={confirmDelete}
+        title={`Delete ${count} ${count === 1 ? "expense" : "expenses"}?`}
+        body="This moves them to Trash and changes the balances. You can undo right after, or restore them from Trash."
+        confirmLabel="Delete"
+        danger
+        onConfirm={() => void bulkDelete()}
+        onCancel={() => setConfirmDelete(false)}
+      />
     </View>
   );
 }

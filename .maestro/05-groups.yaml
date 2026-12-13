@@ -44,6 +44,30 @@ appId: com.sohaibidalin.fairshare
     notVisible:
       id: "filter-chip-receipt"
     timeout: 5000
+# Select several: pick all, delete them, then undo so the rest of the flow
+# still has the demo expenses.
+- tapOn:
+    id: "group-select"
+- assertVisible: "0 selected"
+- tapOn:
+    id: "group-select-all"
+- takeScreenshot: ${MODE}-05b4-selected
+- tapOn:
+    id: "group-delete-selected"
+- extendedWaitUntil:
+    visible:
+      id: "confirm-ok"
+    timeout: 5000
+- tapOn:
+    id: "confirm-ok"
+- extendedWaitUntil:
+    visible: "No expenses yet"
+    timeout: 5000
+- tapOn: "Undo"
+- extendedWaitUntil:
+    visible:
+      id: "group-select"
+    timeout: 5000
 - tapOn:
     id: "group-tab-balances"
 - takeScreenshot: ${MODE}-05c-balances
