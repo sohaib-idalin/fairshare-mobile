@@ -28,7 +28,7 @@ import { useAppData, type AppData } from "@/data/useData";
 import { allPeopleBalances, overallTotals } from "@/data/select";
 import { convertMapTo } from "@/domain/rates";
 import { getCategory } from "@/domain/categories";
-import { humaneDate, relativeTime } from "@/lib/dates";
+import { humaneDate, relativeTime, todayLong } from "@/lib/dates";
 import { useSettings } from "@/features/settings/store";
 import { useQuickAdd, type QuickAddFlow } from "@/features/quickadd/store";
 
@@ -56,7 +56,13 @@ const ACTIONS: {
 
 export default function Home() {
   const data = useAppData();
-  const { defaultCurrency, rates, displayName, showInsights, showNeedsAttention } = useSettings();
+  const {
+    defaultCurrency,
+    rates,
+    displayName,
+    showInsights,
+    showNeedsAttention,
+  } = useSettings();
   const quickAdd = useQuickAdd((s) => s.open);
   const totals = overallTotals(data);
   const conv = convertMapTo(totals.net, defaultCurrency, rates);
@@ -81,8 +87,8 @@ export default function Home() {
     <View className="flex-1 bg-bg">
       <TopBar
         large
-        title={displayName && displayName !== "You" ? displayName : "FairShare"}
-        subtitle={greeting()}
+        title={`${greeting()}, ${displayName || "You"}`}
+        subtitle={todayLong()}
         actions={
           <IconButton
             icon={Search}
@@ -230,7 +236,9 @@ export default function Home() {
           </View>
         ) : null}
 
-        {showInsights ? <ThisMonth data={data} currency={defaultCurrency} rates={rates} /> : null}
+        {showInsights ? (
+          <ThisMonth data={data} currency={defaultCurrency} rates={rates} />
+        ) : null}
       </Screen>
     </View>
   );

@@ -45,6 +45,11 @@ export function exactDate(iso: string): string {
   return isValid(d) ? format(d, 'EEEE, d MMMM yyyy') : iso;
 }
 
+/** Today as the home page's date line, like "Sunday, 13 December". */
+export function todayLong(d = new Date()): string {
+  return format(d, 'EEEE, d MMMM');
+}
+
 /** Relative time for an epoch-ms instant (used for "last synced / X ago"). */
 export function relativeTime(ms: number): string {
   const diff = Date.now() - ms;
