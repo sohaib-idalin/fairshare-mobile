@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="theme-color" content="#493CDD" />
+    <title>%WEB_TITLE%</title>
+    <style id="expo-reset">
+      html, body { height: 100%; }
+      body { overflow: hidden; }
+      #root { display: flex; height: 100%; flex: 1; }
+      #start-error { display: none; position: fixed; inset: 0; padding: 24px; font: 15px/1.5 system-ui, sans-serif; color: #0f172a; background: #fff; overflow: auto; }
+      #start-error pre { white-space: pre-wrap; font-size: 12px; color: #64748b; }
+    </style>
+    <script>
+      // If the app fails while starting, say so on the page instead of leaving it blank.
+      (function () {
+        var shown = false;
+        function show(msg) {
+          var root = document.getElementById('root');
+          if (shown || (root && root.childElementCount > 0 && root.innerText.trim())) return;
+          shown = true;
+          var box = document.getElementById('start-error');
+          if (!box) return;
+          box.querySelector('pre').textContent = String(msg).slice(0, 2000);
+          box.style.display = 'block';
+        }
+        window.addEventListener('error', function (e) { show((e.error && e.error.stack) || e.message); });
+        window.addEventListener('unhandledrejection', function (e) { show((e.reason && e.reason.stack) || e.reason); });
+      })();
+    </script>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run FairShare.</noscript>
+    <div id="root"></div>
+    <div id="start-error" role="alert"><strong>FairShare couldn't start.</strong> Reload the page to try again.<pre></pre></div>
+  </body>
+</html>
