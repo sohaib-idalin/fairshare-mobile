@@ -7,7 +7,7 @@ export const cloudConfig = {
   url: process.env.EXPO_PUBLIC_SUPABASE_URL ?? '',
   anonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
   vapidPublicKey: '',
-  publicOrigin: process.env.EXPO_PUBLIC_PUBLIC_ORIGIN ?? 'https://fair-share-lac.vercel.app',
+  publicOrigin: process.env.EXPO_PUBLIC_PUBLIC_ORIGIN ?? 'https://fairshare-ma.vercel.app',
 };
 
 export function isCloudConfigured(): boolean {
