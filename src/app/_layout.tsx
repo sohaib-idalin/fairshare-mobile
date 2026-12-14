@@ -1,5 +1,5 @@
 import "../global.css";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -19,11 +19,23 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { ThemeProvider } from "@/ui/theme/ThemeProvider";
 import { ToastProvider } from "@/ui/Toast";
 import { startApp } from "@/lib/startup";
+import { prepareStorage } from "@/platform/storageReady";
 import { initSettings, useSettings } from "@/features/settings/store";
 
 SplashScreen.preventAutoHideAsync();
-startApp();
-initSettings();
+
+// A phone starts at once. A browser first waits for its database to load.
+const storage = prepareStorage();
+const starting = storage
+  ? storage.then(() => {
+      startApp();
+      initSettings();
+    })
+  : null;
+if (!starting) {
+  startApp();
+  initSettings();
+}
 
 export default function RootLayout() {
   const theme = useSettings((st) => st.theme);
@@ -35,10 +47,14 @@ export default function RootLayout() {
     Inter_700Bold,
     Inter_800ExtraBold,
   });
+  const [started, setStarted] = useState(starting === null);
   useEffect(() => {
-    if (fontsLoaded) SplashScreen.hideAsync();
-  }, [fontsLoaded]);
-  if (!fontsLoaded) return null;
+    if (starting) void starting.then(() => setStarted(true));
+  }, []);
+  useEffect(() => {
+    if (fontsLoaded && started) SplashScreen.hideAsync();
+  }, [fontsLoaded, started]);
+  if (!fontsLoaded || !started) return null;
   return (
     <ShareIntentProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
