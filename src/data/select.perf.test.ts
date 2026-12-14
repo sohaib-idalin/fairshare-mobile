@@ -112,22 +112,36 @@ function heavyData(): AppData {
 
 describe("selectors on a heavy data set", () => {
   it("works out Home, Friends and Groups quickly", () => {
-    const data = heavyData();
-    const t0 = performance.now();
-    // Home
-    overallTotals(data);
-    // Friends screen: every row and the two summary totals
-    for (const f of activeFriends(data)) {
-      combinedNetFor(data, f.id);
-      directNetFor(data, f.id);
-      friendGroupDerived(data, f.id);
-    }
-    groupsSurfacedTotals(data);
-    // Groups screen
-    for (const g of activeGroups(data)) yourGroupNet(data, g.id);
-    allGroupsNet(data);
-    const ms = performance.now() - t0;
+    const base = heavyData();
+    // Fresh arrays each time, so no run reuses another's indexes.
+    const fresh = () => ({
+      friends: base.friends.slice(),
+      groups: base.groups.slice(),
+      members: base.members.slice(),
+      expenses: base.expenses.slice(),
+      transactions: base.transactions.slice(),
+    });
+    const once = (data: ReturnType<typeof heavyData>) => {
+      const t0 = performance.now();
+      // Home
+      overallTotals(data);
+      // Friends screen: every row and the two summary totals
+      for (const f of activeFriends(data)) {
+        combinedNetFor(data, f.id);
+        directNetFor(data, f.id);
+        friendGroupDerived(data, f.id);
+      }
+      groupsSurfacedTotals(data);
+      // Groups screen
+      for (const g of activeGroups(data)) yourGroupNet(data, g.id);
+      allGroupsNet(data);
+      return performance.now() - t0;
+    };
+    // One warm-up, then the best of three: a busy test machine can stall a
+    // single run, which says nothing about the code.
+    once(fresh());
+    const ms = Math.min(once(fresh()), once(fresh()), once(fresh()));
     console.log(`heavy selectors: ${ms.toFixed(0)} ms`);
-    expect(ms).toBeLessThan(300);
+    expect(ms).toBeLessThan(150);
   });
 });
