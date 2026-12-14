@@ -1,12 +1,12 @@
 name: FairShare v2
 
-# Every push to the v2 branch runs the checks, builds an APK for the x86_64
+# Every push to the main branch runs the checks, builds an APK for the x86_64
 # phone emulator, taps through the Maestro flows in .maestro/ in light and dark
 # mode, and prints each screenshot into the log (between SCREENSHOT markers) so
 # it can be read back with tools/screens.sh without downloading artifacts.
 on:
   push:
-    branches: [v2]
+    branches: [main]
   workflow_dispatch:
     inputs:
       modes:
