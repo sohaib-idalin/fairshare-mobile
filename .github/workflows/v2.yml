@@ -16,6 +16,10 @@ on:
         description: Also build the signed phone APK (arm64 and armv7) and keep it as an artifact
         type: boolean
         default: false
+      publish:
+        description: Also publish that APK as the latest GitHub release (download link releases/latest/download/FairShare.apk)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -104,6 +108,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.release
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    permissions:
+      contents: write
     env:
       EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
       EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
@@ -148,3 +154,17 @@ jobs:
           name: FairShare-v2-apk
           path: ${{ runner.temp }}/FairShare-*.apk
           retention-days: 30
+      - name: Publish the APK as the latest release
+        # The asset is always named FairShare.apk, so this link always gives the newest build:
+        # https://github.com/<owner>/<repo>/releases/latest/download/FairShare.apk
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./app.json').expo.version")
+          TAG="v$VERSION-build$GITHUB_RUN_NUMBER"
+          cp "$RUNNER_TEMP/FairShare-$VERSION.apk" "$RUNNER_TEMP/FairShare.apk"
+          gh release create "$TAG" "$RUNNER_TEMP/FairShare.apk" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "FairShare $VERSION (build $GITHUB_RUN_NUMBER)" \
+            --notes "Android app for FairShare. Download FairShare.apk below and open it on your phone to install."
