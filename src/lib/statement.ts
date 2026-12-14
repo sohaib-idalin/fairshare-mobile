@@ -292,3 +292,14 @@ export async function shareStatement(
     UTI: "com.adobe.pdf",
   });
 }
+
+/**
+ * The statement laid out at the PDF's page width (A4 at 96 dpi), so the
+ * preview shows the same lines and wrapping as the file that gets shared.
+ */
+export function previewHtml(html: string): string {
+  return html.replace(
+    /<meta name="viewport"[^>]*>/,
+    '<meta name="viewport" content="width=794">',
+  );
+}

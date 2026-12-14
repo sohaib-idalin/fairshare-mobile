@@ -58,3 +58,14 @@ appId: com.sohaibidalin.fairshare
     timeout: 5000
 - takeScreenshot: ${MODE}-09e-privacy
 - back
+# Scrolling down shrinks the Add button to its icon, scrolling back up brings "Add" back.
+- scroll
+- scroll
+- waitForAnimationToEnd
+- takeScreenshot: ${MODE}-09f-add-round
+- scrollUntilVisible:
+    element:
+      id: "settings-search"
+    direction: UP
+- waitForAnimationToEnd
+- takeScreenshot: ${MODE}-09g-add-back

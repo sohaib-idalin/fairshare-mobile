@@ -36,3 +36,13 @@ describe('group statement', () => {
     expect(html).toContain('@page');
   });
 });
+
+describe('statement preview', () => {
+  it('lays the page out at the PDF page width', async () => {
+    const { previewHtml } = await import('./statement');
+    const html = '<head><meta name="viewport" content="width=device-width, initial-scale=1"><title>x</title></head>';
+    const out = previewHtml(html);
+    expect(out).toContain('<meta name="viewport" content="width=794">');
+    expect(out).not.toContain('device-width');
+  });
+});

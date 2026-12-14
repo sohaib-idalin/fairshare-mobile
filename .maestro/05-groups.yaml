@@ -76,6 +76,26 @@ appId: com.sohaibidalin.fairshare
 - takeScreenshot: ${MODE}-05d-stats
 - scroll
 - takeScreenshot: ${MODE}-05e-stats-more
+# The statement opens as a preview first, with Share PDF at the bottom.
+- scrollUntilVisible:
+    element:
+      id: "group-statement"
+    direction: DOWN
+- tapOn:
+    id: "group-statement"
+- extendedWaitUntil:
+    visible:
+      id: "statement-screen"
+    timeout: 5000
+- assertVisible:
+    id: "statement-share"
+- waitForAnimationToEnd
+- takeScreenshot: ${MODE}-05e2-statement-preview
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible:
+      id: "group-tab-settings"
+    timeout: 5000
 - tapOn:
     id: "group-tab-settings"
 - takeScreenshot: ${MODE}-05f-settings

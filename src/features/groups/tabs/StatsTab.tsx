@@ -1,8 +1,8 @@
 import { View } from "react-native";
 import { BarChart3, FileText } from "lucide-react-native";
 import { Button } from "@/ui/Button";
-import { useToast } from "@/ui/Toast";
-import { groupStatementHtml, shareStatement } from "@/lib/statement";
+import { groupStatementHtml } from "@/lib/statement";
+import { previewStatement } from "@/lib/statementPreview";
 import { Text } from "@/ui/Text";
 import { Money } from "@/ui/Money";
 import { Donut, Bars } from "@/ui/Charts";
@@ -35,7 +35,6 @@ export function StatsTab({
   filters: ExpenseFilterState;
   onFilters: (f: ExpenseFilterState) => void;
 }) {
-  const toast = useToast();
   const nameOf = (id: string) => members.find((m) => m.id === id)?.displayName;
   const scoped = applyExpenseFilters(expenses, filters, withReceipts, nameOf);
   const categoriesInUse = [...new Set(expenses.map((e) => e.category).filter((c): c is string => !!c))];
@@ -49,14 +48,10 @@ export function StatsTab({
         <Button
           variant="secondary"
           icon={FileText}
-          label="Share statement (PDF)"
+          label="Statement (PDF)"
           block
           testID="group-statement"
-          onPress={() =>
-            void shareStatement(groupStatementHtml(group, members, expenses), `${group.name} statement`).catch(() =>
-              toast("The statement couldn't be made."),
-            )
-          }
+          onPress={() => previewStatement(groupStatementHtml(group, members, expenses), `${group.name} statement`)}
         />
       ) : null}
     </View>

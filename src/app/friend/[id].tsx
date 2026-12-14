@@ -30,7 +30,8 @@ import { friendTxnSign, type CurrencyMap } from '@/domain/balance';
 import { friendNetHistory } from '@/domain/history';
 import { Sparkline } from '@/ui/Sparkline';
 import { dayLabel, humaneDate } from '@/lib/dates';
-import { friendStatementHtml, shareStatement } from '@/lib/statement';
+import { friendStatementHtml } from '@/lib/statement';
+import { previewStatement } from '@/lib/statementPreview';
 import { useSettings } from '@/features/settings/store';
 import { FriendForm } from '@/features/friends/FriendForm';
 import { TransactionForm } from '@/features/friends/TransactionForm';
@@ -182,9 +183,9 @@ export default function FriendDetail() {
           { key: 'edit', label: 'Edit friend', icon: Pencil, onPress: () => setOpen({ kind: 'edit' }) },
           {
             key: 'statement',
-            label: 'Share statement (PDF)',
+            label: 'Statement (PDF)',
             icon: FileText,
-            onPress: () => void shareStatement(friendStatementHtml(friend, txns, groups.map((g) => ({ name: g.group.name, net: g.net }))), `${friend.name} statement`).catch(() => toast("The statement couldn't be made.")),
+            onPress: () => previewStatement(friendStatementHtml(friend, txns, groups.map((g) => ({ name: g.group.name, net: g.net }))), `${friend.name} statement`),
           },
           friend.archived
             ? { key: 'unarchive', label: 'Unarchive', icon: Archive, onPress: () => void setFriendArchived(friend.id, false).then(() => toast('Unarchived')) }

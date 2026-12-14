@@ -11,6 +11,7 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 import { EASE_EMPHASIZED } from "@/ui/motion";
+import { addShrink } from "@/ui/scrollChrome";
 import {
   ArrowLeftRight,
   Boxes,
@@ -124,17 +125,25 @@ export function QuickAddFab({
   }, [open, p, reduced]);
 
   const scrim = useAnimatedStyle(() => ({ opacity: p.value }));
-  const button = useAnimatedStyle(() => ({
-    width: interpolate(p.value, [0, 1], [EXTENDED_W, 56]),
-    borderRadius: interpolate(p.value, [0, 1], [18, 28]),
-  }));
+  // The button is a circle while the menu is open or the page has scrolled
+  // down, whichever is further along.
+  const button = useAnimatedStyle(() => {
+    const round = Math.max(p.value, addShrink.value);
+    return {
+      width: interpolate(round, [0, 1], [EXTENDED_W, 56]),
+      borderRadius: interpolate(round, [0, 1], [18, 28]),
+    };
+  });
   const plus = useAnimatedStyle(() => ({
     transform: [{ rotate: `${p.value * 135}deg` }],
   }));
-  const label = useAnimatedStyle(() => ({
-    opacity: interpolate(p.value, [0, 0.5], [1, 0], Extrapolation.CLAMP),
-    maxWidth: interpolate(p.value, [0, 1], [LABEL_W, 0]),
-  }));
+  const label = useAnimatedStyle(() => {
+    const round = Math.max(p.value, addShrink.value);
+    return {
+      opacity: interpolate(round, [0, 0.5], [1, 0], Extrapolation.CLAMP),
+      maxWidth: interpolate(round, [0, 1], [LABEL_W, 0]),
+    };
+  });
 
   useEffect(() => {
     if (!open) return;

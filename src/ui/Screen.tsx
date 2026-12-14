@@ -2,6 +2,7 @@ import { useCallback, type ReactNode, type Ref } from "react";
 import type { ScrollViewInstance } from "react-native";
 import { RefreshControl, View } from "react-native";
 import Animated, {
+  useAnimatedScrollHandler,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -11,6 +12,7 @@ import { useFocusEffect } from "expo-router";
 import { EASE_EMPHASIZED, PAGE_IN_MS } from "./motion";
 import { useTheme } from "./theme/ThemeProvider";
 import { cn } from "./cn";
+import { addShrink, setAddShrink, SHRINK_STEP, SHRINK_TOP } from "./scrollChrome";
 
 /**
  * A scrolling screen body under a TopBar. Leaves room at the bottom for the
@@ -58,6 +60,37 @@ export function Screen({
       return () => enter.set(0);
     }, [enter, reduced]),
   );
+  // Each page starts with the full "Add" button.
+  useFocusEffect(
+    useCallback(() => {
+      addShrink.set(0);
+    }, []),
+  );
+  // Scrolling down shrinks the Add button to its icon, scrolling up or
+  // reaching the top brings the label back. Small moves are ignored, so a
+  // finger resting on the list doesn't make it flicker.
+  const anchor = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler({
+    onBeginDrag: (e) => {
+      anchor.value = e.contentOffset.y;
+    },
+    onScroll: (e) => {
+      const y = e.contentOffset.y;
+      if (y <= SHRINK_TOP) {
+        setAddShrink(0, reduced);
+        anchor.value = y;
+        return;
+      }
+      const dy = y - anchor.value;
+      if (dy > SHRINK_STEP) {
+        setAddShrink(1, reduced);
+        anchor.value = y;
+      } else if (dy < -SHRINK_STEP) {
+        setAddShrink(0, reduced);
+        anchor.value = y;
+      }
+    },
+  });
   const pageIn = useAnimatedStyle(() => ({
     opacity: enter.value,
     transform: [
@@ -70,6 +103,8 @@ export function Screen({
       ref={scrollRef as never}
       style={pageIn}
       testID={testID}
+      onScroll={onScroll}
+      scrollEventThrottle={16}
       className="flex-1 bg-bg"
       contentContainerStyle={{
         paddingBottom: bottomSpace,
