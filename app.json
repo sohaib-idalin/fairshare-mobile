@@ -21,6 +21,12 @@
         "android.permission.WRITE_CONTACTS"
       ]
     },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/images/favicon.png",
+      "name": "FairShare"
+    },
     "plugins": [
       "expo-router",
       [

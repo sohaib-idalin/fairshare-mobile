@@ -1,4 +1,4 @@
-import { Directory, File, Paths } from 'expo-file-system';
+import { readBase64, writeReceipt } from '@/platform/files';
 import { db } from '@/data/db';
 import { exportAll, importBundle, parseBundle, previewImport, type ImportPreview } from '@/data/dataio';
 import { logActivity } from '@/data/activity';
@@ -70,8 +70,8 @@ async function attachmentsOut(list: Attachment[]): Promise<BackupAttachment[]> {
   const out: BackupAttachment[] = [];
   for (const { uri, ...meta } of list) {
     try {
-      const f = new File(uri);
-      if (f.exists) out.push({ ...meta, data: await f.base64() });
+      const data = await readBase64(uri);
+      if (data != null) out.push({ ...meta, data });
     } catch {
       /* a receipt that can't be read is skipped, not the whole backup */
     }
@@ -81,15 +81,10 @@ async function attachmentsOut(list: Attachment[]): Promise<BackupAttachment[]> {
 
 /** Writes restored receipts into the app's receipts folder and returns their rows. */
 function attachmentsIn(list: BackupAttachment[]): Attachment[] {
-  const folder = new Directory(Paths.document, 'attachments');
-  if (!folder.exists) folder.create({ intermediates: true });
   const out: Attachment[] = [];
   for (const { data, ...meta } of list) {
     try {
-      const target = new File(folder, meta.id);
-      target.create({ overwrite: true });
-      target.write(data, { encoding: 'base64' });
-      out.push({ ...(meta as Omit<Attachment, 'uri'>), uri: target.uri });
+      out.push({ ...(meta as Omit<Attachment, 'uri'>), uri: writeReceipt(meta.id, meta.mime, data) });
     } catch {
       /* skip a receipt that can't be written */
     }

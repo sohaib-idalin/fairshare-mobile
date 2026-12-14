@@ -1,8 +1,7 @@
 import { useRef } from "react";
 import { ScrollView, View } from "react-native";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
-import { format, parseISO } from "date-fns";
+import { pickDate } from "@/platform/pickDate";
 import { CalendarDays, Paperclip, SlidersHorizontal, X } from "lucide-react-native";
 import { Sheet } from "@/ui/Sheet";
 import { SearchField } from "@/ui/SearchField";
@@ -68,14 +67,7 @@ export function ExpenseFilters({
               : "";
 
   const pickDay = (which: "from" | "to") =>
-    DateTimePickerAndroid.open({
-      value: parseISO(value[which] || todayISO()),
-      mode: "date",
-      maximumDate: new Date(2100, 0, 1),
-      onChange: (e, d) => {
-        if (e.type === "set" && d) set({ [which]: format(d, "yyyy-MM-dd") });
-      },
-    });
+    pickDate(value[which] || todayISO(), (iso) => set({ [which]: iso }));
 
   const active: { key: string; label: string; clear: () => void }[] = [];
   if (member) active.push({ key: "member", label: member.displayName, clear: () => set({ memberId: "" }) });

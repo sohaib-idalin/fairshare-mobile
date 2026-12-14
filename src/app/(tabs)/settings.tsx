@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Share, View, type ScrollViewInstance } from "react-native";
+import { Platform, View, type ScrollViewInstance } from "react-native";
+import { shareText } from "@/platform/shareText";
 import { router, type Href } from "expo-router";
 import Constants from "expo-constants";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
@@ -454,9 +455,11 @@ export default function SettingsTab() {
                 label="Send feedback"
                 hint="Opens your share sheet"
                 onPress={() => {
-                  void Share.share({
-                    title: "FairShare feedback",
-                    message: `\n\n---\nFairShare ${VERSION} for Android`,
+                  void shareText(
+                    `\n\n---\nFairShare ${VERSION} for ${Platform.OS === "web" ? "the web" : "Android"}`,
+                    { title: "FairShare feedback" },
+                  ).then((r) => {
+                    if (r === "copied") toast("Copied. Paste it into an email to us.");
                   });
                 }}
               />

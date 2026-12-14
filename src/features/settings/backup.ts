@@ -1,4 +1,4 @@
-import { File, Paths } from 'expo-file-system';
+import { readPickedText, saveJsonFile } from '@/platform/files';
 import { exportAll, exportFileName, parseBundle, previewImport, type ExportBundle, type ImportPreview } from '@/data/dataio';
 
 /**
@@ -8,15 +8,7 @@ import { exportAll, exportFileName, parseBundle, previewImport, type ExportBundl
  */
 export async function shareBackup(): Promise<void> {
   const bundle = await exportAll();
-  const file = new File(Paths.cache, exportFileName());
-  file.create({ overwrite: true });
-  await file.write(JSON.stringify(bundle, null, 2));
-  const Sharing = await import('expo-sharing');
-  await Sharing.shareAsync(file.uri, {
-    mimeType: 'application/json',
-    dialogTitle: 'Save your FairShare backup',
-    UTI: 'public.json',
-  });
+  await saveJsonFile(exportFileName(), JSON.stringify(bundle, null, 2), 'Save your FairShare backup');
 }
 
 export interface PickedBackup {
@@ -40,7 +32,7 @@ export async function pickBackup(): Promise<PickedBackup | null> {
   const asset = res.canceled ? undefined : res.assets[0];
   if (!asset) return null;
   if (asset.size != null && asset.size > 50 * 1024 * 1024) throw new Error('This file is too large to be a FairShare backup.');
-  const text = await new File(asset.uri).text();
+  const text = await readPickedText(asset);
   const bundle = parseBundle(text);
   return { bundle, preview: await previewImport(bundle), name: asset.name };
 }

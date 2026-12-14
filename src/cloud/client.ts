@@ -1,19 +1,23 @@
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cloudConfig, isCloudConfigured } from './config';
 
 /**
  * The Supabase client, loaded on first use so the Local-only app never pays
  * for it. Sessions use the PKCE flow and live in expo-sqlite's localStorage,
- * a file only this app can read. Tokens refresh only while the app is open.
+ * a file only this app can read (in a browser, the site's own localStorage). Tokens refresh only while the app is open.
  */
 let clientPromise: Promise<SupabaseClient> | null = null;
 
 export function getSupabase(): Promise<SupabaseClient> {
   if (!isCloudConfigured()) return Promise.reject(new Error('Cloud sync is not set up in this build.'));
   clientPromise ??= (async () => {
-    await import('react-native-url-polyfill/auto');
-    await import('expo-sqlite/localStorage/install');
+    const web = Platform.OS === 'web';
+    // A browser has URL and localStorage of its own; a phone gets them here.
+    if (!web) {
+      await import('react-native-url-polyfill/auto');
+      await import('expo-sqlite/localStorage/install');
+    }
     const { createClient, processLock } = await import('@supabase/supabase-js');
     const sb = createClient(cloudConfig.url, cloudConfig.anonKey, {
       auth: {
@@ -21,7 +25,9 @@ export function getSupabase(): Promise<SupabaseClient> {
         storage: globalThis.localStorage,
         persistSession: true,
         autoRefreshToken: true,
-        detectSessionInUrl: false,
+        // In a browser, Google sends the person back to /auth/callback with a
+        // code in the address, which the client swaps for a session.
+        detectSessionInUrl: web,
         storageKey: 'fairshare.auth',
         lock: processLock,
       },

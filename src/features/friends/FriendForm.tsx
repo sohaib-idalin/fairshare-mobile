@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Sheet } from '@/ui/Sheet';
 import { TextField } from '@/ui/TextField';
@@ -92,7 +92,7 @@ export function FriendForm({ editing, onClose, onCreated }: { editing?: Friend; 
           returnKeyType="done"
           error={error}
         />
-        {editing ? null : (
+        {editing || Platform.OS === 'web' ? null : (
           <Button variant="ghost" icon={BookUser} label="Pick from contacts" onPress={() => void fromContacts()} testID="friend-from-contacts" />
         )}
         <CurrencySelect label="Default currency" value={currency} onChange={setCurrency} />

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Share, View } from 'react-native';
+import { View } from 'react-native';
+import { shareText } from '@/platform/shareText';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Send } from 'lucide-react-native';
 import { Sheet } from '@/ui/Sheet';
@@ -50,10 +51,10 @@ export function ReminderForm({ friend, net, onClose }: { friend: Friend; net: Cu
 
   const share = async () => {
     try {
-      const res = await Share.share({ message });
-      if (res.action !== Share.sharedAction) return;
+      const res = await shareText(message);
+      if (res === "dismissed") return;
       void logActivity({ kind: 'reminder.sent', title: `Reminder sent to ${friend.name}`, ...(owed ? { amountMinor: owed.minor, currency: owed.currency } : {}), link: `/friends/${friend.id}` });
-      toast('Reminder shared');
+      toast(res === 'copied' ? 'Reminder copied. Paste it into a message.' : 'Reminder shared');
       sheet.current?.dismiss();
     } catch {
       toast("The share sheet couldn't open.");

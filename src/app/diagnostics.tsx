@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import Constants from "expo-constants";
-import { Directory, File, Paths } from "expo-file-system";
+import { storageUse } from "@/platform/files";
 import { TopBar } from "@/ui/TopBar";
 import { Screen } from "@/ui/Screen";
 import { ListGroup } from "@/ui/Card";
@@ -36,50 +36,16 @@ type Info = {
   tables: { label: string; rows: number }[];
 };
 
-function fileSize(f: File): number {
-  try {
-    return f.exists ? (f.size ?? 0) : 0;
-  } catch {
-    return 0;
-  }
-}
-
 /** Sizes of the database (with its journal) and the receipts folder, and row counts. */
 async function measure(): Promise<Info> {
   const s = store();
-  const dbBytes = ["fairshare.db", "fairshare.db-wal", "fairshare.db-shm"]
-    .map((n) => fileSize(new File(Paths.document, "SQLite", n)))
-    .reduce((a, b) => a + b, 0);
-  let receiptBytes = 0;
-  let receiptFiles = 0;
-  try {
-    const folder = new Directory(Paths.document, "attachments");
-    if (folder.exists) {
-      for (const item of folder.list()) {
-        if (item instanceof File) {
-          receiptFiles += 1;
-          receiptBytes += fileSize(item);
-        }
-      }
-    }
-  } catch {
-    /* an unreadable folder just shows as empty */
-  }
   const tables = await Promise.all(
     TABLES.map(async ([key, label]) => ({
       label,
       rows: await s[key].count(),
     })),
   );
-  let free = 0;
-  let total = 0;
-  try {
-    free = Paths.availableDiskSpace;
-    total = Paths.totalDiskSpace;
-  } catch {
-    /* not every phone reports it */
-  }
-  return { dbBytes, receiptBytes, receiptFiles, free, total, tables };
+  return { ...(await storageUse()), tables };
 }
 
 function Line({ label, value, testID }: { label: string; value: string; testID?: string }) {

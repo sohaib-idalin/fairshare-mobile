@@ -1,10 +1,11 @@
+import { Platform } from 'react-native';
 import { getRandomValues } from 'expo-crypto';
 import { openDatabaseSync } from 'expo-sqlite';
 import { drizzle } from 'drizzle-orm/expo-sqlite';
-import { Directory, File, Paths } from 'expo-file-system';
 import * as schema from '@/data/schema';
 import { openStore, type SqliteDb } from '@/data/store';
 import { setAttachmentFiles } from '@/data/attachments';
+import { attachmentFiles } from '@/platform/files';
 import { setDeviceId, uuidv7 } from '@/domain/ids';
 import { registerCustomCategories } from '@/domain/categories';
 import { subscribe } from '@/data/changes';
@@ -48,25 +49,14 @@ export function startApp(): void {
     if (tables.has('customCategories')) loadCategories();
   });
 
-  const folder = new Directory(Paths.document, 'attachments');
-  setAttachmentFiles({
-    keep: async (sourceUri, id) => {
-      if (!folder.exists) folder.create({ intermediates: true });
-      const target = new File(folder, id);
-      await new File(sourceUri).copy(target);
-      return target.uri;
-    },
-    remove: async (uri) => {
-      const f = new File(uri);
-      if (f.exists) f.delete();
-    },
-  });
+  setAttachmentFiles(attachmentFiles);
 
   // Sign-in and sync. The cloud client loads only on a phone that has signed
   // in before; a phone that never signs in never pays for it.
   if (isCloudConfigured()) {
     onAuthChange((user) => store.meta.putSync({ key: 'cloud.used', value: !!user }));
     initSync();
-    if (store.meta.getSync('cloud.used')?.value === true) void initAuth();
+    const backFromGoogle = Platform.OS === 'web' && window.location.pathname.startsWith('/auth/callback');
+    if (backFromGoogle || store.meta.getSync('cloud.used')?.value === true) void initAuth();
   }
 }

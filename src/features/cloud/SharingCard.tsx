@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Share, View } from 'react-native';
+import { View } from 'react-native';
+import { shareText } from '@/platform/shareText';
 import { router, type Href } from 'expo-router';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Cloud, Crown, Globe, HardDrive, Link2, LogOut, Share2, Users, type LucideIcon } from 'lucide-react-native';
@@ -371,7 +372,12 @@ function InviteSheet({
           icon={Share2}
           block
           disabled={!link}
-          onPress={() => link && void Share.share({ message: link.url, url: link.url, title })}
+          onPress={() => {
+            if (!link) return;
+            void shareText(link.url, { url: link.url, title }).then((r) => {
+              if (r === 'copied') toast('Link copied');
+            });
+          }}
         />
         <Button label="Make a new link" variant="ghost" block loading={busy} onPress={() => void make()} />
       </View>

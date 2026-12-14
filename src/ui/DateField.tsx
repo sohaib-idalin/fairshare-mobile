@@ -1,7 +1,6 @@
 import { View } from 'react-native';
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { pickDate } from '@/platform/pickDate';
 import { CalendarDays } from 'lucide-react-native';
-import { format, parseISO } from 'date-fns';
 import { humaneDate, todayISO, yesterdayISO } from '@/lib/dates';
 import { Pressable } from './Pressable';
 import { Text } from './Text';
@@ -12,15 +11,7 @@ import { Chip } from './Controls';
 export function DateField({ value, onChange, label = 'Date' }: { value: string; onChange: (iso: string) => void; label?: string }) {
   const today = todayISO();
   const yesterday = yesterdayISO();
-  const pick = () =>
-    DateTimePickerAndroid.open({
-      value: parseISO(value),
-      mode: 'date',
-      maximumDate: new Date(2100, 0, 1),
-      onChange: (e, d) => {
-        if (e.type === 'set' && d) onChange(format(d, 'yyyy-MM-dd'));
-      },
-    });
+  const pick = () => pickDate(value, onChange);
   return (
     <View>
       <Text variant="label" tone="muted" className="mb-1.5">

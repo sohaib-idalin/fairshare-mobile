@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { create } from 'zustand';
 import { getSupabase } from './client';
 import { isCloudConfigured } from './config';
@@ -72,6 +73,16 @@ export const AUTH_REDIRECT = 'fairshare://auth/callback';
  */
 export async function signInWithGoogle(): Promise<boolean> {
   const sb = await getSupabase();
+  if (Platform.OS === 'web') {
+    // In a browser the whole page goes to Google and comes back to
+    // /auth/callback, where the client finishes the sign-in.
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/auth/callback`, queryParams: { prompt: 'select_account' } },
+    });
+    if (error) throw error;
+    return await new Promise<boolean>(() => {});
+  }
   const { data, error } = await sb.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo: AUTH_REDIRECT, skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } },

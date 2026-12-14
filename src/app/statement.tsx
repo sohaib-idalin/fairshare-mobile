@@ -1,19 +1,18 @@
 import { useState } from "react";
 import { View } from "react-native";
 import { router } from "expo-router";
-import { WebView } from "react-native-webview";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Share2 } from "lucide-react-native";
 import { TopBar } from "@/ui/TopBar";
 import { Text } from "@/ui/Text";
 import { Button } from "@/ui/Button";
 import { useToast } from "@/ui/Toast";
-import { previewHtml, shareStatement } from "@/lib/statement";
+import { EXPORT_LABEL, StatementPaper, exportStatement } from "@/platform/StatementPaper";
 import { pendingStatement } from "@/lib/statementPreview";
 
 /**
- * The statement as it will look in the PDF, before it goes anywhere. Pinch
- * to zoom; Share PDF makes the file and opens the share sheet.
+ * The statement as it will look in the PDF, before it goes anywhere. Its main
+ * button shares the PDF on a phone, or prints it from a browser.
  */
 export default function StatementPreviewScreen() {
   const insets = useSafeAreaInsets();
@@ -25,7 +24,7 @@ export default function StatementPreviewScreen() {
     if (!doc) return;
     setBusy(true);
     try {
-      await shareStatement(doc.html, doc.title);
+      await exportStatement(doc.html, doc.title);
     } catch {
       toast("The statement couldn't be made.");
     } finally {
@@ -38,19 +37,7 @@ export default function StatementPreviewScreen() {
       <TopBar title="Statement preview" {...(doc ? { subtitle: doc.title } : {})} back />
       {doc ? (
         <View className="flex-1 overflow-hidden border-y border-border bg-muted">
-          <WebView
-            testID="statement-preview"
-            source={{ html: previewHtml(doc.html) }}
-            originWhitelist={["about:*"]}
-            // Nothing in a statement needs to run or go anywhere.
-            javaScriptEnabled={false}
-            onShouldStartLoadWithRequest={(r) => r.url.startsWith("about:")}
-            setSupportMultipleWindows={false}
-            scalesPageToFit
-            setBuiltInZoomControls
-            setDisplayZoomControls={false}
-            style={{ backgroundColor: "transparent" }}
-          />
+          <StatementPaper html={doc.html} />
         </View>
       ) : (
         <View className="flex-1 items-center justify-center px-8">
@@ -72,7 +59,7 @@ export default function StatementPreviewScreen() {
         />
         <Button
           testID="statement-share"
-          label="Share PDF"
+          label={EXPORT_LABEL}
           icon={Share2}
           className="flex-1"
           block
