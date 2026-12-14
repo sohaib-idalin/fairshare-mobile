@@ -59,6 +59,11 @@ appId: com.sohaibidalin.fairshare
 - takeScreenshot: ${MODE}-09e-privacy
 - back
 # Scrolling down shrinks the Add button to its icon, scrolling back up brings "Add" back.
+- scrollUntilVisible:
+    element:
+      id: "settings-search"
+    direction: UP
+- waitForAnimationToEnd
 - scroll
 - scroll
 - waitForAnimationToEnd
