@@ -13,7 +13,7 @@ import { memberNetHistory } from "@/domain/history";
 import { useTheme } from "@/ui/theme/ThemeProvider";
 import { getCategory } from "@/domain/categories";
 import { formatMinor } from "@/domain/money";
-import { humaneDate } from "@/lib/dates";
+import { dayLabel } from "@/lib/dates";
 import { format, parseISO } from "date-fns";
 import type { Expense, Group, GroupMember } from "@/domain/types";
 import { ExpenseFilters } from "../ExpenseFilters";
@@ -268,7 +268,7 @@ function StatsBody({
       <View className="gap-1 rounded-lg bg-muted/60 px-4 py-3">
         <Text variant="label" tone="muted">
           Biggest: {biggest.title || getCategory(biggest.category).label},{" "}
-          {fmt(biggest.amountMinor)} on {humaneDate(biggest.occurredOn)}
+          {fmt(biggest.amountMinor)} {whenSpent(biggest.occurredOn)}
         </Text>
         {other > 0 ? (
           <Text variant="caption" tone="muted">
@@ -298,4 +298,10 @@ function Figure({ label, value }: { label: string; value: string }) {
       </Text>
     </View>
   );
+}
+
+/** "today", "yesterday" or "on Wed, 9 Dec", to follow an amount in a sentence. */
+function whenSpent(iso: string): string {
+  const day = dayLabel(iso);
+  return day === "Today" || day === "Yesterday" ? day.toLowerCase() : `on ${day}`;
 }

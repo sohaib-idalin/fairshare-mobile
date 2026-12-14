@@ -194,7 +194,7 @@ export default function Groups() {
                     selected={!!selected?.has(group.id)}
                     onPress={() => (selected ? toggle(group.id) : router.push(`/group/${group.id}`))}
                     onLongPress={() => (selected ? toggle(group.id) : setSelected(new Set([group.id])))}
-                    accessibilityLabel={`${group.name}. ${balanceSentence(net, 'You')}`}
+                    accessibilityLabel={`${group.name}. ${balanceSentence(net, 'The group')}`}
                     testID={`group-row-${group.name}`}
                     actions={
                       selected ? null : (

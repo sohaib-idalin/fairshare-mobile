@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   Easing,
@@ -55,22 +55,27 @@ function Behind({
     opacity: Math.abs(dx.value) >= COMMIT_PX ? 1 : 0,
   }));
   return (
+    // Layout classes sit on plain views: the web build doesn't apply them to
+    // animated ones, which would put this layer in the row's flow.
     <Animated.View
       pointerEvents="none"
       importantForAccessibility="no-hide-descendants"
-      className={cn(
-        "absolute inset-0 flex-row items-center gap-1.5 overflow-hidden rounded-lg px-5",
-        bg[action.tone],
-        side === "left" ? "justify-start" : "justify-end",
-      )}
-      style={layer}
+      style={[StyleSheet.absoluteFill, layer]}
     >
-      <Icon icon={action.icon} size={18} tone="primary-fg" />
-      <Animated.View style={label}>
-        <Text variant="label" weight="semibold" tone="on-primary">
-          {action.label}
-        </Text>
-      </Animated.View>
+      <View
+        className={cn(
+          "flex-1 flex-row items-center gap-1.5 overflow-hidden rounded-lg px-5",
+          bg[action.tone],
+          side === "left" ? "justify-start" : "justify-end",
+        )}
+      >
+        <Icon icon={action.icon} size={18} tone="primary-fg" />
+        <Animated.View style={label}>
+          <Text variant="label" weight="semibold" tone="on-primary">
+            {action.label}
+          </Text>
+        </Animated.View>
+      </View>
     </Animated.View>
   );
 }

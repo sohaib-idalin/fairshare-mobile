@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
+
+const WEB = Platform.OS === "web";
 import Constants from "expo-constants";
 import { storageUse } from "@/platform/files";
 import { TopBar } from "@/ui/TopBar";
@@ -110,7 +112,9 @@ export default function DiagnosticsScreen() {
                 <Text variant="label" weight="normal" tone={lowSpace ? "debt" : "muted"}>
                   {lowSpace
                     ? "Your phone is almost full. Android may stop FairShare saving new receipts. Export a backup and free some space."
-                    : "Your data is kept in the app's own storage. Uninstalling FairShare or clearing its storage deletes it, so export a backup now and then."}
+                    : WEB
+                      ? "Your data is kept in this browser, receipts included. Clearing this site's data in the browser deletes it, so export a backup now and then."
+                      : "Your data is kept in the app's own storage. Uninstalling FairShare or clearing its storage deletes it, so export a backup now and then."}
                 </Text>
               </View>
             </View>
@@ -120,11 +124,13 @@ export default function DiagnosticsScreen() {
                 Storage
               </Text>
               <ListGroup>
-              <Line label="Database" value={formatBytes(info.dbBytes)} testID="diag-db" />
-              <Line
-                label={`Receipts (${info.receiptFiles} ${info.receiptFiles === 1 ? "file" : "files"})`}
-                value={formatBytes(info.receiptBytes)}
-              />
+              <Line label={WEB ? "Data in this browser" : "Database"} value={formatBytes(info.dbBytes)} testID="diag-db" />
+              {WEB ? null : (
+                <Line
+                  label={`Receipts (${info.receiptFiles} ${info.receiptFiles === 1 ? "file" : "files"})`}
+                  value={formatBytes(info.receiptBytes)}
+                />
+              )}
               </ListGroup>
             </View>
 

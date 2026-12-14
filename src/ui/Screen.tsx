@@ -101,7 +101,7 @@ export function Screen({
   return (
     <Animated.ScrollView
       ref={scrollRef as never}
-      style={pageIn}
+      style={[{ flex: 1 }, pageIn]}
       testID={testID}
       onScroll={onScroll}
       scrollEventThrottle={16}

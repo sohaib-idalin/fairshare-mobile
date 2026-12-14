@@ -73,9 +73,10 @@ export function SectionTabs<T extends string>({
       <View className="grow flex-row gap-1 rounded-full bg-muted p-1">
         <Animated.View
           pointerEvents="none"
-          className="absolute bottom-1 top-1 rounded-full border border-border/60 bg-surface"
-          style={[{ left: 0, elevation: 1 }, pill]}
-        />
+          style={[{ position: "absolute", top: 4, bottom: 4, left: 0 }, pill]}
+        >
+          <View className="flex-1 rounded-full border border-border/60 bg-surface" style={{ elevation: 1 }} />
+        </Animated.View>
         {items.map((t) => {
           const on = t.value === value;
           const hideLabel = iconsOnly || (compact && !on);
