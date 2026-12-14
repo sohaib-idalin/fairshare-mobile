@@ -36,6 +36,8 @@ appId: com.sohaibidalin.fairshare
     element:
       id: "settings-diagnostics"
     direction: DOWN
+    timeout: 40000
+    visibilityPercentage: 60
 - takeScreenshot: ${MODE}-09c-about
 - tapOn:
     id: "settings-diagnostics"
@@ -60,17 +62,17 @@ appId: com.sohaibidalin.fairshare
 - back
 # Scrolling down shrinks the Add button to its icon, scrolling back up brings "Add" back.
 - scrollUntilVisible:
-    element:
-      id: "settings-search"
+    element: "Appearance"
     direction: UP
+    timeout: 40000
 - waitForAnimationToEnd
 - scroll
 - scroll
 - waitForAnimationToEnd
 - takeScreenshot: ${MODE}-09f-add-round
 - scrollUntilVisible:
-    element:
-      id: "settings-search"
+    element: "Appearance"
     direction: UP
+    timeout: 40000
 - waitForAnimationToEnd
 - takeScreenshot: ${MODE}-09g-add-back
