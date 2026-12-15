@@ -1,0 +1,30 @@
+name: Keep Supabase awake
+
+# Free Supabase projects pause after 7 days without activity. This makes one
+# small read a day against FairShare's Supabase project, the same one the web
+# app uses. It lives in this public repo because GitHub runs public repos'
+# workflows without using the account's Actions minutes.
+# Secrets: EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_ANON_KEY.
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping the project
+        env:
+          URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "::error::The Supabase secrets are missing."; exit 1; fi
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$URL/rest/v1/rpc/fs_get_public_snapshot" \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+            -d '{"p_token":"00000000000000000000000000000000"}')
+          echo "Supabase answered $code"
+          [ "$code" -lt 500 ] && [ "$code" -ne 401 ] && [ "$code" -ne 0 ]
