@@ -50,12 +50,12 @@ export default function Welcome() {
         {!last ? (
           <Slide {...SLIDES[step]!} />
         ) : (
-          <View className="items-center">
+          <View>
             <Badge icon={Check} />
-            <Text variant="headline" className="text-center" accessibilityRole="header">
+            <Text variant="headline" className="text-[38px] leading-[42px]" accessibilityRole="header">
               You’re all set
             </Text>
-            <Text tone="muted" className="mt-2 text-center">
+            <Text tone="muted" className="mt-3">
               Tell us what to call you and the currency you use most. You can change both later in Settings.
             </Text>
             <View className="mt-6 w-full gap-4">
@@ -71,9 +71,9 @@ export default function Welcome() {
         )}
       </View>
 
-      <View className="mt-8 flex-row items-center justify-center gap-1.5" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View className="mt-8 flex-row items-center gap-1.5" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {[...SLIDES, null].map((_, i) => (
-          <View key={i} className={cn('h-1.5 rounded-full', i === step ? 'w-5 bg-primary' : 'w-1.5 bg-border')} />
+          <View key={i} className={cn('h-1.5 rounded-full', i === step ? 'w-6 bg-fg' : i < step ? 'w-1.5 bg-fg/40' : 'w-1.5 bg-border')} />
         ))}
       </View>
 
@@ -94,20 +94,20 @@ export default function Welcome() {
 
 function Badge({ icon }: { icon: LucideIcon }) {
   return (
-    <View className="mb-5 h-20 w-20 items-center justify-center rounded-[28px] bg-primary-soft">
-      <Icon icon={icon} size={34} tone="primary" />
+    <View className="mb-7 h-16 w-16 items-center justify-center rounded-[22px] bg-ink">
+      <Icon icon={icon} size={28} tone="ink-fg" />
     </View>
   );
 }
 
 function Slide({ icon, title, body }: { icon: LucideIcon; title: string; body: string }) {
   return (
-    <View className="items-center">
+    <View>
       <Badge icon={icon} />
-      <Text variant="headline" className="text-center" accessibilityRole="header">
+      <Text variant="headline" className="text-[38px] leading-[42px]" accessibilityRole="header">
         {title}
       </Text>
-      <Text tone="muted" className="mt-2 text-center">
+      <Text tone="muted" className="mt-3 text-[17px] leading-[25px]">
         {body}
       </Text>
     </View>
