@@ -1,4 +1,5 @@
 import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
+import { countRender } from "@/lib/perf";
 import { cn } from './cn';
 
 export type TextVariant = 'display' | 'headline' | 'title-lg' | 'title' | 'body' | 'label' | 'caption';
@@ -44,6 +45,7 @@ export interface TextProps extends RNTextProps {
 
 /** All text in the app goes through this, so every line uses Inter and a type role. */
 export function Text({ variant = 'body', tone = 'fg', weight, tabular, className, style, ...props }: TextProps) {
+  countRender();
   return (
     <RNText
       className={cn(variantClass[variant], toneClass[tone], weight && weightClass[weight], className)}

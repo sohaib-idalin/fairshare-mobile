@@ -6,7 +6,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import * as Haptics from "expo-haptics";
-import { notePress } from "@/lib/perf";
+import { countRender, notePress } from "@/lib/perf";
 
 export interface PressableProps extends Omit<RNPressableProps, "style"> {
   className?: string;
@@ -33,6 +33,7 @@ export function Pressable({
   disabled,
   ...props
 }: PressableProps) {
+  countRender();
   const [pressed, setPressed] = useState(false);
   return (
     <RNPressable

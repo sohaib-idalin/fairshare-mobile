@@ -11,10 +11,16 @@
 let pressedAt = 0;
 const seen = new Set<string>();
 const at = () => Math.round(performance.now());
+let renders = 0;
+
+/** Counts a render of a common building block (text, icon, button, row). */
+export function countRender(): void {
+  renders++;
+}
 
 /** A moment worth placing on the timeline: `FSPERF event <what> at=<ms>`. */
 export function perfEvent(what: string): void {
-  console.log(`FSPERF event ${what} at=${at()}`);
+  console.log(`FSPERF event ${what} at=${at()} renders=${renders}`);
 }
 
 /**
@@ -25,9 +31,11 @@ export function perfEvent(what: string): void {
 export function watchBusy(forMs = 8000): void {
   const start = performance.now();
   let last = start;
+  let seenRenders = 0;
   const tick = () => {
     const t = performance.now();
-    if (t - last > 50) console.log(`FSPERF busy at=${Math.round(last)} for=${Math.round(t - last)}`);
+    if (t - last > 50) console.log(`FSPERF busy at=${Math.round(last)} for=${Math.round(t - last)} renders=${renders - seenRenders}`);
+    seenRenders = renders;
     last = t;
     if (t - start < forMs) setTimeout(tick, 4);
   };

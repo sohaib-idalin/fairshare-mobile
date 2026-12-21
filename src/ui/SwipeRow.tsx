@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { countRender } from "@/lib/perf";
 import { StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
@@ -96,6 +97,7 @@ export function SwipeRow({
   swipeRight?: SwipeAction | undefined;
   swipeLeft?: SwipeAction | undefined;
 }) {
+  countRender();
   const dx = useSharedValue(0);
   const reduced = useReducedMotion();
   const canRight = !!swipeRight;
