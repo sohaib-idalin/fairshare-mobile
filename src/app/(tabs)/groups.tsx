@@ -148,12 +148,12 @@ export default function Groups() {
 
         {active.length > 0 ? (
           <>
-            <View className="mb-4 flex-row items-center justify-between gap-3 rounded-lg border border-primary/20 bg-primary-soft/25 px-4 py-3.5" accessibilityLabel="Balance summary">
-              <Text variant="label" weight="semibold" tone="primary" className="shrink">
+            <View className="mb-5 flex-row items-end justify-between gap-3 border-b border-fg/15 px-1 pb-4" accessibilityLabel="Balance summary">
+              <Text variant="label" tone="muted" className="shrink pb-1">
                 Your net across all groups
               </Text>
               <View className="min-w-0 flex-1">
-                <NetTotal map={allGroupsNet(data)} defaultCurrency={defaultCurrency} rates={rates} convert={convert} emptyLabel="Settled" />
+                <NetTotal map={allGroupsNet(data)} defaultCurrency={defaultCurrency} rates={rates} convert={convert} variant="headline" emptyLabel="Settled" />
               </View>
             </View>
 
@@ -170,7 +170,7 @@ export default function Groups() {
               testID="groups-select"
             />
 
-            <View className="gap-2">
+            <View className="border-t border-border/70">
               {rows.map(({ group, members, net, count: n, last }) => (
                 <SwipeRow
                   key={group.id}
@@ -184,7 +184,7 @@ export default function Groups() {
                       <View className="mt-0.5 flex-row flex-wrap items-center gap-x-2 gap-y-1">
                         <Text variant="caption" tone="muted">
                           {n} {n === 1 ? 'expense' : 'expenses'}
-                          {last ? ` · ${humaneDate(last)}` : ''}
+                          {last ? `, last ${humaneDate(last)}` : ''}
                         </Text>
                         <AvatarStack names={members.map((m) => m.displayName)} size={20} />
                       </View>
@@ -224,7 +224,7 @@ export default function Groups() {
 
         <Collapsible title="Archived" count={archived.length} testID="groups-archived">
           {archived.map((g) => (
-            <View key={g.id} className="overflow-hidden rounded-lg border border-border/60 bg-surface">
+            <View key={g.id} className="border-b border-border/70">
               <ListRow
                 title={g.name}
                 subtitle="Archived"
