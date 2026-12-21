@@ -27,7 +27,7 @@ export default function Activity() {
     <View className="flex-1 bg-bg">
       <TopBar large title="Activity" />
       <Screen>
-        <Text tone="muted" className="mb-4 px-1">
+        <Text variant="label" tone="muted" weight="normal" className="mb-5 px-1">
           Everything that changed, newest first. Kept on this phone.
         </Text>
         <ActivityFeed

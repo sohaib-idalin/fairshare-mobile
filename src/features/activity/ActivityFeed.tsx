@@ -89,11 +89,11 @@ export function ActivityFeed({
             variant="label"
             weight="semibold"
             tone="muted"
-            className="mb-1.5 px-1"
+            className="mb-0.5 px-1"
           >
             {g.day}
           </Text>
-          <View className="overflow-hidden rounded-lg border border-border/60 bg-surface">
+          <View className="border-t border-border/70">
             {g.items.map((a, i) => {
               const href = activityHref(a.link);
               const fresh = a.ts > unreadAfter;
@@ -103,21 +103,18 @@ export function ActivityFeed({
                   onPress={() => href && router.push(href as Href)}
                   dim={href ? 0.6 : 1}
                   accessibilityRole={href ? "link" : "text"}
-                  className={cn(
-                    "min-h-[64px] flex-row items-center gap-3 px-4 py-3",
-                    i > 0 && "border-t border-border/50",
-                  )}
+                  className="min-h-[64px] flex-row items-center gap-3 border-b border-border/70 px-1 py-3"
                 >
                   <View
                     className={cn(
-                      "h-10 w-10 items-center justify-center rounded-full",
-                      fresh ? "bg-primary" : "bg-primary-soft",
+                      "h-10 w-10 items-center justify-center rounded-[13px]",
+                      fresh ? "bg-primary" : "bg-surface",
                     )}
                   >
                     <Icon
                       icon={ICONS[a.kind] ?? ActivityIcon}
                       size={18}
-                      tone={fresh ? "primary-fg" : "primary"}
+                      tone={fresh ? "primary-fg" : "muted-fg"}
                     />
                   </View>
                   <View className="min-w-0 flex-1 gap-0.5">
@@ -128,7 +125,7 @@ export function ActivityFeed({
                       {a.title}
                     </Text>
                     <Text variant="caption" tone="muted" numberOfLines={1}>
-                      {a.subtitle ? `${a.subtitle} · ` : ""}
+                      {a.subtitle ? `${a.subtitle}, ` : ""}
                       {relativeTime(a.ts)}
                     </Text>
                   </View>
@@ -136,7 +133,7 @@ export function ActivityFeed({
                     <Money
                       minor={a.amountMinor}
                       currency={a.currency}
-                      variant="label"
+                      variant="title"
                       weight="semibold"
                     />
                   ) : href ? (
