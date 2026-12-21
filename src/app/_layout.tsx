@@ -21,6 +21,9 @@ import { ToastProvider } from "@/ui/Toast";
 import { startApp } from "@/lib/startup";
 import { prepareStorage } from "@/platform/storageReady";
 import { initSettings, useSettings } from "@/features/settings/store";
+import { perfEvent, watchBusy } from "@/lib/perf";
+
+watchBusy();
 
 SplashScreen.preventAutoHideAsync();
 
@@ -52,7 +55,10 @@ export default function RootLayout() {
     if (starting) void starting.then(() => setStarted(true));
   }, []);
   useEffect(() => {
-    if (fontsLoaded && started) SplashScreen.hideAsync();
+    if (fontsLoaded && started) {
+      perfEvent("splash-hidden");
+      SplashScreen.hideAsync();
+    }
   }, [fontsLoaded, started]);
   if (!fontsLoaded || !started) return null;
   return (

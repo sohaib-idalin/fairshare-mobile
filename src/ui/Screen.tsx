@@ -1,4 +1,4 @@
-import { useCallback, type ReactNode, type Ref } from "react";
+import { useCallback, useEffect, useState, type ReactNode, type Ref } from "react";
 import type { ScrollViewInstance } from "react-native";
 import { RefreshControl, View } from "react-native";
 import Animated, {
@@ -8,8 +8,8 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
-import { useFocusEffect, useSegments } from "expo-router";
-import { noteScreenShown } from "@/lib/perf";
+import { useFocusEffect, useIsFocused, useRoute, useSegments } from "expo-router";
+import { noteScreenShown, perfEvent } from "@/lib/perf";
 import { EASE_EMPHASIZED, PAGE_IN_MS } from "./motion";
 import { useTheme } from "./theme/ThemeProvider";
 import { cn } from "./cn";
@@ -56,6 +56,14 @@ export function Screen({
       noteScreenShown(screenName);
     }, [screenName]),
   );
+  const routeName = useRoute().name;
+  const focusedNow = useIsFocused();
+  const [bornAt] = useState(() => performance.now());
+  useEffect(() => {
+    perfEvent(`built ${routeName} ${focusedNow ? "shown" : "hidden"} took=${Math.round(performance.now() - bornAt)}`);
+    // Once, when the page is first built.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // The web app's page-in, played each time the page comes into view (a tab
   // switch or opening it), and reset on leaving so it never flashes.
   const reduced = useReducedMotion();

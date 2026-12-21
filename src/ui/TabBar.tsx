@@ -41,7 +41,7 @@ export function TabBar({
               key={it.name}
               testID={`tab-${it.name}`}
               onPress={() => {
-                notePress();
+                notePress(`tab-${it.name}`);
                 Haptics.selectionAsync().catch(() => {});
                 onSelect(it.name);
               }}
