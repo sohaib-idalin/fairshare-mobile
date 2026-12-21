@@ -120,8 +120,8 @@ export default function Home() {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            className="-mx-5 mt-3"
-            contentContainerClassName="gap-2 px-5"
+            className="-mx-5 mt-2"
+            contentContainerClassName="gap-5 px-6"
           >
             {oweMe > 0 ? (
               <Attention
@@ -138,19 +138,21 @@ export default function Home() {
           </ScrollView>
         ) : null}
 
-        <View className="mt-4 flex-row gap-2">
-          {ACTIONS.map((a) => (
+        {/* One rail of four ways to add, not four separate cards. */}
+        <View className="mt-4 flex-row overflow-hidden rounded-lg border border-border/50 bg-surface">
+          {ACTIONS.map((a, i) => (
             <Pressable
               key={a.label}
               onPress={() => quickAdd(a.flow)}
               accessibilityRole="button"
               accessibilityLabel={`Add ${a.label.toLowerCase()}`}
               testID={`home-${a.flow.type}`}
-              className="min-h-[76px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-border/60 bg-surface px-1"
+              className={cn(
+                "min-h-[72px] flex-1 items-center justify-center gap-1 px-1",
+                i > 0 && "border-l border-border/60",
+              )}
             >
-              <View className="h-9 w-9 items-center justify-center rounded-full bg-primary-soft">
-                <Icon icon={a.icon} size={18} tone="primary" />
-              </View>
+              <Icon icon={a.icon} size={20} tone="primary" />
               {/* With large system text, "Transaction" shrinks to fit rather than being cut. */}
               <Text
                 variant="caption"
@@ -166,54 +168,51 @@ export default function Home() {
         </View>
 
         {top.length > 0 ? (
-          <View className="mt-6 gap-2">
+          <View className="mt-2">
             <SectionHeader
               title="Top balances"
               action="See all"
               onAction={() => router.navigate("/friends")}
             />
-            <View className="overflow-hidden rounded-lg border border-border/60 bg-surface">
-              {top.map((p, i) => (
-                <Pressable
-                  key={p.friendId}
-                  onPress={() => router.push(`/friend/${p.friendId}`)}
-                  accessibilityRole="button"
-                  testID={`home-top-${p.name}`}
-                  className={cn(
-                    "min-h-[60px] flex-row items-center gap-3 px-4 py-3",
-                    i > 0 && "border-t border-border/50",
-                  )}
-                >
-                  <Avatar name={p.name} color={p.color} size={36} />
-                  <Text variant="title" numberOfLines={1} className="flex-1">
-                    {p.name}
-                  </Text>
+            {top.map((p) => (
+              <Pressable
+                key={p.friendId}
+                onPress={() => router.push(`/friend/${p.friendId}`)}
+                accessibilityRole="button"
+                testID={`home-top-${p.name}`}
+                className="min-h-[64px] flex-row items-center gap-3 border-b border-border/70 px-1 py-2.5"
+              >
+                <Avatar name={p.name} color={p.color} size={38} />
+                <Text variant="title" numberOfLines={1} className="flex-1">
+                  {p.name}
+                </Text>
+                <View className="items-end">
                   <BalanceLines map={p.net} />
-                </Pressable>
-              ))}
-            </View>
+                  <Text variant="caption" tone="muted">
+                    {direction(p.net)}
+                  </Text>
+                </View>
+              </Pressable>
+            ))}
           </View>
         ) : null}
 
         {recent.length > 0 ? (
-          <View className="mt-6 gap-2">
+          <View className="mt-2">
             <SectionHeader
               title="Recent"
               action="Activity"
               onAction={() => router.navigate("/activity")}
             />
-            <View className="overflow-hidden rounded-lg border border-border/60 bg-surface">
-              {recent.map((r, i) => (
+            <View>
+              {recent.map((r) => (
                 <Pressable
                   key={r.id}
                   onPress={() => router.push(r.to)}
                   accessibilityRole="button"
-                  className={cn(
-                    "min-h-[60px] flex-row items-center gap-3 px-4 py-3",
-                    i > 0 && "border-t border-border/50",
-                  )}
+                  className="min-h-[60px] flex-row items-center gap-3 border-b border-border/70 px-1 py-2.5"
                 >
-                  <View className="h-9 w-9 items-center justify-center rounded-full bg-muted">
+                  <View className="h-9 w-9 items-center justify-center rounded-[12px] bg-surface">
                     <Icon icon={r.icon} size={17} tone="muted-fg" />
                   </View>
                   <View className="min-w-0 flex-1">
@@ -221,13 +220,13 @@ export default function Home() {
                       {r.title}
                     </Text>
                     <Text variant="caption" tone="muted" numberOfLines={1}>
-                      {r.subtitle} · {relativeTime(r.ts)}
+                      {r.subtitle}, {relativeTime(r.ts)}
                     </Text>
                   </View>
                   <Money
                     minor={r.amount}
                     currency={r.currency}
-                    variant="label"
+                    variant="title"
                     weight="semibold"
                   />
                 </Pressable>
@@ -255,10 +254,8 @@ function Attention({
     <Pressable
       onPress={() => router.navigate("/friends")}
       accessibilityRole="button"
-      className={cn(
-        "min-h-10 flex-row items-center gap-2 rounded-full px-4",
-        tone === "credit" ? "bg-credit/12" : "bg-debt/12",
-      )}
+      hitSlop={6}
+      className="min-h-10 flex-row items-center gap-2"
     >
       <View
         className={cn(
@@ -272,6 +269,15 @@ function Attention({
       <Icon icon={ChevronRight} size={14} tone={tone} />
     </Pressable>
   );
+}
+
+/** The words under an amount, so colour is never the only sign of direction. */
+function direction(net: Record<string, number>): string {
+  const vals = Object.values(net).filter((v) => v !== 0);
+  if (vals.length === 0) return "";
+  if (vals.every((v) => v > 0)) return "owes you";
+  if (vals.every((v) => v < 0)) return "you owe";
+  return "both ways";
 }
 
 interface Recent {
@@ -288,9 +294,11 @@ interface Recent {
 /** The last few things that moved money, friends and groups together. */
 function recentItems(data: AppData): Recent[] {
   const out: Recent[] = [];
+  const friends = new Map(data.friends.filter((x) => !x.deletedAt).map((x) => [x.id, x]));
+  const groups = new Map(data.groups.filter((x) => !x.deletedAt).map((x) => [x.id, x]));
   for (const t of data.transactions) {
     if (t.deletedAt) continue;
-    const f = data.friends.find((x) => x.id === t.friendId && !x.deletedAt);
+    const f = friends.get(t.friendId);
     if (!f) continue;
     out.push({
       id: t.id,
@@ -310,7 +318,7 @@ function recentItems(data: AppData): Recent[] {
   }
   for (const e of data.expenses) {
     if (e.deletedAt) continue;
-    const g = data.groups.find((x) => x.id === e.groupId && !x.deletedAt);
+    const g = groups.get(e.groupId);
     if (!g) continue;
     out.push({
       id: e.id,
@@ -372,7 +380,7 @@ function ThisMonth({
   const max = Math.max(1, g, r);
 
   return (
-    <View className="mt-6">
+    <View className="mt-5">
       <Pressable
         onPress={() => setOpen((o) => !o)}
         accessibilityRole="button"
@@ -380,8 +388,8 @@ function ThisMonth({
         className="min-h-12 flex-row items-center gap-2"
         testID="home-month"
       >
-        <Icon icon={TrendingUp} size={16} tone="primary" />
-        <Text variant="title" className="flex-1">
+        <Icon icon={TrendingUp} size={17} tone="fg" />
+        <Text variant="title" weight="bold" className="flex-1">
           This month
         </Text>
         <Icon
