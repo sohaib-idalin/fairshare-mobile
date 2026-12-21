@@ -8,7 +8,8 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useSegments } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EASE_EMPHASIZED, PAGE_IN_MS } from "./motion";
 import { useTheme } from "./theme/ThemeProvider";
 import { cn } from "./cn";
@@ -47,6 +48,12 @@ export function Screen({
   followFocus?: boolean;
 }) {
   const { c } = useTheme();
+  // The app draws edge to edge. Inside the tabs the tab bar already sits above
+  // Android's navigation buttons; anywhere else the last row would end up
+  // under them, so the page adds that height itself.
+  const insets = useSafeAreaInsets();
+  const inTabs = useSegments()[0] === "(tabs)";
+  const bottom = bottomSpace + (inTabs ? 0 : insets.bottom);
   // The web app's page-in, played each time the page comes into view (a tab
   // switch or opening it), and reset on leaving so it never flashes.
   const reduced = useReducedMotion();
@@ -107,7 +114,7 @@ export function Screen({
       scrollEventThrottle={16}
       className="flex-1 bg-bg"
       contentContainerStyle={{
-        paddingBottom: bottomSpace,
+        paddingBottom: bottom,
         ...(stickyHeaderIndices ? { paddingHorizontal: 16 } : {}),
       }}
       keyboardShouldPersistTaps="handled"

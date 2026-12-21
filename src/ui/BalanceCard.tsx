@@ -3,6 +3,7 @@ import { formatMinor } from '@/domain/money';
 import { Pressable } from './Pressable';
 import { Text } from './Text';
 import { Money } from './Money';
+import { ValueSwap } from './ValueSwap';
 
 /**
  * Both halves of what's outstanding as one bar: green is owed to you, red is
@@ -31,7 +32,7 @@ export function BalanceMeter({ owed, owe }: { owed: number; owe: number }) {
 
 function joined(map: Record<string, number>): string {
   const e = Object.entries(map).filter(([, v]) => v !== 0);
-  return e.length ? e.map(([c, v]) => formatMinor(Math.abs(v), c, undefined, { signDisplay: 'never' })).join(' · ') : '—';
+  return e.length ? e.map(([c, v]) => formatMinor(Math.abs(v), c, undefined, { signDisplay: 'never' })).join(' · ') : '';
 }
 
 export interface BalanceCardProps {
@@ -50,11 +51,14 @@ export interface BalanceCardProps {
 /** The home screen's one bold element: the overall balance. */
 export function BalanceCard({ net, owed, owe, converted, meter, onPressOwed, onPressOwe }: BalanceCardProps) {
   const entries = Object.entries(net).filter(([, v]) => v !== 0);
+  const owedText = joined(owed);
+  const oweText = joined(owe);
   return (
     <View className="overflow-hidden rounded-xl border border-primary/15 bg-primary-soft/40 p-5" accessibilityLabel="Overall balance">
       <Text variant="label" weight="semibold" tone="primary">
         Overall balance
       </Text>
+      <ValueSwap value={JSON.stringify([net, converted?.minor])}>
       {entries.length === 0 ? (
         <Text variant="headline" weight="extrabold" tone="muted" className="mt-1">
           All settled up
@@ -82,6 +86,7 @@ export function BalanceCard({ net, owed, owe, converted, meter, onPressOwed, onP
           ))}
         </View>
       )}
+      </ValueSwap>
       <View className="mt-4">
         <BalanceMeter owed={meter.owed} owe={meter.owe} />
       </View>
@@ -90,16 +95,16 @@ export function BalanceCard({ net, owed, owe, converted, meter, onPressOwed, onP
           <Text variant="label" tone="muted">
             Owed to you
           </Text>
-          <Text variant="title" weight="bold" tone="credit" tabular numberOfLines={1} adjustsFontSizeToFit className="mt-0.5">
-            {joined(owed)}
+          <Text variant="title" weight="bold" tone={owedText ? 'credit' : 'muted'} tabular numberOfLines={1} adjustsFontSizeToFit className="mt-0.5">
+            {owedText || 'Nothing'}
           </Text>
         </Pressable>
         <Pressable onPress={onPressOwe} accessibilityRole="button" className="min-w-0 flex-1 rounded-lg bg-surface/70 p-3">
           <Text variant="label" tone="muted">
             You owe
           </Text>
-          <Text variant="title" weight="bold" tone="debt" tabular numberOfLines={1} adjustsFontSizeToFit className="mt-0.5">
-            {joined(owe)}
+          <Text variant="title" weight="bold" tone={oweText ? 'debt' : 'muted'} tabular numberOfLines={1} adjustsFontSizeToFit className="mt-0.5">
+            {oweText || 'Nothing'}
           </Text>
         </Pressable>
       </View>

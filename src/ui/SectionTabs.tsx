@@ -13,7 +13,11 @@ export interface SectionTab<T extends string> {
   icon: LucideIcon;
 }
 
-/** Below this width five labelled tabs don't fit, so inactive tabs show their icon only. */
+/**
+ * Below this width five labels don't fit beside their icons, so each tab puts
+ * its short label under its icon instead. (Icons alone were hard to tell
+ * apart: scale, pie, clock and sliders.)
+ */
 const COMPACT_BELOW = 420;
 /** Below this even one label and four icons overflow, so every tab is an icon. */
 const ICONS_ONLY_BELOW = 340;
@@ -38,6 +42,7 @@ export function SectionTabs<T extends string>({
   const { width } = useWindowDimensions();
   const compact = width < COMPACT_BELOW;
   const iconsOnly = width < ICONS_ONLY_BELOW;
+  const stacked = compact && !iconsOnly;
   const reduced = useReducedMotion();
   const strip = useRef<ComponentRef<typeof ScrollView>>(null);
   const [boxes, setBoxes] = useState<Partial<Record<T, LayoutRectangle>>>({});
@@ -70,16 +75,16 @@ export function SectionTabs<T extends string>({
       accessibilityRole="tablist"
       contentContainerClassName="grow"
     >
-      <View className="grow flex-row gap-1 rounded-full bg-muted p-1">
+      <View className={cn('grow flex-row gap-1 bg-muted p-1', stacked ? 'rounded-[22px]' : 'rounded-full')}>
         <Animated.View
           pointerEvents="none"
           style={[{ position: "absolute", top: 4, bottom: 4, left: 0 }, pill]}
         >
-          <View className="flex-1 rounded-full border border-border/60 bg-surface" style={{ elevation: 1 }} />
+          <View className={cn('flex-1 border border-border/60 bg-surface', stacked ? 'rounded-[18px]' : 'rounded-full')} style={{ elevation: 1 }} />
         </Animated.View>
         {items.map((t) => {
           const on = t.value === value;
-          const hideLabel = iconsOnly || (compact && !on);
+          const hideLabel = iconsOnly;
           return (
             <Pressable
               key={t.value}
@@ -93,11 +98,16 @@ export function SectionTabs<T extends string>({
               accessibilityLabel={t.label}
               accessibilityState={{ selected: on }}
               dim={0.6}
-              className={cn('min-h-[40px] grow flex-row items-center justify-center gap-1.5 rounded-full', hideLabel ? 'px-3' : 'px-3.5')}
+              haptic={!on}
+              className={cn(
+                'grow items-center justify-center',
+                stacked ? 'min-h-[52px] basis-0 gap-0.5 rounded-[18px] px-1' : 'min-h-[40px] flex-row gap-1.5 rounded-full',
+                !stacked && (hideLabel ? 'px-3' : 'px-3.5'),
+              )}
             >
-              <Icon icon={t.icon} size={16} tone={on ? 'primary' : 'muted-fg'} strokeWidth={on ? 2.4 : 2} />
+              <Icon icon={t.icon} size={stacked ? 18 : 16} tone={on ? 'primary' : 'muted-fg'} strokeWidth={on ? 2.4 : 2} />
               {hideLabel ? null : (
-                <Text variant="label" weight="semibold" tone={on ? 'primary' : 'muted'} numberOfLines={1}>
+                <Text variant={stacked ? 'caption' : 'label'} weight="semibold" tone={on ? 'primary' : 'muted'} numberOfLines={1}>
                   {t.label}
                 </Text>
               )}

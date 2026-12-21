@@ -1,5 +1,6 @@
 import { BackHandler, StyleSheet, View } from "react-native";
 import { useEffect, useState, type ReactNode } from "react";
+import { usePathname } from "expo-router";
 import Animated, {
   Extrapolation,
   interpolate,
@@ -100,6 +101,8 @@ export function QuickAddFab({
   const setMenu = useQuickAdd((s) => s.setMenu);
   const start = useQuickAdd((s) => s.open);
   const actions = contextualActions(context);
+  // Settings has nothing to add to, so the button stays off that page.
+  const hidden = usePathname() === "/settings";
 
   // One progress value drives everything, like the web app: the button
   // narrows to a circle and its plus turns into a cross, the scrim fades, and
@@ -154,6 +157,7 @@ export function QuickAddFab({
     return () => sub.remove();
   }, [open, setMenu]);
 
+  if (hidden && !open) return null;
   return (
     <>
       {mounted ? (
