@@ -64,17 +64,14 @@ export function BalancesTab({
 
   return (
     <View className="gap-5">
-      <View className="overflow-hidden rounded-lg border border-border/60 bg-surface">
-        {rows.map(({ m, net }, i) => (
+      <View className="border-t border-border/70">
+        {rows.map(({ m, net }) => (
           <View
             key={m.id}
-            className={cn(
-              "min-h-[60px] flex-row items-center gap-3 px-4 py-3",
-              i > 0 && "border-t border-border/50",
-            )}
+            className="min-h-[62px] flex-row items-center gap-3 border-b border-border/70 px-1 py-3"
             testID={`balance-${m.displayName}`}
           >
-            <Avatar name={m.displayName} size={36} />
+            <Avatar name={m.displayName} size={38} />
             <View className="min-w-0 flex-1">
               <Text variant="title" numberOfLines={1}>
                 {m.kind === "you" ? "You" : m.displayName}
@@ -107,12 +104,12 @@ export function BalancesTab({
           />
         </View>
         {plan.length === 0 ? (
-          <View className="flex-row items-center gap-3 rounded-lg bg-credit/10 px-4 py-4">
+          <View className="flex-row items-center gap-3 rounded-lg bg-credit-soft px-4 py-4">
             <Icon icon={CheckCheck} size={20} tone="credit" />
             <Text weight="medium">Everyone is settled up.</Text>
           </View>
         ) : (
-          <View className="overflow-hidden rounded-lg border border-border/60 bg-surface">
+          <View className="overflow-hidden rounded-lg border border-border/50 bg-surface">
             {plan.map((p, i) => (
               <View
                 key={`${p.from}-${p.to}-${p.currency}`}

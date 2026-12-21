@@ -151,11 +151,11 @@ export function ExpensesTab({
             variant="label"
             weight="semibold"
             tone="muted"
-            className="mb-1.5 px-1"
+            className="mb-0.5 px-1"
           >
             {g.day}
           </Text>
-          <View className="gap-2">
+          <View className="border-t border-border/70">
             {g.items.map((e) => {
               const paid =
                 e.payers.find((p) => p.memberId === youId)?.amountMinor ?? 0;
@@ -214,11 +214,11 @@ export function ExpensesTab({
                     }
                     testID={`expense-${label}`}
                     className={cn(
-                      "flex-row items-center gap-3 rounded-lg border bg-surface px-4",
-                      compact ? "min-h-[58px] py-2" : "min-h-[72px] py-3",
+                      "flex-row items-center gap-3 border-b px-1",
+                      compact ? "min-h-[58px] py-2" : "min-h-[70px] py-3",
                       picked
-                        ? "border-primary bg-primary-soft/40"
-                        : "border-border/60",
+                        ? "border-primary/30 bg-primary-soft"
+                        : "border-border/70 bg-bg",
                     )}
                   >
                     {selected ? (
@@ -242,12 +242,12 @@ export function ExpensesTab({
                     ) : null}
                     <View
                       className={cn(
-                        "h-10 w-10 items-center justify-center rounded-full",
+                        "h-10 w-10 items-center justify-center rounded-[13px]",
                         transfer
                           ? "bg-primary-soft"
                           : income
-                            ? "bg-credit/15"
-                            : "bg-muted",
+                            ? "bg-credit-soft"
+                            : "bg-surface",
                       )}
                     >
                       <Icon

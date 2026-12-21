@@ -42,24 +42,27 @@ export function BalanceLines({
   emptyLabel = 'Settled up',
   variant = 'title',
   align = 'right',
+  onInk = false,
 }: {
   map: Record<string, number>;
   emptyLabel?: string;
   variant?: TextProps['variant'];
   align?: 'left' | 'right';
+  /** Light credit and debt colours, for the dark ledger slab. */
+  onInk?: boolean;
 }) {
   const round = useSettings((st) => st.roundBalances);
   const entries = Object.entries(map).filter(([, v]) => v !== 0);
   if (entries.length === 0)
     return (
-      <Text variant="label" tone="muted" weight="normal">
+      <Text variant="label" tone="muted" weight="normal" className={onInk ? 'text-ink-muted' : ''}>
         {emptyLabel}
       </Text>
     );
   return (
     <View className={align === 'right' ? 'items-end' : 'items-start'}>
       {entries.map(([cur, v]) => (
-        <Money key={cur} minor={v} currency={cur} tone="signed" round={round} variant={variant ?? 'title'} />
+        <Money key={cur} minor={v} currency={cur} tone="signed" round={round} variant={variant ?? 'title'} className={onInk ? (v > 0 ? 'text-ink-credit' : 'text-ink-debt') : ''} />
       ))}
     </View>
   );

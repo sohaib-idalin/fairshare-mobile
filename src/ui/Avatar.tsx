@@ -37,19 +37,19 @@ export function Avatar({ name, color, emoji, size = 40 }: AvatarProps) {
 }
 
 /** Overlapping avatars for a group's members. */
-export function AvatarStack({ names, max = 4, size = 26 }: { names: string[]; max?: number; size?: number }) {
+export function AvatarStack({ names, max = 4, size = 26, onInk = false }: { names: string[]; max?: number; size?: number; onInk?: boolean }) {
   const shown = names.slice(0, max);
   const extra = names.length - shown.length;
   return (
     <View className="flex-row items-center">
       {shown.map((n, i) => (
-        <View key={i} className="border-2 border-bg" style={{ marginLeft: i === 0 ? 0 : -size * 0.3, borderRadius: Math.round((size + 4) * 0.36) }}>
+        <View key={i} className={onInk ? 'border-2 border-ink' : 'border-2 border-bg'} style={{ marginLeft: i === 0 ? 0 : -size * 0.3, borderRadius: Math.round((size + 4) * 0.36) }}>
           <Avatar name={n} size={size} />
         </View>
       ))}
       {extra > 0 && (
         <View
-          className="items-center justify-center border-2 border-bg bg-muted"
+          className={onInk ? 'items-center justify-center border-2 border-ink bg-ink-fg/15' : 'items-center justify-center border-2 border-bg bg-muted'}
           style={{ width: size + 4, height: size + 4, marginLeft: -size * 0.3, borderRadius: Math.round((size + 4) * 0.36) }}
         >
           <Text variant="caption" weight="semibold" tone="muted" allowFontScaling={false}>

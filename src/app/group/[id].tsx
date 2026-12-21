@@ -249,12 +249,12 @@ export default function GroupDetail() {
       )}
       <Screen bottomSpace={32} stickyHeaderIndices={[1]} testID="group-screen">
         <View
-          className="mb-4 gap-4 rounded-xl border border-primary/15 bg-primary-soft/25 p-5"
+          className="mb-3 gap-4 rounded-xl bg-ink p-5"
           accessibilityLabel={balanceSentence(net, "The group")}
         >
           <View className="flex-row items-center justify-between gap-3">
             <View className="min-w-0 flex-1 gap-1.5">
-              <Text variant="label" tone="muted">
+              <Text variant="label" className="text-ink-muted">
                 {Object.values(net).some((v) => v > 0)
                   ? "You get back"
                   : Object.values(net).some((v) => v < 0)
@@ -264,13 +264,14 @@ export default function GroupDetail() {
               <BalanceLines
                 map={net}
                 emptyLabel="You're settled up"
-                variant="headline"
+                variant="display"
                 align="left"
+                onInk
               />
             </View>
             <View className="items-end gap-1.5">
-              <AvatarStack names={others} size={28} max={4} />
-              <Text variant="caption" tone="muted">
+              <AvatarStack names={others} size={28} max={4} onInk />
+              <Text variant="caption" className="text-ink-muted">
                 {members.length} {members.length === 1 ? "person" : "people"}
               </Text>
               {group.archived ? <Badge label="Archived" tone="muted" /> : null}
@@ -280,6 +281,7 @@ export default function GroupDetail() {
             <Button
               label="Add expense"
               icon={Receipt}
+              variant="onInk"
               className="flex-1"
               onPress={() => setOpen({ kind: "expense" })}
               testID="group-add-expense"
@@ -287,7 +289,7 @@ export default function GroupDetail() {
             <Button
               label="Settle"
               icon={HandCoins}
-              variant="secondary"
+              variant="outlineOnInk"
               className="flex-1"
               disabled={members.length < 2}
               onPress={() => changeTab("balances")}
@@ -297,7 +299,7 @@ export default function GroupDetail() {
         </View>
 
         {/* The tabs stay at the top while a long tab scrolls. */}
-        <View className="-mx-4 mb-2 bg-bg py-2">
+        <View className="-mx-4 mb-2 bg-bg px-2 pt-1">
           <SectionTabs
             items={TABS}
             value={tab}
