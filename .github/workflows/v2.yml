@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       modes:
-        description: Modes to run the flows in (light, dark, large; motion records Settings with animations on)
+        description: Modes to run the flows in (light, dark, large; motion records Settings with animations on; perf times each screen)
         default: light dark
       release:
         description: Also build the signed phone APK (arm64 and armv7) and keep it as an artifact

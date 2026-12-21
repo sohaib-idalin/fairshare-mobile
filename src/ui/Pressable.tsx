@@ -6,6 +6,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import * as Haptics from "expo-haptics";
+import { notePress } from "@/lib/perf";
 
 export interface PressableProps extends Omit<RNPressableProps, "style"> {
   className?: string;
@@ -46,6 +47,7 @@ export function Pressable({
         onPressOut?.(e);
       }}
       onPress={(e) => {
+        notePress();
         if (haptic) Haptics.selectionAsync().catch(() => {});
         onPress?.(e);
       }}
