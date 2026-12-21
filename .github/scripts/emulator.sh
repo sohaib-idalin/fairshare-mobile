@@ -79,6 +79,10 @@ motion() {
 # .maestro/perf/ three times from a cold start and prints each screen's time
 # (FSPERF lines from the app) and the cold start time Android reports.
 perf() {
+  # Animations on, as on a real phone, so the page fade-in plays while timed.
+  adb shell settings put global window_animation_scale 1
+  adb shell settings put global transition_animation_scale 1
+  adb shell settings put global animator_duration_scale 1
   adb shell cmd uimode night no
   adb shell settings put system font_scale 1.0
   sleep 8
@@ -106,6 +110,9 @@ perf() {
   echo "===== SPEED SUMMARY ====="
   cat "$OUT/perf.txt"
   echo "===== END SPEED SUMMARY ====="
+  adb shell settings put global window_animation_scale 0
+  adb shell settings put global transition_animation_scale 0
+  adb shell settings put global animator_duration_scale 0
 }
 
 for MODE in ${MODES:-light dark}; do
