@@ -39,6 +39,7 @@ import { SettleForm } from '@/features/friends/SettleForm';
 import { ReminderForm } from '@/features/friends/ReminderForm';
 import { MergeForm } from '@/features/friends/MergeForm';
 import type { FriendTransaction } from '@/domain/types';
+import { useProgressive } from '@/ui/useProgressive';
 
 type Open = null | { kind: 'txn'; editing?: FriendTransaction } | { kind: 'settle' } | { kind: 'remind' } | { kind: 'merge' } | { kind: 'edit' };
 
@@ -63,7 +64,7 @@ export default function FriendDetail() {
         : { combined: {}, direct: {}, groups: [] as FriendGroupDerived[], txns: [] as FriendTransaction[] },
     [data, friend],
   );
-  const withReceipts = useLiveRead(() => new Set(db.attachments.where('ownerType').equals('friendTxn').allSync().map((a) => a.ownerId)), ['attachments'], 'friendTxn');
+  const withReceipts = useLiveRead(() => new Set(db.attachments.where('ownerType').equals('friendTxn').pluckSync('ownerId') as string[]), ['attachments'], 'friendTxn');
 
   if (!friend) {
     return (
@@ -294,6 +295,7 @@ function Ledger({
 }) {
   const compact = useSettings((s) => s.density === 'compact');
   const [limit, setLimit] = useState(60);
+  const shown = useProgressive(limit);
   const runningById = new Map<string, number>();
   if (running) {
     const per: Record<string, number> = {};
@@ -304,7 +306,7 @@ function Ledger({
     }
   }
   const days: { day: string; items: FriendTransaction[] }[] = [];
-  for (const t of txns.slice(0, limit)) {
+  for (const t of txns.slice(0, shown)) {
     const d = dayLabel(t.occurredOn);
     const last = days[days.length - 1];
     if (last && last.day === d) last.items.push(t);

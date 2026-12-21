@@ -28,6 +28,8 @@ import { magnitudeIn } from '@/domain/rates';
 import { humaneDate } from '@/lib/dates';
 import { useListPref, useSettings } from '@/features/settings/store';
 import { useQuickAdd } from '@/features/quickadd/store';
+import { useProgressive } from '@/ui/useProgressive';
+import { heldWhenHidden } from '@/ui/Freeze';
 
 type Sort = 'recent' | 'name' | 'balance';
 type Filter = 'all' | 'owesMe' | 'iOwe';
@@ -37,7 +39,7 @@ const SORTS: { value: Sort; label: string }[] = [
   { value: 'balance', label: 'Balance' },
 ];
 
-export default function Groups() {
+function Groups() {
   const data = useAppData();
   const toast = useToast();
   const quickAdd = useQuickAdd((s) => s.open);
@@ -77,6 +79,7 @@ export default function Groups() {
         return (b.last ?? '').localeCompare(a.last ?? '') || b.group.updatedAt - a.group.updatedAt;
       });
   }, [data, filter, sort, defaultCurrency, rates]);
+  const shown = useProgressive(rows.length);
 
   const toggle = (id: string) =>
     setSelected((s) => {
@@ -171,7 +174,7 @@ export default function Groups() {
             />
 
             <View className="border-t border-border/70">
-              {rows.map(({ group, members, net, count: n, last }) => (
+              {rows.slice(0, shown).map(({ group, members, net, count: n, last }) => (
                 <SwipeRow
                   key={group.id}
                   {...(selected ? {} : { swipeRight: { icon: Receipt, label: 'Expense', tone: 'primary' as const, onAction: () => quickAdd({ type: 'expense', groupId: group.id }) } })}
@@ -254,3 +257,6 @@ export default function Groups() {
     </View>
   );
 }
+
+// Held as it is while another tab is open (see ui/Freeze).
+export default heldWhenHidden(Groups);

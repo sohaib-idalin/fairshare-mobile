@@ -28,6 +28,8 @@ import type { CurrencyMap } from '@/domain/balance';
 import { useListPref, useSettings } from '@/features/settings/store';
 import { useQuickAdd } from '@/features/quickadd/store';
 import { FriendRow } from '@/features/friends/FriendRow';
+import { useProgressive } from '@/ui/useProgressive';
+import { heldWhenHidden } from '@/ui/Freeze';
 
 type Sort = 'balance' | 'name' | 'recent';
 type Filter = 'all' | 'owesMe' | 'iOwe';
@@ -37,7 +39,7 @@ const SORTS: { value: Sort; label: string }[] = [
   { value: 'recent', label: 'Recent' },
 ];
 
-export default function Friends() {
+function Friends() {
   const data = useAppData();
   const toast = useToast();
   const quickAdd = useQuickAdd((s) => s.open);
@@ -76,6 +78,8 @@ export default function Friends() {
         return b.mag - a.mag;
       });
   }, [data, query, filter, sort, defaultCurrency, rates]);
+
+  const shown = useProgressive(rows.length);
 
   const totals = useMemo(() => {
     const withFriends = directOnlyTotals(data);
@@ -214,7 +218,7 @@ export default function Friends() {
             />
 
             <View className="border-t border-border/70">
-              {rows.map(({ friend, net, direct, groups, hasGroup }) => {
+              {rows.slice(0, shown).map(({ friend, net, direct, groups, hasGroup }) => {
                 const settled = Object.keys(net).length === 0;
                 return (
                   <SwipeRow
@@ -295,3 +299,6 @@ export default function Friends() {
     </View>
   );
 }
+
+// Held as it is while another tab is open (see ui/Freeze).
+export default heldWhenHidden(Friends);

@@ -28,6 +28,7 @@ import { cn } from "@/ui/cn";
 import { dayLabel, relativeTime } from "@/lib/dates";
 import type { ActivityEntry, ActivityKind } from "@/domain/types";
 import { activityHref } from "./links";
+import { useProgressive } from "@/ui/useProgressive";
 
 const ICONS: Record<ActivityKind, LucideIcon> = {
   "friend.add": UserPlus,
@@ -58,12 +59,18 @@ export function ActivityFeed({
   entries,
   emptyBody,
   unreadAfter = Infinity,
+  moreAvailable = false,
+  onMore,
 }: {
   entries: ActivityEntry[];
   emptyBody: string;
   unreadAfter?: number;
+  /** Older entries exist beyond `entries`, read with `onMore`. */
+  moreAvailable?: boolean;
+  onMore?: () => void;
 }) {
   const [limit, setLimit] = useState(80);
+  const shown = useProgressive(limit);
   if (entries.length === 0)
     return (
       <EmptyState
@@ -74,7 +81,7 @@ export function ActivityFeed({
     );
 
   const days: { day: string; items: ActivityEntry[] }[] = [];
-  for (const e of entries.slice(0, limit)) {
+  for (const e of entries.slice(0, shown)) {
     const d = dayLabel(localISO(e.ts));
     const last = days[days.length - 1];
     if (last && last.day === d) last.items.push(e);
@@ -145,11 +152,14 @@ export function ActivityFeed({
           </View>
         </View>
       ))}
-      {entries.length > limit ? (
+      {entries.length > limit || moreAvailable ? (
         <Button
           label="Show older"
           variant="ghost"
-          onPress={() => setLimit((l) => l + 80)}
+          onPress={() => {
+            if (limit + 80 > entries.length) onMore?.();
+            setLimit((l) => l + 80);
+          }}
         />
       ) : null}
     </View>

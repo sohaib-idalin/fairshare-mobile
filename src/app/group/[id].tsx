@@ -117,8 +117,7 @@ export default function GroupDetail() {
         db.attachments
           .where("ownerType")
           .equals("expense")
-          .allSync()
-          .map((a) => a.ownerId),
+          .pluckSync("ownerId") as string[],
       ),
     ["attachments"],
     "expense",

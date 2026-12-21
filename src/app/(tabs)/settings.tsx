@@ -79,10 +79,12 @@ import {
 import { NewCategorySheet } from "@/features/settings/NewCategorySheet";
 import { addCustomCategory, deleteCustomCategory } from "@/data/extras";
 import { resetApp } from "@/data/reset";
+import { useProgressive } from "@/ui/useProgressive";
+import { heldWhenHidden } from "@/ui/Freeze";
 
 const VERSION = Constants.expoConfig?.version ?? "2.0.0";
 
-export default function SettingsTab() {
+function SettingsTab() {
   const s = useSettings();
   const data = useAppData();
   const toast = useToast();
@@ -92,6 +94,7 @@ export default function SettingsTab() {
   >(null);
   const [busy, setBusy] = useState<null | "export" | "import" | "demo">(null);
   const [query, setQuery] = useState("");
+  const rest = useProgressive(1, 0) === 1;
   const scroll = useRef<ScrollViewInstance>(null);
   const jumpTo = useRef<string | null>(null);
   const results = searchSettings(query);
@@ -327,6 +330,10 @@ export default function SettingsTab() {
               </Row>
             </Section>
 
+            {/* The sections below the first screenful are drawn a moment later,
+                so the tab opens without waiting for all of them. */}
+            {rest ? (
+            <>
             <Section title="Categories">
               <CustomCategories />
             </Section>
@@ -437,8 +444,8 @@ export default function SettingsTab() {
               />
               <AboutItem icon={Scale} title="Open-source licenses">
                 React Native, Expo, React, Zustand, Drizzle ORM, big.js,
-                date-fns and NativeWind (MIT); lucide-react-native (ISC); Inter
-                (SIL Open Font License). Each stays under its own license.
+                date-fns and NativeWind (MIT); lucide-react-native (ISC); Bricolage Grotesque and
+                Instrument Sans (SIL Open Font License). Each stays under its own license.
               </AboutItem>
               <AboutItem icon={Sparkles} title="What's new">
                 {`FairShare ${VERSION} is rebuilt as a real Android app. Lists, sheets and swipes run at your phone's full speed, and everything still works offline. New in this version: sounds you can turn on, a compact list setting, a balance history line for friends and group members, picking friends from your contacts, cloud backups, public read-only links, and receipts shared straight from your gallery or other apps.`}
@@ -464,6 +471,8 @@ export default function SettingsTab() {
                 }}
               />
             </Section>
+            </>
+            ) : null}
           </SectionLayout.Provider>
         )}
       </Screen>
@@ -904,3 +913,6 @@ function AccountEntry() {
     </Pressable>
   );
 }
+
+// Held as it is while another tab is open (see ui/Freeze).
+export default heldWhenHidden(SettingsTab);

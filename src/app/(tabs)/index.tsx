@@ -31,6 +31,7 @@ import { getCategory } from "@/domain/categories";
 import { humaneDate, relativeTime, todayLong } from "@/lib/dates";
 import { useSettings } from "@/features/settings/store";
 import { useQuickAdd, type QuickAddFlow } from "@/features/quickadd/store";
+import { heldWhenHidden } from "@/ui/Freeze";
 
 function greeting(d = new Date()): string {
   const h = d.getHours();
@@ -54,7 +55,7 @@ const ACTIONS: {
   { icon: Boxes, label: "Group", flow: { type: "newGroup" } },
 ];
 
-export default function Home() {
+function Home() {
   const data = useAppData();
   const {
     defaultCurrency,
@@ -493,3 +494,6 @@ function Meter({
     </View>
   );
 }
+
+// Held as it is while another tab is open (see ui/Freeze).
+export default heldWhenHidden(Home);

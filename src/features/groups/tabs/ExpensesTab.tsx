@@ -28,6 +28,7 @@ import {
   EMPTY_FILTERS,
   type ExpenseFilterState,
 } from "../filters";
+import { useProgressive } from "@/ui/useProgressive";
 
 /**
  * The group's expenses by day, newest first. Tap to open, swipe right to edit, left to delete.
@@ -63,6 +64,7 @@ export function ExpensesTab({
 }) {
   const compact = useSettings((s) => s.density === "compact");
   const [limit, setLimit] = useState(60);
+  const shown = useProgressive(limit);
   const nameOf = (id: string) => members.find((m) => m.id === id)?.displayName;
 
   if (expenses.length === 0) {
@@ -95,7 +97,7 @@ export function ExpensesTab({
   };
 
   const days: { day: string; items: Expense[] }[] = [];
-  for (const e of filtered.slice(0, limit)) {
+  for (const e of filtered.slice(0, shown)) {
     const d = dayLabel(e.occurredOn);
     const last = days[days.length - 1];
     if (last && last.day === d) last.items.push(e);

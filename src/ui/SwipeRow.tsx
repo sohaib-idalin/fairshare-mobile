@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
@@ -98,6 +98,9 @@ export function SwipeRow({
 }) {
   const dx = useSharedValue(0);
   const reduced = useReducedMotion();
+  // The coloured layers behind the row are drawn only once a finger touches
+  // it. A long list used to build two hidden layers for every row on opening.
+  const [armed, setArmed] = useState(false);
   const canRight = !!swipeRight;
   const canLeft = !!swipeLeft;
   const runRight = () => swipeRight?.onAction();
@@ -143,9 +146,9 @@ export function SwipeRow({
 
   if (!swipeRight && !swipeLeft) return <>{children}</>;
   return (
-    <View>
-      {swipeRight ? <Behind action={swipeRight} side="left" dx={dx} /> : null}
-      {swipeLeft ? <Behind action={swipeLeft} side="right" dx={dx} /> : null}
+    <View onTouchStart={armed ? undefined : () => setArmed(true)}>
+      {armed && swipeRight ? <Behind action={swipeRight} side="left" dx={dx} /> : null}
+      {armed && swipeLeft ? <Behind action={swipeLeft} side="right" dx={dx} /> : null}
       <GestureDetector gesture={pan}>
         <Animated.View style={row}>{children}</Animated.View>
       </GestureDetector>

@@ -1,5 +1,6 @@
+import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
-import { Redirect, Tabs } from "expo-router";
+import { Redirect, Tabs, router } from "expo-router";
 import { Bell, Boxes, Home, Settings, Users } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TabBar, type TabItem } from "@/ui/TabBar";
@@ -18,11 +19,34 @@ const TABS: Omit<TabItem, "badge">[] = [
   { name: "settings", label: "Settings", icon: Settings },
 ];
 
+/** The tabs built in the background after Home, in the order people open them. */
+const PREPARE = ["/friends", "/groups", "/activity", "/settings"] as const;
+
 export default function TabsLayout() {
   const onboarded = useSettings((s) => s.onboarded);
   const set = useSettings((s) => s.set);
   const unread = useUnreadActivity();
   const insets = useSafeAreaInsets();
+  // Each tab used to be built the first time it was opened, so that first
+  // visit felt heavy. Once Home is on screen, the other tabs are built one by
+  // one in the background, and opening them later is instant.
+  useEffect(() => {
+    if (!onboarded) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const queue = [...PREPARE];
+    const next = () => {
+      const href = queue.shift();
+      if (cancelled || !href) return;
+      router.prefetch(href);
+      timer = setTimeout(next, 120);
+    };
+    timer = setTimeout(next, 400);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [onboarded]);
   if (!onboarded) {
     // A phone that already holds data isn't starting for the first time.
     if ((db.friends.allSync().length || db.groups.allSync().length) > 0)

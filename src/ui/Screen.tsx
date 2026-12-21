@@ -3,14 +3,11 @@ import type { ScrollViewInstance } from "react-native";
 import { RefreshControl, View } from "react-native";
 import Animated, {
   useAnimatedScrollHandler,
-  useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withTiming,
 } from "react-native-reanimated";
 import { useFocusEffect, useSegments } from "expo-router";
 import { noteScreenShown } from "@/lib/perf";
-import { EASE_EMPHASIZED, PAGE_IN_MS } from "./motion";
 import { useTheme } from "./theme/ThemeProvider";
 import { cn } from "./cn";
 import { addShrink, setAddShrink, SHRINK_STEP, SHRINK_TOP } from "./scrollChrome";
@@ -56,19 +53,9 @@ export function Screen({
       noteScreenShown(screenName);
     }, [screenName]),
   );
-  // The web app's page-in, played each time the page comes into view (a tab
-  // switch or opening it), and reset on leaving so it never flashes.
+  // No page-in fade: a page shows the moment it's drawn. The 300 ms fade from
+  // nothing that used to play on every visit made each page feel slow to open.
   const reduced = useReducedMotion();
-  const enter = useSharedValue(reduced ? 1 : 0);
-  useFocusEffect(
-    useCallback(() => {
-      if (reduced) return;
-      enter.set(
-        withTiming(1, { duration: PAGE_IN_MS, easing: EASE_EMPHASIZED }),
-      );
-      return () => enter.set(0);
-    }, [enter, reduced]),
-  );
   // Each page starts with the full "Add" button.
   useFocusEffect(
     useCallback(() => {
@@ -100,17 +87,10 @@ export function Screen({
       }
     },
   });
-  const pageIn = useAnimatedStyle(() => ({
-    opacity: enter.value,
-    transform: [
-      { translateY: (1 - enter.value) * 10 },
-      { scale: 0.994 + enter.value * 0.006 },
-    ],
-  }));
   return (
     <Animated.ScrollView
       ref={scrollRef as never}
-      style={[{ flex: 1 }, pageIn]}
+      style={{ flex: 1 }}
       testID={testID}
       onScroll={onScroll}
       scrollEventThrottle={16}
