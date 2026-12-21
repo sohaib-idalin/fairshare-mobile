@@ -166,16 +166,17 @@ export default function Friends() {
 
         {friends.length > 0 ? (
           <>
-            <View className="mb-4 overflow-hidden rounded-lg border border-primary/20 bg-primary-soft/25" accessibilityLabel="Balance summary">
-              <View className="flex-row items-center justify-between gap-3 px-4 py-3.5">
-                <Text variant="label" weight="semibold" tone="primary">
-                  Total
+            {/* The page's summary, set as the head of the ledger rather than a card. */}
+            <View className="mb-5 border-b border-fg/15 pb-4" accessibilityLabel="Balance summary">
+              <View className="flex-row items-end justify-between gap-3 px-1">
+                <Text variant="label" tone="muted" className="pb-1">
+                  Total with everyone
                 </Text>
                 <View className="min-w-0 flex-1">
-                  <NetTotal map={totals.all} defaultCurrency={defaultCurrency} rates={rates} convert={convert} emptyLabel="Settled" />
+                  <NetTotal map={totals.all} defaultCurrency={defaultCurrency} rates={rates} convert={convert} variant="headline" emptyLabel="Settled" />
                 </View>
               </View>
-              <View className="flex-row border-t border-primary/15">
+              <View className="mt-3 flex-row rounded-md bg-surface">
                 <View className="flex-1 px-4 py-3">
                   <Text variant="label" tone="muted">
                     With friends
@@ -184,7 +185,7 @@ export default function Friends() {
                     <NetTotal map={totals.withFriends} defaultCurrency={defaultCurrency} rates={rates} convert={convert} variant="title" align="left" emptyLabel="—" />
                   </View>
                 </View>
-                <View className="flex-1 border-l border-primary/15 px-4 py-3">
+                <View className="flex-1 border-l border-border/70 px-4 py-3">
                   <Text variant="label" tone="muted">
                     In groups
                   </Text>
@@ -212,7 +213,7 @@ export default function Friends() {
               testID="friends-select"
             />
 
-            <View className="gap-2">
+            <View className="border-t border-border/70">
               {rows.map(({ friend, net, direct, groups, hasGroup }) => {
                 const settled = Object.keys(net).length === 0;
                 return (
@@ -230,7 +231,7 @@ export default function Friends() {
                       color={friend.avatarColor}
                       pinned={friend.pinned}
                       hasGroup={hasGroup}
-                      subtitle={settled ? undefined : hasGroup ? `${compactSigned(direct, defaultCurrency, rates)} · ${compactSigned(groups, defaultCurrency, rates)}` : undefined}
+                      subtitle={settled ? undefined : hasGroup ? `${compactSigned(direct, defaultCurrency, rates)} direct, ${compactSigned(groups, defaultCurrency, rates)} in groups` : Object.values(net).every((v) => v > 0) ? 'Owes you' : Object.values(net).every((v) => v < 0) ? 'You owe' : undefined}
                       trailing={<BalanceLines map={net} variant="title" />}
                       selecting={!!selected}
                       selected={!!selected?.has(friend.id)}
@@ -264,7 +265,7 @@ export default function Friends() {
 
         <Collapsible title="Archived" count={archived.length} testID="friends-archived">
           {archived.map((f) => (
-            <View key={f.id} className="overflow-hidden rounded-lg border border-border/60 bg-surface">
+            <View key={f.id} className="border-b border-border/70">
               <ListRow
                 title={f.name}
                 subtitle="Archived"

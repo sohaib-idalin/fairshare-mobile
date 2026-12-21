@@ -4,7 +4,7 @@ import { CardRow } from '@/ui/CardRow';
 import { Icon } from '@/ui/Icon';
 import { Avatar } from '@/ui/Avatar';
 
-/** One friend as its own card: avatar, name, a hint line and the balance. */
+/** One friend as a ledger line: avatar, name, a hint line and the balance. */
 export function FriendRow({
   name,
   color,

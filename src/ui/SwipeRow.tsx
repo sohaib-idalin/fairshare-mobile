@@ -64,7 +64,7 @@ function Behind({
     >
       <View
         className={cn(
-          "flex-1 flex-row items-center gap-1.5 overflow-hidden rounded-lg px-5",
+          "flex-1 flex-row items-center gap-1.5 overflow-hidden px-5",
           bg[action.tone],
           side === "left" ? "justify-start" : "justify-end",
         )}
