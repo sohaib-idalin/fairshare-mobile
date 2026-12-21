@@ -5,14 +5,6 @@ import { Text } from "@/ui/Text";
 import { Button } from "@/ui/Button";
 import { Avatar } from "@/ui/Avatar";
 import { Money, BalanceLines } from "@/ui/Money";
-import Animated, {
-  FadeIn,
-  FadeOut,
-  LayoutAnimationConfig,
-  LinearTransition,
-  ReduceMotion,
-} from "react-native-reanimated";
-import { EASE_EMPHASIZED } from "@/ui/motion";
 import { Switch, SectionHeader } from "@/ui/Controls";
 import { Icon } from "@/ui/Icon";
 import { cn } from "@/ui/cn";
@@ -127,17 +119,10 @@ export function BalancesTab({
             <Text weight="medium">Everyone is settled up.</Text>
           </View>
         ) : (
-          <LayoutAnimationConfig skipEntering>
           <View className="overflow-hidden rounded-lg border border-border/60 bg-surface">
             {plan.map((p, i) => (
-              <Animated.View
-                key={`${p.from}-${p.to}-${p.currency}`}
-                // A recorded payment's row fades out and the rest close up.
-                entering={FadeIn.duration(220).reduceMotion(ReduceMotion.System)}
-                exiting={FadeOut.duration(160).reduceMotion(ReduceMotion.System)}
-                layout={LinearTransition.duration(260).easing(EASE_EMPHASIZED).reduceMotion(ReduceMotion.System)}
-              >
               <View
+                key={`${p.from}-${p.to}-${p.currency}`}
                 className={cn(
                   "flex-row items-center gap-3 px-4 py-3",
                   i > 0 && "border-t border-border/50",
@@ -170,10 +155,8 @@ export function BalancesTab({
                   testID={`settle-record-${nameOf(p.from)}-${nameOf(p.to)}`}
                 />
               </View>
-              </Animated.View>
             ))}
           </View>
-          </LayoutAnimationConfig>
         )}
         {plan.length > 1 ? (
           <Button
