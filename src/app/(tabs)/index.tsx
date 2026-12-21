@@ -149,7 +149,7 @@ export default function Home() {
               testID={`home-${a.flow.type}`}
               className={cn(
                 "min-h-[72px] flex-1 items-center justify-center gap-1 px-1",
-                i > 0 && "border-l border-border/60",
+                i > 0 && "border-l border-border/50",
               )}
             >
               <Icon icon={a.icon} size={20} tone="primary" />
@@ -399,7 +399,7 @@ function ThisMonth({
         />
       </Pressable>
       {open ? (
-        <View className="gap-4 rounded-lg border border-border/60 bg-surface p-4">
+        <View className="gap-4 rounded-lg border border-border/50 bg-surface p-4">
           <View className="flex-row items-center justify-between">
             <Text tone="muted">Spent in groups</Text>
             <Money

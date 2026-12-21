@@ -186,11 +186,11 @@ export function QuickAddFab({
                   testID={`quick-${a.flow.type}`}
                   onPress={() => start(a.flow)}
                   accessibilityRole="menuitem"
-                  className="min-h-14 flex-row items-center gap-3 rounded-full bg-elevated py-2 pl-2 pr-5"
+                  className="min-h-14 flex-row items-center gap-3 rounded-lg bg-elevated py-2 pl-2 pr-5"
                   style={{ boxShadow: `0 6px 20px ${c("shadow", 0.22)}` }}
                   haptic
                 >
-                  <View className="h-10 w-10 items-center justify-center rounded-full bg-primary-soft">
+                  <View className="h-10 w-10 items-center justify-center rounded-[13px] bg-primary-soft">
                     <Icon icon={a.icon} size={19} tone="primary" />
                   </View>
                   <View>

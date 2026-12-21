@@ -248,7 +248,7 @@ function GroupDerivedCard({ derived, data }: { derived: FriendGroupDerived; data
         <Icon icon={open ? ChevronDown : ChevronRight} size={18} tone="muted-fg" />
       </Pressable>
       {open ? (
-        <View className="border-t border-border/60">
+        <View className="border-t border-border/50">
           {lines.map((line) => {
             const exp = data.expenses.find((e) => e.id === line.expenseId);
             if (!exp) return null;
@@ -265,11 +265,11 @@ function GroupDerivedCard({ derived, data }: { derived: FriendGroupDerived; data
             );
           })}
           {grossDiffers ? (
-            <Text variant="caption" tone="muted" className="border-t border-border/60 px-4 py-2">
+            <Text variant="caption" tone="muted" className="border-t border-border/50 px-4 py-2">
               Part of this nets out with other members, so it settles for less than you shared.
             </Text>
           ) : null}
-          <Pressable onPress={() => router.push(`/group/${group.id}`)} accessibilityRole="button" className="min-h-12 flex-row items-center justify-between border-t border-border/60 px-4">
+          <Pressable onPress={() => router.push(`/group/${group.id}`)} accessibilityRole="button" className="min-h-12 flex-row items-center justify-between border-t border-border/50 px-4">
             <Text variant="label" weight="semibold" tone="primary">Settle in group</Text>
             <Icon icon={ChevronRight} size={16} tone="primary" />
           </Pressable>

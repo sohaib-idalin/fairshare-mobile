@@ -417,7 +417,7 @@ export function ExpenseForm({
         </View>
 
         {foreign ? (
-          <View className="gap-2 rounded-md border border-border/60 bg-muted/40 p-3">
+          <View className="gap-2 rounded-md border border-border/50 bg-muted/40 p-3">
             <View className="flex-row items-center justify-between">
               <Text weight="semibold">Exchange rate</Text>
               {rateInput.trim() ? (
@@ -495,7 +495,7 @@ export function ExpenseForm({
               {members.map((m) => (
                 <View
                   key={m.id}
-                  className="min-h-[52px] flex-row items-center gap-3 rounded-md border border-border/60 bg-surface px-3"
+                  className="min-h-[52px] flex-row items-center gap-3 rounded-md border border-border/50 bg-surface px-3"
                 >
                   <Avatar name={m.displayName} size={28} />
                   <Text className="min-w-0 flex-1" numberOfLines={1}>

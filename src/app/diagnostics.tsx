@@ -106,7 +106,7 @@ export default function DiagnosticsScreen() {
               <View
                 className={cn(
                   "mt-3 rounded-lg border p-3",
-                  lowSpace ? "border-debt/30 bg-debt/10" : "border-border/60 bg-surface",
+                  lowSpace ? "border-debt/30 bg-debt/10" : "border-border/50 bg-surface",
                 )}
               >
                 <Text variant="label" weight="normal" tone={lowSpace ? "debt" : "muted"}>

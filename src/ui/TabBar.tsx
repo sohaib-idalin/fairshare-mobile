@@ -29,7 +29,7 @@ export function TabBar({
 }) {
   const insets = useSafeAreaInsets();
   return (
-    <View className="border-t border-border/60 bg-bg" style={{ paddingBottom: insets.bottom }} accessibilityRole="tablist">
+    <View className="border-t border-border/50 bg-bg" style={{ paddingBottom: insets.bottom }} accessibilityRole="tablist">
       <View className="h-20 flex-row items-stretch">
         {items.map((it) => {
           const on = it.name === activeName;

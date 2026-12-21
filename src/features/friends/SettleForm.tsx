@@ -76,7 +76,7 @@ export function SettleForm({ friend, directNet, onClose }: { friend: Friend; dir
         {rows.map(({ cur, net, error, over }) => {
           const owed = formatMinor(Math.abs(net), cur, undefined, { signDisplay: 'never' });
           return (
-            <View key={cur} className="gap-3 rounded-lg border border-border/60 p-3.5">
+            <View key={cur} className="gap-3 rounded-lg border border-border/50 p-3.5">
               <View className="flex-row items-center gap-3">
                 <View className="flex-1">
                   <Text variant="title">{cur}</Text>

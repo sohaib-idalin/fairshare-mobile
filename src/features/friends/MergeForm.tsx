@@ -70,7 +70,7 @@ export function MergeForm({ friend, onClose }: { friend: Friend; onClose: () => 
             <SearchField value={query} onChange={setQuery} placeholder="Search friends" />
             <View className="gap-1.5">
               {shown.map((f) => (
-                <Pressable key={f.id} onPress={() => setPickedId(f.id)} accessibilityRole="button" className="min-h-14 flex-row items-center gap-3 rounded-md border border-border/60 px-3">
+                <Pressable key={f.id} onPress={() => setPickedId(f.id)} accessibilityRole="button" className="min-h-14 flex-row items-center gap-3 rounded-md border border-border/50 px-3">
                   <Avatar name={f.name} color={f.avatarColor} size={32} />
                   <Text variant="title" className="flex-1" numberOfLines={1}>
                     {f.name}
@@ -102,7 +102,7 @@ export function MergeForm({ friend, onClose }: { friend: Friend; onClose: () => 
               </View>
             </View>
             {preview ? (
-              <View className="gap-2 rounded-md border border-border/60 p-3">
+              <View className="gap-2 rounded-md border border-border/50 p-3">
                 <View className="flex-row justify-between">
                   <Text variant="label" tone="muted" weight="normal">Transactions moved</Text>
                   <Text variant="label">{preview.moved}</Text>

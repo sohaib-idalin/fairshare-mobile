@@ -77,7 +77,7 @@ export function SplitEditor({
           return (
             <View
               key={m.id}
-              className="min-h-[56px] flex-row items-center gap-3 rounded-md border border-border/60 bg-surface px-3 py-1.5"
+              className="min-h-[56px] flex-row items-center gap-3 rounded-md border border-border/50 bg-surface px-3 py-1.5"
             >
               <Avatar name={m.displayName} size={30} />
               <Text

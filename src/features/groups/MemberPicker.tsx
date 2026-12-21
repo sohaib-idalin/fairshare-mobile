@@ -159,7 +159,7 @@ export function MemberPicker({
                       "min-h-[52px] flex-row items-center gap-3 rounded-md border px-3",
                       on
                         ? "border-primary bg-primary-soft"
-                        : "border-border/60",
+                        : "border-border/50",
                     )}
                   >
                     <Avatar name={f.name} color={f.avatarColor} size={32} />

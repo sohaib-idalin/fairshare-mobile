@@ -224,7 +224,7 @@ function Section({
       <Text variant="label" weight="semibold" tone="muted" className="px-1">
         {title}
       </Text>
-      <View className="overflow-hidden rounded-lg border border-border/60 bg-surface">
+      <View className="overflow-hidden rounded-lg border border-border/50 bg-surface">
         {children}
       </View>
     </View>

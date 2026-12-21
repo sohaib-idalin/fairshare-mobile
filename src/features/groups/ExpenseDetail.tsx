@@ -169,7 +169,7 @@ export function ExpenseDetail({
           <Text variant="label" tone="muted">
             Who paid and who owes
           </Text>
-          <View className="overflow-hidden rounded-md border border-border/60">
+          <View className="overflow-hidden rounded-md border border-border/50">
             {involved.map((m, i) => {
               const paid =
                 e.payers.find((p) => p.memberId === m.id)?.amountMinor ?? 0;
@@ -178,7 +178,7 @@ export function ExpenseDetail({
               return (
                 <View
                   key={m.id}
-                  className={`min-h-[56px] flex-row items-center gap-3 px-3 py-2 ${i ? "border-t border-border/60" : ""}`}
+                  className={`min-h-[56px] flex-row items-center gap-3 px-3 py-2 ${i ? "border-t border-border/50" : ""}`}
                 >
                   <Avatar name={m.displayName} size={32} />
                   <View className="min-w-0 flex-1">

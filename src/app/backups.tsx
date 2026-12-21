@@ -96,7 +96,7 @@ export default function BackupsScreen() {
       <TopBar back title="Cloud backups" subtitle="Copies kept in your account" />
       <Screen bottomSpace={32}>
         {!user ? (
-          <View className="mx-5 rounded-lg border border-border/60 bg-surface p-4">
+          <View className="mx-5 rounded-lg border border-border/50 bg-surface p-4">
             <Text weight="medium">Sign in to use cloud backups</Text>
             <Text variant="label" weight="normal" tone="muted" className="mt-1">
               Backups are kept in your FairShare account. Sign in with Google from Settings, then come back here. Export all

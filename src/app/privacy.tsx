@@ -74,7 +74,7 @@ export default function PrivacyScreen() {
         </View>
 
         {!user ? (
-          <View className="mx-5 rounded-lg border border-border/60 bg-surface p-4">
+          <View className="mx-5 rounded-lg border border-border/50 bg-surface p-4">
             <Text weight="medium">No public links</Text>
             <Text variant="label" weight="normal" tone="muted" className="mt-1">
               Public links need a signed-in account and a shared friend or group, so there are none from this phone.

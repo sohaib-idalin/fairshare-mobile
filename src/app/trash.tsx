@@ -200,7 +200,7 @@ function TrashRow({
   onPurge: () => void;
 }) {
   return (
-    <View className="flex-row items-center gap-3 rounded-lg border border-border/60 bg-surface py-2.5 pl-3 pr-1.5" testID={`trash-row-${title}`}>
+    <View className="flex-row items-center gap-3 rounded-lg border border-border/50 bg-surface py-2.5 pl-3 pr-1.5" testID={`trash-row-${title}`}>
       {leading}
       <View className="min-w-0 flex-1">
         <View className="flex-row items-center gap-2">

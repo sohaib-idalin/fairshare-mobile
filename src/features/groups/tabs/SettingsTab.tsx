@@ -120,7 +120,7 @@ export function SettingsTab({
           Default shares are used when you split an expense by shares. Use 0
           to leave someone out by default.
         </Text>
-        <View className="overflow-hidden rounded-lg border border-border/60 bg-surface">
+        <View className="overflow-hidden rounded-lg border border-border/50 bg-surface">
           {members.map((m, i) => {
             const w = Math.max(0, Math.floor(m.defaultWeight ?? 1));
             return (

@@ -180,7 +180,7 @@ function StatsBody({
 
       <View className="gap-3">
         <SectionHeader title="By category" />
-        <View className="flex-row items-center gap-5 rounded-lg border border-border/60 bg-surface p-4">
+        <View className="flex-row items-center gap-5 rounded-lg border border-border/50 bg-surface p-4">
           <Donut slices={slices} size={132} stroke={18} />
           <View className="flex-1 gap-2">
             {slices.map((s) => (
@@ -208,7 +208,7 @@ function StatsBody({
       {monthBars.length > 1 ? (
         <View className="gap-3">
           <SectionHeader title="By month" />
-          <View className="rounded-lg border border-border/60 bg-surface p-4">
+          <View className="rounded-lg border border-border/50 bg-surface p-4">
             <Bars data={monthBars} height={120} />
           </View>
         </View>
@@ -216,7 +216,7 @@ function StatsBody({
 
       <View className="gap-3">
         <SectionHeader title="Paid and fair share" />
-        <View className="gap-4 rounded-lg border border-border/60 bg-surface p-4">
+        <View className="gap-4 rounded-lg border border-border/50 bg-surface p-4">
           {perMember.map((r) => (
             <View key={r.m.id} className="gap-1.5">
               <View className="flex-row items-center gap-2">
@@ -283,7 +283,7 @@ function StatsBody({
 
 function Figure({ label, value }: { label: string; value: string }) {
   return (
-    <View className="flex-1 gap-0.5 rounded-lg border border-border/60 bg-surface px-3 py-3">
+    <View className="flex-1 gap-0.5 rounded-lg border border-border/50 bg-surface px-3 py-3">
       <Text variant="caption" tone="muted">
         {label}
       </Text>
