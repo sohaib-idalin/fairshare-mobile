@@ -10,13 +10,20 @@ const plugin = require('tailwindcss/plugin');
 const v = (name) => `hsl(var(--${name}) / <alpha-value>)`;
 
 // Android picks a font by its family name, not by weight, so each weight
-// class names its own Inter file. The web app's font-* classes carry over.
+// class names its own font file.
 const WEIGHTS = {
-  normal: 'Inter_400Regular',
-  medium: 'Inter_500Medium',
-  semibold: 'Inter_600SemiBold',
-  bold: 'Inter_700Bold',
-  extrabold: 'Inter_800ExtraBold',
+  normal: 'InstrumentSans_400Regular',
+  medium: 'InstrumentSans_500Medium',
+  semibold: 'InstrumentSans_600SemiBold',
+  bold: 'InstrumentSans_700Bold',
+  extrabold: 'InstrumentSans_700Bold',
+};
+// Bricolage Grotesque sets the titles and every amount; Instrument Sans the rest.
+const DISPLAY = {
+  medium: 'BricolageGrotesque_500Medium',
+  semibold: 'BricolageGrotesque_600SemiBold',
+  bold: 'BricolageGrotesque_700Bold',
+  extrabold: 'BricolageGrotesque_800ExtraBold',
 };
 
 module.exports = {
@@ -41,16 +48,18 @@ module.exports = {
         warn: { DEFAULT: v('warn'), soft: v('warn-soft') },
         scrim: v('scrim'),
         shadow: v('shadow'),
+        ink: { DEFAULT: v('ink'), fg: v('ink-fg'), muted: v('ink-muted'), credit: v('ink-credit'), debt: v('ink-debt') },
       },
       // Material 3 roles, tuned for Inter (weights come from the Text component).
+      // A modular scale (about 1.25) from a 15 px body.
       fontSize: {
-        display: ['40px', { lineHeight: '46px', letterSpacing: '-1.2px' }],
-        headline: ['28px', { lineHeight: '34px', letterSpacing: '-0.7px' }],
-        'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.44px' }],
-        title: ['17px', { lineHeight: '24px', letterSpacing: '-0.17px' }],
+        display: ['46px', { lineHeight: '50px', letterSpacing: '-1.4px' }],
+        headline: ['30px', { lineHeight: '36px', letterSpacing: '-0.6px' }],
+        'title-lg': ['23px', { lineHeight: '28px', letterSpacing: '-0.35px' }],
+        title: ['17px', { lineHeight: '23px', letterSpacing: '-0.1px' }],
         body: ['15px', { lineHeight: '22px' }],
-        label: ['13px', { lineHeight: '18px' }],
-        caption: ['12px', { lineHeight: '16px' }],
+        label: ['13px', { lineHeight: '18px', letterSpacing: '0.05px' }],
+        caption: ['12px', { lineHeight: '16px', letterSpacing: '0.1px' }],
         // Tailwind's defaults with line heights that suit Inter on a phone.
         xs: ['12px', { lineHeight: '16px' }],
         sm: ['14px', { lineHeight: '20px' }],
@@ -61,9 +70,10 @@ module.exports = {
         '3xl': ['30px', { lineHeight: '36px' }],
         '4xl': ['36px', { lineHeight: '42px' }],
       },
+      // Radius follows rank: the ledger slab 28, sheets 20, controls 14, small marks 10.
       borderRadius: { sm: '10px', md: '14px', lg: '20px', xl: '28px' },
       fontFamily: {
-        sans: ['Inter_400Regular'],
+        sans: ['InstrumentSans_400Regular'],
       },
     },
   },
@@ -71,6 +81,7 @@ module.exports = {
   plugins: [
     plugin(({ addUtilities }) => {
       addUtilities(Object.fromEntries(Object.entries(WEIGHTS).map(([k, f]) => [`.font-${k}`, { fontFamily: f }])));
+      addUtilities(Object.fromEntries(Object.entries(DISPLAY).map(([k, f]) => [`.font-display-${k}`, { fontFamily: f }])));
     }),
   ],
 };

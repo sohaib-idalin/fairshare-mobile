@@ -13,7 +13,7 @@ const box: Record<ButtonVariant, string> = {
   primary: 'bg-primary',
   tonal: 'bg-primary-soft',
   secondary: 'bg-muted',
-  outline: 'border border-border',
+  outline: 'border border-fg/20',
   ghost: '',
   danger: 'bg-debt',
 };
@@ -47,8 +47,9 @@ export interface ButtonProps {
 }
 
 /**
- * Pill buttons, as on the web app: primary for the one next step, tonal for
+ * Buttons with firm 14 dp corners: primary for the one next step, tonal for
  * strong second actions, secondary or outline for the rest, ghost in toolbars.
+ * Chips and filters stay round, so a button never reads as a filter.
  */
 export function Button({ label, onPress, variant = 'primary', size = 'md', icon, loading, disabled, block, className, testID }: ButtonProps) {
   const { c } = useTheme();
@@ -63,7 +64,7 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', icon,
       accessibilityLabel={label}
       testID={testID}
       hitSlop={size === 'sm' ? 6 : 2}
-      className={cn('flex-row items-center justify-center rounded-full', box[variant], sizes[size], block ? 'self-stretch' : 'self-start', className)}
+      className={cn('flex-row items-center justify-center', size === 'sm' ? 'rounded-[10px]' : 'rounded-md', box[variant], sizes[size], block ? 'self-stretch' : 'self-start', className)}
       style={size === 'lg' ? { height: 52 } : undefined}
     >
       {loading ? (

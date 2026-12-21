@@ -10,7 +10,7 @@ export type DensityPref = 'comfortable' | 'compact';
 export type BackupSchedule = 'hourly' | 'daily' | 'weekly' | 'manual';
 
 export const ACCENTS: { value: Accent; label: string }[] = [
-  { value: 'indigo', label: 'Indigo' },
+  { value: 'indigo', label: 'Majorelle' },
   { value: 'ocean', label: 'Ocean' },
   { value: 'violet', label: 'Violet' },
   { value: 'magenta', label: 'Magenta' },

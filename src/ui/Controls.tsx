@@ -19,7 +19,7 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <View className={cn('flex-row rounded-full bg-muted p-1', className)} accessibilityRole="tablist">
+    <View className={cn('flex-row rounded-md bg-muted p-1', className)} accessibilityRole="tablist">
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -30,7 +30,7 @@ export function Segmented<T extends string>({
             accessibilityState={{ selected: on }}
             // Idle segments take the track's colour: Android drops the radius when a
             // view with no background gets one later, which drew the choice square.
-            className={cn('h-10 flex-1 items-center justify-center rounded-full', on ? 'bg-surface' : 'bg-muted')}
+            className={cn('h-10 flex-1 items-center justify-center rounded-[10px]', on ? 'bg-surface' : 'bg-muted')}
             haptic
           >
             <Text variant="label" weight="semibold" tone={on ? 'fg' : 'muted'} numberOfLines={1}>
@@ -63,14 +63,14 @@ export function Chip({
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
       hitSlop={6}
-      className={cn('h-9 flex-row items-center gap-1.5 self-start rounded-full border px-3.5', selected ? 'border-primary bg-primary-soft' : 'border-border bg-surface')}
+      className={cn('h-9 flex-row items-center gap-1.5 self-start rounded-full border px-3.5', selected ? 'border-fg bg-fg' : 'border-border bg-surface')}
     >
-      {icon ? <Icon icon={icon} size={16} tone={selected ? 'primary' : 'muted-fg'} /> : null}
-      <Text variant="label" weight="semibold" tone={selected ? 'primary' : 'fg'}>
+      {icon ? <Icon icon={icon} size={16} tone={selected ? 'bg' : 'muted-fg'} /> : null}
+      <Text variant="label" weight="semibold" tone="fg" className={selected ? 'text-bg' : ''}>
         {label}
       </Text>
       {count != null ? (
-        <Text variant="caption" weight="semibold" tone={selected ? 'primary' : 'muted'}>
+        <Text variant="caption" weight="semibold" tone="muted" className={selected ? 'text-bg/70' : ''}>
           {count}
         </Text>
       ) : null}
@@ -104,11 +104,11 @@ export function Badge({ label, tone = 'primary' }: { label: string; tone?: 'prim
   );
 }
 
-/** The label above a block of content, with an optional action on the right. */
+/** The heading over a block of content, with an optional action on the right. */
 export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return (
-    <View className="mb-2 mt-6 flex-row items-center justify-between px-1">
-      <Text variant="label" weight="semibold" tone="muted" accessibilityRole="header">
+    <View className="mb-1.5 mt-7 flex-row items-baseline justify-between px-1">
+      <Text variant="title" weight="bold" accessibilityRole="header">
         {title}
       </Text>
       {action ? (
@@ -126,7 +126,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
 export function EmptyState({ icon, title, body, children }: { icon: LucideIcon; title: string; body?: string; children?: React.ReactNode }) {
   return (
     <View className="items-center px-8 py-10">
-      <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-primary-soft">
+      <View className="mb-4 h-16 w-16 items-center justify-center rounded-lg bg-primary-soft">
         <Icon icon={icon} size={28} tone="primary" />
       </View>
       <Text variant="title" className="text-center">

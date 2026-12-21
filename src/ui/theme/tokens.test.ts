@@ -9,6 +9,6 @@ describe('tokens', () => {
         expect(Object.keys(palette(scheme, accent)).sort()).toEqual(names);
   });
   it('turns a token into an hsla colour', () => {
-    expect(color(palette('light', 'indigo'), 'primary')).toBe('hsla(245, 70%, 55%, 1)');
+    expect(color(palette('light', 'indigo'), 'primary')).toBe('hsla(246, 69%, 54.5%, 1)');
   });
 });

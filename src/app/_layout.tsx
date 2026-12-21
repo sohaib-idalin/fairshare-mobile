@@ -6,14 +6,8 @@ import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { ShareIntentProvider } from "@/platform/shareIntent";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  Inter_700Bold,
-  Inter_800ExtraBold,
-} from "@expo-google-fonts/inter";
+import { useFonts } from "expo-font";
+import { WEB_FONTS } from "@/ui/fonts";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { ThemeProvider } from "@/ui/theme/ThemeProvider";
@@ -40,13 +34,7 @@ if (!starting) {
 export default function RootLayout() {
   const theme = useSettings((st) => st.theme);
   const accent = useSettings((st) => st.accent);
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
-    Inter_800ExtraBold,
-  });
+  const [fontsLoaded] = useFonts(WEB_FONTS);
   const [started, setStarted] = useState(starting === null);
   useEffect(() => {
     if (starting) void starting.then(() => setStarted(true));

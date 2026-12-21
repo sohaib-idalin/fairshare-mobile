@@ -7,7 +7,10 @@ import { Icon } from './Icon';
 import { cn } from './cn';
 import { useSettings } from '@/features/settings/store';
 
-/** A list item drawn as its own card, with a check circle while selecting. */
+/**
+ * A ledger line: rows sit on the page itself, split by hairlines, rather than
+ * each in its own card. A check circle shows while selecting.
+ */
 export function CardRow({
   leading,
   title,
@@ -45,7 +48,7 @@ export function CardRow({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={selecting ? { selected: !!selected } : {}}
       testID={testID}
-      className={cn('flex-row items-center gap-3 rounded-lg border bg-surface pl-4 pr-2', compact ? 'min-h-[58px] py-2' : 'min-h-[72px] py-3', selected ? 'border-primary bg-primary-soft/40' : 'border-border/60')}
+      className={cn('flex-row items-center gap-3 border-b pl-1 pr-0', compact ? 'min-h-[58px] py-2' : 'min-h-[70px] py-3', selected ? 'border-primary/30 bg-primary-soft' : 'border-border/70 bg-bg')}
     >
       {selecting ? (
         <View className={cn('h-6 w-6 items-center justify-center rounded-full border-2', selected ? 'border-primary bg-primary' : 'border-border')}>
@@ -70,7 +73,7 @@ export function CardRow({
         )}
       </View>
       {actions}
-      {trailing ? <View className="max-w-[45%] pr-2">{trailing}</View> : null}
+      {trailing ? <View className="max-w-[45%] pr-1">{trailing}</View> : null}
     </Pressable>
   );
 }

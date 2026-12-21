@@ -15,8 +15,8 @@ export interface TabItem {
 }
 
 /**
- * The Material 3 navigation bar from the web app: 80 dp tall, labels always
- * shown, a pill behind the active icon, a count badge on Activity.
+ * The Material 3 navigation bar: 80 dp tall, labels always shown, an ink pill
+ * behind the active icon, a count badge on Activity.
  */
 export function TabBar({
   items,
@@ -29,7 +29,7 @@ export function TabBar({
 }) {
   const insets = useSafeAreaInsets();
   return (
-    <View className="border-t border-border/50 bg-surface" style={{ paddingBottom: insets.bottom }} accessibilityRole="tablist">
+    <View className="border-t border-border/60 bg-bg" style={{ paddingBottom: insets.bottom }} accessibilityRole="tablist">
       <View className="h-20 flex-row items-stretch">
         {items.map((it) => {
           const on = it.name === activeName;
@@ -54,8 +54,8 @@ export function TabBar({
                 <>
                   {/* Android drops the corner radius when a view with no background later
                       gets one, so the pill always has a colour: the bar's own when idle. */}
-                  <View className={cn('h-8 w-14 items-center justify-center rounded-full', on ? 'bg-primary-soft' : pressed ? 'bg-muted' : 'bg-surface')}>
-                    <Icon icon={it.icon} size={22} tone={on ? 'primary' : 'muted-fg'} strokeWidth={on ? 2.4 : 2} />
+                  <View className={cn('h-8 w-14 items-center justify-center rounded-full', on ? 'bg-fg' : pressed ? 'bg-muted' : 'bg-bg')}>
+                    <Icon icon={it.icon} size={21} tone={on ? 'bg' : 'muted-fg'} strokeWidth={on ? 2.3 : 2} />
                     {badge > 0 ? (
                       <View className="absolute -top-0.5 right-2.5 h-[18px] min-w-[18px] items-center justify-center rounded-full bg-debt px-1">
                         <Text variant="caption" weight="bold" tone="on-primary" style={{ fontSize: 10, lineHeight: 12 }}>

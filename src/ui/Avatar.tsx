@@ -9,7 +9,7 @@ interface AvatarProps {
   size?: number;
 }
 
-/** Initials (or a group's emoji) on a tint of the person's colour. */
+/** Initials (or a group's emoji) on a tint of the person's colour, in a rounded square. */
 export function Avatar({ name, color, emoji, size = 40 }: AvatarProps) {
   const hsl = avatarColor(name, color);
   return (
@@ -18,18 +18,17 @@ export function Avatar({ name, color, emoji, size = 40 }: AvatarProps) {
       style={{
         width: size,
         height: size,
-        borderRadius: size / 2,
-        backgroundColor: hsla(hsl, emoji ? 0.18 : 0.22),
-        borderWidth: 1.5,
-        borderColor: hsla(hsl, 0.35),
+        borderRadius: Math.round(size * 0.34),
+        backgroundColor: hsla(hsl, emoji ? 0.16 : 0.2),
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
       <Text
-        weight="semibold"
+        variant="title"
+        weight="bold"
         allowFontScaling={false}
-        style={{ color: hsla(hsl), fontSize: emoji ? size * 0.5 : size * 0.38, lineHeight: emoji ? size * 0.62 : size * 0.5 }}
+        style={{ color: hsla(hsl), fontSize: emoji ? size * 0.5 : size * 0.4, lineHeight: emoji ? size * 0.62 : size * 0.5, letterSpacing: 0 }}
       >
         {emoji ?? initials(name)}
       </Text>
@@ -44,14 +43,14 @@ export function AvatarStack({ names, max = 4, size = 26 }: { names: string[]; ma
   return (
     <View className="flex-row items-center">
       {shown.map((n, i) => (
-        <View key={i} className="rounded-full border-2 border-surface" style={{ marginLeft: i === 0 ? 0 : -size * 0.35 }}>
+        <View key={i} className="border-2 border-bg" style={{ marginLeft: i === 0 ? 0 : -size * 0.3, borderRadius: Math.round((size + 4) * 0.36) }}>
           <Avatar name={n} size={size} />
         </View>
       ))}
       {extra > 0 && (
         <View
-          className="items-center justify-center rounded-full border-2 border-surface bg-muted"
-          style={{ width: size + 4, height: size + 4, marginLeft: -size * 0.35 }}
+          className="items-center justify-center border-2 border-bg bg-muted"
+          style={{ width: size + 4, height: size + 4, marginLeft: -size * 0.3, borderRadius: Math.round((size + 4) * 0.36) }}
         >
           <Text variant="caption" weight="semibold" tone="muted" allowFontScaling={false}>
             +{extra}

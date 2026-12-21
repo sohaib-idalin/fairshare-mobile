@@ -19,8 +19,8 @@ const COMPACT_BELOW = 420;
 const ICONS_ONLY_BELOW = 340;
 
 /**
- * The web app's section tabs: a muted track with a white pill that slides to
- * the active tab. No tab is ever hidden past the screen's edge: on a phone the
+ * Section tabs drawn as a line of labels with an ink bar under the active one,
+ * which slides across when the tab changes. No tab is ever hidden past the screen's edge: on a phone the
  * inactive tabs drop to their icon so all five fit, and the strip still
  * scrolls, keeping the active tab in view, on the narrowest screens.
  */
@@ -70,12 +70,12 @@ export function SectionTabs<T extends string>({
       accessibilityRole="tablist"
       contentContainerClassName="grow"
     >
-      <View className="grow flex-row gap-1 rounded-full bg-muted p-1">
+      <View className="grow flex-row gap-1 border-b border-border">
         <Animated.View
           pointerEvents="none"
-          style={[{ position: "absolute", top: 4, bottom: 4, left: 0 }, pill]}
+          style={[{ position: "absolute", bottom: -1, height: 3, left: 0 }, pill]}
         >
-          <View className="flex-1 rounded-full border border-border/60 bg-surface" style={{ elevation: 1 }} />
+          <View className="flex-1 rounded-t-full bg-fg" />
         </Animated.View>
         {items.map((t) => {
           const on = t.value === value;
@@ -93,11 +93,11 @@ export function SectionTabs<T extends string>({
               accessibilityLabel={t.label}
               accessibilityState={{ selected: on }}
               dim={0.6}
-              className={cn('min-h-[40px] grow flex-row items-center justify-center gap-1.5 rounded-full', hideLabel ? 'px-3' : 'px-3.5')}
+              className={cn('min-h-[48px] grow flex-row items-center justify-center gap-1.5', hideLabel ? 'px-3' : 'px-3.5')}
             >
-              <Icon icon={t.icon} size={16} tone={on ? 'primary' : 'muted-fg'} strokeWidth={on ? 2.4 : 2} />
+              <Icon icon={t.icon} size={17} tone={on ? 'fg' : 'muted-fg'} strokeWidth={on ? 2.4 : 2} />
               {hideLabel ? null : (
-                <Text variant="label" weight="semibold" tone={on ? 'primary' : 'muted'} numberOfLines={1}>
+                <Text variant="label" weight={on ? 'bold' : 'semibold'} tone={on ? 'fg' : 'muted'} numberOfLines={1}>
                   {t.label}
                 </Text>
               )}

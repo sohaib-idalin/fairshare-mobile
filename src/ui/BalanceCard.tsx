@@ -2,27 +2,26 @@ import { View } from 'react-native';
 import { formatMinor } from '@/domain/money';
 import { Pressable } from './Pressable';
 import { Text } from './Text';
-import { Money } from './Money';
+import { cn } from './cn';
 
 /**
- * Both halves of what's outstanding as one bar: green is owed to you, red is
- * what you owe. A settled balance is a calm full-width bar, not an empty row.
+ * The tally: what's outstanding as one bar, owed to you from the left, what
+ * you owe from the right, meeting where the two weigh the same. A settled
+ * balance is a calm, even bar. `onInk` draws it on the ledger slab.
  */
-export function BalanceMeter({ owed, owe }: { owed: number; owe: number }) {
+export function BalanceMeter({ owed, owe, onInk = false }: { owed: number; owe: number; onInk?: boolean }) {
   const total = owed + owe;
   const pct = total === 0 ? 0 : (owed / total) * 100;
   return (
     <View
-      className="h-1.5 w-full flex-row overflow-hidden rounded-full bg-muted"
+      className={cn('h-2 w-full flex-row gap-[3px] overflow-hidden rounded-full', onInk ? 'bg-ink-fg/10' : 'bg-muted')}
       accessibilityRole="image"
       accessibilityLabel={total === 0 ? 'Settled up, nothing outstanding' : `${Math.round(pct)} percent of what's outstanding is owed to you`}
     >
-      {total === 0 ? (
-        <View className="h-full w-full bg-credit/35" />
-      ) : (
+      {total === 0 ? null : (
         <>
-          <View className="h-full bg-credit" style={{ width: `${pct}%` }} />
-          <View className="h-full bg-debt" style={{ width: `${100 - pct}%` }} />
+          {pct > 0 ? <View className={cn('h-full rounded-full', onInk ? 'bg-ink-credit' : 'bg-credit')} style={{ flex: pct }} /> : null}
+          {pct < 100 ? <View className={cn('h-full rounded-full', onInk ? 'bg-ink-debt' : 'bg-debt')} style={{ flex: 100 - pct }} /> : null}
         </>
       )}
     </View>
@@ -31,7 +30,26 @@ export function BalanceMeter({ owed, owe }: { owed: number; owe: number }) {
 
 function joined(map: Record<string, number>): string {
   const e = Object.entries(map).filter(([, v]) => v !== 0);
-  return e.length ? e.map(([c, v]) => formatMinor(Math.abs(v), c, undefined, { signDisplay: 'never' })).join(' · ') : '—';
+  return e.length ? e.map(([c, v]) => formatMinor(Math.abs(v), c, undefined, { signDisplay: 'never' })).join(' + ') : 'Nothing';
+}
+
+/** One signed amount on the slab, in the light credit or debt colour. */
+function SlabAmount({ minor, currency, big }: { minor: number; currency: string; big?: boolean }) {
+  const abs = formatMinor(Math.abs(minor), currency, undefined, { signDisplay: 'never' });
+  const sign = minor < 0 ? '−' : minor > 0 ? '+' : '';
+  return (
+    <Text
+      variant={big ? 'display' : 'caption'}
+      weight={big ? 'extrabold' : 'semibold'}
+      tabular
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      className={cn('shrink', minor > 0 ? 'text-ink-credit' : minor < 0 ? 'text-ink-debt' : 'text-ink-muted')}
+    >
+      {sign}
+      {abs}
+    </Text>
+  );
 }
 
 export interface BalanceCardProps {
@@ -47,58 +65,64 @@ export interface BalanceCardProps {
   onPressOwe?: () => void;
 }
 
-/** The home screen's one bold element: the overall balance. */
+/**
+ * The home screen's one bold element: the ledger slab. Where you stand overall
+ * in large figures, the tally bar under it, and the two sides at its ends.
+ */
 export function BalanceCard({ net, owed, owe, converted, meter, onPressOwed, onPressOwe }: BalanceCardProps) {
   const entries = Object.entries(net).filter(([, v]) => v !== 0);
+  const total = converted?.minor ?? entries[0]?.[1] ?? 0;
+  const verdict = entries.length === 0 ? 'Nobody owes anything' : total > 0 ? 'More is owed to you than you owe' : total < 0 ? 'You owe more than you’re owed' : 'Even overall';
   return (
-    <View className="overflow-hidden rounded-xl border border-primary/15 bg-primary-soft/40 p-5" accessibilityLabel="Overall balance">
-      <Text variant="label" weight="semibold" tone="primary">
+    <View className="overflow-hidden rounded-xl bg-ink px-5 pb-3 pt-5" accessibilityLabel="Overall balance">
+      <Text variant="label" weight="medium" className="text-ink-muted">
         Overall balance
       </Text>
       {entries.length === 0 ? (
-        <Text variant="headline" weight="extrabold" tone="muted" className="mt-1">
+        <Text variant="headline" weight="extrabold" className="mt-1 text-ink-fg">
           All settled up
         </Text>
       ) : converted ? (
         <View className="mt-1">
-          <View className="max-w-full flex-row items-baseline gap-1">
+          <View className="max-w-full flex-row items-baseline gap-1.5">
             {converted.approx ? (
-              <Text variant="title" tone="muted" weight="normal">
+              <Text variant="title-lg" weight="medium" className="text-ink-muted">
                 ≈
               </Text>
             ) : null}
-            <Money minor={converted.minor} currency={converted.currency} tone="signed" showPlus variant="display" />
+            <SlabAmount minor={converted.minor} currency={converted.currency} big />
           </View>
           <View className="mt-1 flex-row flex-wrap gap-x-3">
             {entries.map(([c, v]) => (
-              <Money key={c} minor={v} currency={c} tone="signed" showPlus variant="caption" />
+              <SlabAmount key={c} minor={v} currency={c} />
             ))}
           </View>
         </View>
       ) : (
         <View className="mt-1">
           {entries.map(([c, v]) => (
-            <Money key={c} minor={v} currency={c} tone="signed" showPlus variant="display" />
+            <SlabAmount key={c} minor={v} currency={c} big />
           ))}
         </View>
       )}
-      <View className="mt-4">
-        <BalanceMeter owed={meter.owed} owe={meter.owe} />
-      </View>
-      <View className="mt-3 flex-row gap-2">
-        <Pressable onPress={onPressOwed} accessibilityRole="button" className="min-w-0 flex-1 rounded-lg bg-surface/70 p-3">
-          <Text variant="label" tone="muted">
+      <Text variant="label" weight="normal" className="mb-4 mt-1 text-ink-muted">
+        {verdict}
+      </Text>
+      <BalanceMeter owed={meter.owed} owe={meter.owe} onInk />
+      <View className="mt-1 flex-row justify-between">
+        <Pressable onPress={onPressOwed} accessibilityRole="button" accessibilityLabel={`Owed to you: ${joined(owed)}`} hitSlop={8} className="min-w-0 flex-1 py-2 pr-2">
+          <Text variant="caption" className="text-ink-muted">
             Owed to you
           </Text>
-          <Text variant="title" weight="bold" tone="credit" tabular numberOfLines={1} adjustsFontSizeToFit className="mt-0.5">
+          <Text variant="title" weight="bold" tabular numberOfLines={1} adjustsFontSizeToFit className={cn(Object.values(owed).some((v) => v !== 0) ? 'text-ink-credit' : 'text-ink-muted')}>
             {joined(owed)}
           </Text>
         </Pressable>
-        <Pressable onPress={onPressOwe} accessibilityRole="button" className="min-w-0 flex-1 rounded-lg bg-surface/70 p-3">
-          <Text variant="label" tone="muted">
+        <Pressable onPress={onPressOwe} accessibilityRole="button" accessibilityLabel={`You owe: ${joined(owe)}`} hitSlop={8} className="min-w-0 flex-1 items-end py-2 pl-2">
+          <Text variant="caption" className="text-ink-muted">
             You owe
           </Text>
-          <Text variant="title" weight="bold" tone="debt" tabular numberOfLines={1} adjustsFontSizeToFit className="mt-0.5">
+          <Text variant="title" weight="bold" tabular numberOfLines={1} adjustsFontSizeToFit className={cn('text-right', Object.values(owe).some((v) => v !== 0) ? 'text-ink-debt' : 'text-ink-muted')}>
             {joined(owe)}
           </Text>
         </Pressable>
