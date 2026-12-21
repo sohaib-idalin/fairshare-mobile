@@ -36,7 +36,7 @@ module.exports = {
         muted: v('muted'),
         'muted-fg': v('muted-fg'),
         primary: { DEFAULT: v('primary'), fg: v('primary-fg'), soft: v('primary-soft') },
-        debt: { DEFAULT: v('debt'), soft: v('debt-soft') },
+        debt: { DEFAULT: v('debt'), soft: v('debt-soft'), fg: v('debt-fg') },
         credit: { DEFAULT: v('credit'), soft: v('credit-soft') },
         warn: { DEFAULT: v('warn'), soft: v('warn-soft') },
         scrim: v('scrim'),

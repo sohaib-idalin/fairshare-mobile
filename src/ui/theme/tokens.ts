@@ -20,6 +20,7 @@ const base: Record<Scheme, Palette> = {
     muted: '228 14% 15%',
     'muted-fg': '228 10% 66%',
     debt: '358 80% 68%',
+    'debt-fg': '358 60% 10%',
     'debt-soft': '358 42% 17%',
     credit: '155 60% 52%',
     'credit-soft': '155 42% 14%',
@@ -38,6 +39,7 @@ const base: Record<Scheme, Palette> = {
     muted: '222 20% 93.5%',
     'muted-fg': '226 11% 42%',
     debt: '356 72% 47%',
+    'debt-fg': '0 0% 100%',
     'debt-soft': '356 84% 96%',
     credit: '157 70% 29%',
     'credit-soft': '155 52% 93%',
@@ -50,7 +52,9 @@ const base: Record<Scheme, Palette> = {
 
 const accents: Record<Accent, Record<Scheme, Palette>> = {
   indigo: {
-    dark: { primary: '245 86% 70%', 'primary-fg': '245 60% 10%', 'primary-soft': '245 40% 19%', ring: '245 90% 72%' },
+    // Dark primary sits at 74% lightness so purple text keeps 5:1 on its soft
+    // fill and on muted chips (70% measured 4.2:1).
+    dark: { primary: '245 86% 74%', 'primary-fg': '245 60% 10%', 'primary-soft': '245 40% 19%', ring: '245 90% 76%' },
     light: { primary: '245 70% 55%', 'primary-fg': '0 0% 100%', 'primary-soft': '245 80% 95%', ring: '245 78% 58%' },
   },
   ocean: {

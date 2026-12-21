@@ -23,9 +23,9 @@ const ink: Record<ButtonVariant, IconTone> = {
   secondary: 'fg',
   outline: 'fg',
   ghost: 'fg',
-  danger: 'primary-fg',
+  danger: 'debt-fg',
 };
-const textTone = { 'primary-fg': 'on-primary', primary: 'primary', fg: 'fg' } as const;
+const textTone = { 'primary-fg': 'on-primary', 'debt-fg': 'on-debt', primary: 'primary', fg: 'fg' } as const;
 const sizes: Record<Size, string> = {
   sm: 'h-9 px-4 gap-1.5',
   md: 'h-11 px-5 gap-2',
@@ -53,8 +53,6 @@ export interface ButtonProps {
 export function Button({ label, onPress, variant = 'primary', size = 'md', icon, loading, disabled, block, className, testID }: ButtonProps) {
   const { c } = useTheme();
   const tone = ink[variant];
-  // The danger button's text is white in both themes.
-  const danger = variant === 'danger';
   return (
     <Pressable
       onPress={onPress}
@@ -67,15 +65,17 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', icon,
       style={size === 'lg' ? { height: 52 } : undefined}
     >
       {loading ? (
-        <ActivityIndicator size="small" color={danger ? '#fff' : c(tone)} />
+        <ActivityIndicator size="small" color={c(tone)} />
       ) : icon ? (
-        <View>{danger ? <Icon icon={icon} size={18} tone="primary-fg" /> : <Icon icon={icon} size={18} tone={tone} />}</View>
+        <View>
+          <Icon icon={icon} size={18} tone={tone} />
+        </View>
       ) : null}
       <Text
         variant="label"
         weight="semibold"
         tone={textTone[tone as keyof typeof textTone]}
-        className={cn(size === 'lg' ? 'text-body' : 'text-sm', danger && 'text-white')}
+        className={size === 'lg' ? 'text-body' : 'text-sm'}
         numberOfLines={1}
         // With large system text a long label like "Record payment" shrinks a
         // little instead of being cut.

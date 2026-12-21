@@ -2,7 +2,7 @@ import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
 import { cn } from './cn';
 
 export type TextVariant = 'display' | 'headline' | 'title-lg' | 'title' | 'body' | 'label' | 'caption';
-export type TextTone = 'fg' | 'muted' | 'primary' | 'debt' | 'credit' | 'warn' | 'on-primary';
+export type TextTone = 'fg' | 'muted' | 'primary' | 'debt' | 'credit' | 'warn' | 'on-primary' | 'on-debt';
 type Weight = 'normal' | 'medium' | 'semibold' | 'bold' | 'extrabold';
 
 const variantClass: Record<TextVariant, string> = {
@@ -23,6 +23,7 @@ const toneClass: Record<TextTone, string> = {
   credit: 'text-credit',
   warn: 'text-warn',
   'on-primary': 'text-primary-fg',
+  'on-debt': 'text-debt-fg',
 };
 
 const weightClass: Record<Weight, string> = {
