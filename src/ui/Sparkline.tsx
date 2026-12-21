@@ -12,12 +12,15 @@ export function Sparkline({
   width = 64,
   height = 24,
   testID,
+  onInk = false,
 }: {
   points: number[];
   label: string;
   width?: number;
   height?: number;
   testID?: string;
+  /** Drawn on the dark ledger slab. */
+  onInk?: boolean;
 }) {
   const { c } = useTheme();
   if (points.length < 3) return null;
@@ -41,12 +44,12 @@ export function Sparkline({
       {...(testID ? { testID } : {})}
     >
       {min < 0 && max > 0 ? (
-        <Line x1={0} y1={y(0)} x2={width} y2={y(0)} stroke={c("border")} strokeWidth={1} strokeDasharray="2 2" />
+        <Line x1={0} y1={y(0)} x2={width} y2={y(0)} stroke={onInk ? c("ink-muted", 0.5) : c("border")} strokeWidth={1} strokeDasharray="2 2" />
       ) : null}
       <Path
         d={d}
         fill="none"
-        stroke={last >= 0 ? c("credit") : c("debt")}
+        stroke={last >= 0 ? c(onInk ? "ink-credit" : "credit") : c(onInk ? "ink-debt" : "debt")}
         strokeWidth={1.75}
         strokeLinejoin="round"
         strokeLinecap="round"

@@ -6,7 +6,8 @@ import { Icon, type IconTone } from './Icon';
 import { cn } from './cn';
 import { useTheme } from './theme/ThemeProvider';
 
-export type ButtonVariant = 'primary' | 'tonal' | 'secondary' | 'outline' | 'ghost' | 'danger';
+/** `onInk` and `outlineOnInk` sit on the dark ledger slab. */
+export type ButtonVariant = 'primary' | 'tonal' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'onInk' | 'outlineOnInk';
 type Size = 'sm' | 'md' | 'lg';
 
 const box: Record<ButtonVariant, string> = {
@@ -16,6 +17,8 @@ const box: Record<ButtonVariant, string> = {
   outline: 'border border-fg/20',
   ghost: '',
   danger: 'bg-debt',
+  onInk: 'bg-ink-fg',
+  outlineOnInk: 'border border-ink-fg/30',
 };
 const ink: Record<ButtonVariant, IconTone> = {
   primary: 'primary-fg',
@@ -24,8 +27,11 @@ const ink: Record<ButtonVariant, IconTone> = {
   outline: 'fg',
   ghost: 'fg',
   danger: 'primary-fg',
+  onInk: 'ink',
+  outlineOnInk: 'ink-fg',
 };
-const textTone = { 'primary-fg': 'on-primary', primary: 'primary', fg: 'fg' } as const;
+const textTone = { 'primary-fg': 'on-primary', primary: 'primary', fg: 'fg', ink: 'fg', 'ink-fg': 'fg' } as const;
+const textClass: Partial<Record<IconTone, string>> = { ink: 'text-ink', 'ink-fg': 'text-ink-fg' };
 const sizes: Record<Size, string> = {
   sm: 'h-9 px-4 gap-1.5',
   md: 'h-11 px-5 gap-2',
@@ -76,7 +82,7 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', icon,
         variant="label"
         weight="semibold"
         tone={textTone[tone as keyof typeof textTone]}
-        className={cn(size === 'lg' ? 'text-body' : 'text-sm', danger && 'text-white')}
+        className={cn(size === 'lg' ? 'text-body' : 'text-sm', danger && 'text-white', textClass[tone])}
         numberOfLines={1}
         // With large system text a long label like "Record payment" shrinks a
         // little instead of being cut.

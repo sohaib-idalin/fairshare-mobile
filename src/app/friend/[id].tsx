@@ -97,19 +97,19 @@ export default function FriendDetail() {
     <View className="flex-1 bg-bg">
       <TopBar back title={friend.name} actions={<IconButton icon={MoreVertical} label="More" onPress={() => menu.current?.present()} testID="friend-more" />} />
       <Screen bottomSpace={32}>
-        <View className="mb-4 rounded-xl border border-primary/15 bg-primary-soft/25 p-5" accessibilityLabel={balanceSentence(combined, friend.name)}>
+        <View className="mb-4 rounded-xl bg-ink p-5" accessibilityLabel={balanceSentence(combined, friend.name)}>
           <View className="flex-row items-center gap-4">
             <Avatar name={friend.name} color={friend.avatarColor} size={56} />
             <View className="min-w-0 flex-1">
               {entries.length === 0 ? (
-                <Text variant="title-lg" tone="muted">
+                <Text variant="title-lg" className="text-ink-fg">
                   All settled up
                 </Text>
               ) : (
                 entries.map(([cur, v]) => (
                   <View key={cur} className="max-w-full flex-row items-baseline gap-2">
-                    <Money minor={v} currency={cur} tone="signed" variant="headline" weight="extrabold" />
-                    <Text variant="label" tone="muted">
+                    <Money minor={v} currency={cur} tone="signed" variant="headline" weight="extrabold" className={v > 0 ? 'text-ink-credit' : 'text-ink-debt'} />
+                    <Text variant="label" className="text-ink-muted">
                       {v > 0 ? 'owes you' : 'you owe'}
                     </Text>
                   </View>
@@ -117,41 +117,41 @@ export default function FriendDetail() {
               )}
               {history.length >= 3 ? (
                 <View className="mt-1.5 flex-row items-center gap-2" testID="friend-history">
-                  <Sparkline points={history} width={88} height={22} label={`Your balance with ${friend.name} over time`} />
-                  <Text variant="caption" tone="muted">
+                  <Sparkline onInk points={history} width={88} height={22} label={`Your balance with ${friend.name} over time`} />
+                  <Text variant="caption" className="text-ink-muted">
                     {groups.length > 0 ? `Direct, ${historyCur}` : 'Over time'}
                   </Text>
                 </View>
               ) : null}
               {groups.length > 0 ? (
                 <View className="mt-2 flex-row flex-wrap gap-1.5">
-                  <View className="flex-row items-center gap-1 rounded-full bg-surface/80 px-2.5 py-1">
-                    <Text variant="caption" weight="medium">Direct</Text>
-                    <Text variant="caption" tone="muted">{hasDirect ? compactSigned(direct, defaultCurrency, rates) : '—'}</Text>
+                  <View className="flex-row items-center gap-1 rounded-full bg-ink-fg/10 px-2.5 py-1">
+                    <Text variant="caption" weight="medium" className="text-ink-fg">Direct</Text>
+                    <Text variant="caption" className="text-ink-muted">{hasDirect ? compactSigned(direct, defaultCurrency, rates) : 'nothing'}</Text>
                   </View>
-                  <View className="flex-row items-center gap-1 rounded-full bg-surface/80 px-2.5 py-1">
-                    <Icon icon={Layers} size={11} tone="muted-fg" />
-                    <Text variant="caption" weight="medium">Groups</Text>
-                    <Text variant="caption" tone="muted">{compactSigned(groupsMap, defaultCurrency, rates)}</Text>
+                  <View className="flex-row items-center gap-1 rounded-full bg-ink-fg/10 px-2.5 py-1">
+                    <Icon icon={Layers} size={11} tone="ink-muted" />
+                    <Text variant="caption" weight="medium" className="text-ink-fg">Groups</Text>
+                    <Text variant="caption" className="text-ink-muted">{compactSigned(groupsMap, defaultCurrency, rates)}</Text>
                   </View>
                 </View>
               ) : null}
             </View>
           </View>
           <View className="mt-4 flex-row gap-2">
-            <Button label="Settle up" icon={HandCoins} variant="tonal" className="flex-1" disabled={!hasDirect} onPress={() => setOpen({ kind: 'settle' })} testID="friend-settle" />
-            <Button label="Add" icon={ArrowLeftRight} className="flex-1" onPress={() => setOpen({ kind: 'txn' })} testID="friend-add" />
+            <Button label="Settle up" icon={HandCoins} variant="outlineOnInk" className="flex-1" disabled={!hasDirect} onPress={() => setOpen({ kind: 'settle' })} testID="friend-settle" />
+            <Button label="Add" icon={ArrowLeftRight} variant="onInk" className="flex-1" onPress={() => setOpen({ kind: 'txn' })} testID="friend-add" />
           </View>
           {Object.values(combined).some((v) => v > 0) ? (
-            <Button label={`Remind ${friend.name}`} icon={Bell} variant="ghost" className="mt-2" block onPress={() => setOpen({ kind: 'remind' })} testID="friend-remind" />
+            <Button label={`Remind ${friend.name}`} icon={Bell} variant="outlineOnInk" size="sm" className="mt-2 border-0" block onPress={() => setOpen({ kind: 'remind' })} testID="friend-remind" />
           ) : null}
         </View>
 
         {groups.length > 0 ? (
           <View className="mb-5">
             <View className="mb-2 flex-row items-center gap-1.5 px-1">
-              <Icon icon={Layers} size={14} tone="fg" />
-              <Text variant="title">From groups</Text>
+              <Icon icon={Layers} size={15} tone="fg" />
+              <Text variant="title" weight="bold">From groups</Text>
             </View>
             <View className="gap-2">
               {groups.map((g) => (
@@ -162,7 +162,7 @@ export default function FriendDetail() {
         ) : null}
 
         <View className="mb-2 flex-row items-center justify-between px-1">
-          <Text variant="title" className="flex-1" numberOfLines={1}>
+          <Text variant="title" weight="bold" className="flex-1" numberOfLines={1}>
             Direct with {friend.name}
           </Text>
           {txns.length > 0 ? <Chip label="Running balance" icon={ListOrdered} selected={running} onPress={() => setRunning((r) => !r)} /> : null}
@@ -237,7 +237,7 @@ function GroupDerivedCard({ derived, data }: { derived: FriendGroupDerived; data
   const { group, net, gross, lines } = derived;
   const grossDiffers = JSON.stringify(net) !== JSON.stringify(gross);
   return (
-    <View className="overflow-hidden rounded-lg border border-border/60 bg-surface">
+    <View className="overflow-hidden rounded-lg border border-border/50 bg-surface">
       <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }} className="min-h-16 flex-row items-center gap-3 p-3.5">
         <Avatar name={group.name} emoji={group.emoji} color={group.color} />
         <View className="min-w-0 flex-1">
@@ -311,24 +311,24 @@ function Ledger({
     else days.push({ day: d, items: [t] });
   }
   return (
-    <View className="gap-4">
+    <View className="gap-5">
       {days.map((g) => (
         <View key={g.day}>
-          <Text variant="label" weight="semibold" tone="muted" className="mb-1.5 px-1">
+          <Text variant="label" weight="semibold" tone="muted" className="mb-0.5 px-1">
             {g.day}
           </Text>
-          <View className="gap-2">
+          <View className="border-t border-border/70">
             {g.items.map((t) => {
               const sign = friendTxnSign(t);
-              const tone = t.type === 'settlement' ? 'bg-primary-soft' : sign > 0 ? 'bg-credit/15' : 'bg-debt/15';
+              const tone = t.type === 'settlement' ? 'bg-primary-soft' : sign > 0 ? 'bg-credit-soft' : 'bg-debt-soft';
               return (
                 <SwipeRow
                   key={t.id}
                   swipeRight={{ icon: Pencil, label: 'Edit', tone: 'primary', onAction: () => onEdit(t) }}
                   swipeLeft={{ icon: Trash2, label: 'Delete', tone: 'debt', onAction: () => onDelete(t) }}
                 >
-                  <Pressable onPress={() => onEdit(t)} onLongPress={() => onEdit(t)} dim={0.75} accessibilityRole="button" accessibilityHint="Swipe left to delete" testID={`txn-${t.note ?? t.id}`} className={compact ? 'min-h-12 flex-row items-center gap-3 rounded-lg border border-border/60 bg-surface px-4 py-2' : 'min-h-16 flex-row items-center gap-3 rounded-lg border border-border/60 bg-surface px-4 py-3'}>
-                    <View className={cn('h-10 w-10 items-center justify-center rounded-full', tone)}>
+                  <Pressable onPress={() => onEdit(t)} onLongPress={() => onEdit(t)} dim={0.75} accessibilityRole="button" accessibilityHint="Swipe left to delete" testID={`txn-${t.note ?? t.id}`} className={compact ? 'min-h-12 flex-row items-center gap-3 border-b border-border/70 bg-bg px-1 py-2' : 'min-h-16 flex-row items-center gap-3 border-b border-border/70 bg-bg px-1 py-3'}>
+                    <View className={cn('h-10 w-10 items-center justify-center rounded-[13px]', tone)}>
                       <Icon icon={t.type === 'settlement' ? HandCoins : ArrowLeftRight} size={18} tone={t.type === 'settlement' ? 'primary' : sign > 0 ? 'credit' : 'debt'} />
                     </View>
                     <View className="min-w-0 flex-1">
