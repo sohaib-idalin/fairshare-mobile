@@ -7,6 +7,7 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { useFocusEffect, useSegments } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { noteScreenShown } from "@/lib/perf";
 import { useTheme } from "./theme/ThemeProvider";
 import { cn } from "./cn";
@@ -48,6 +49,10 @@ export function Screen({
   // Timing for the emulator's speed check (see lib/perf.ts).
   const segments = useSegments();
   const screenName = segments.filter((x) => !x.startsWith("(")).join("/") || "home";
+  // Pages outside the tabs have no tab bar under them, so the phone's own
+  // navigation bar sits over their last row unless the page makes room for it.
+  const inTabs = segments[0] === "(tabs)";
+  const insets = useSafeAreaInsets();
   useFocusEffect(
     useCallback(() => {
       noteScreenShown(screenName);
@@ -96,7 +101,7 @@ export function Screen({
       scrollEventThrottle={16}
       className="flex-1 bg-bg"
       contentContainerStyle={{
-        paddingBottom: bottomSpace,
+        paddingBottom: bottomSpace + (inTabs ? 0 : insets.bottom),
         ...(stickyHeaderIndices ? { paddingHorizontal: 16 } : {}),
       }}
       keyboardShouldPersistTaps="handled"

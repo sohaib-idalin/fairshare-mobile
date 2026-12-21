@@ -128,7 +128,7 @@ export default function FriendDetail() {
                 <View className="mt-2 flex-row flex-wrap gap-1.5">
                   <View className="flex-row items-center gap-1 rounded-full bg-ink-fg/10 px-2.5 py-1">
                     <Text variant="caption" weight="medium" className="text-ink-fg">Direct</Text>
-                    <Text variant="caption" className="text-ink-muted">{hasDirect ? compactSigned(direct, defaultCurrency, rates) : 'nothing'}</Text>
+                    <Text variant="caption" className="text-ink-muted">{hasDirect ? compactSigned(direct, defaultCurrency, rates) : '0'}</Text>
                   </View>
                   <View className="flex-row items-center gap-1 rounded-full bg-ink-fg/10 px-2.5 py-1">
                     <Icon icon={Layers} size={11} tone="ink-muted" />
