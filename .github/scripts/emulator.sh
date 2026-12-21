@@ -119,7 +119,8 @@ perf() {
 # root) for the first seconds after a cold start, and prints which threads
 # were busy and what the JavaScript thread spent its time in.
 profile() {
-  adb root > /dev/null 2>&1; sleep 4; adb wait-for-device
+  adb root; sleep 4; adb wait-for-device
+  echo "profile: running as $(adb shell id -u), simpleperf at $(adb shell which simpleperf)"
   adb shell settings put global window_animation_scale 1
   adb shell settings put global transition_animation_scale 1
   adb shell settings put global animator_duration_scale 1
@@ -139,7 +140,8 @@ profile() {
     pid=""
     for i in $(seq 1 100); do pid=$(adb shell pidof "$APP_ID" | tr -d '\r'); [ -n "$pid" ] && break; sleep 0.05; done
     echo "round $round pid=$pid"
-    adb shell simpleperf record -p "$pid" --call-graph dwarf -f 800 --duration 7 -o /data/local/tmp/fs.data > /dev/null 2>&1
+    # cpu-clock: the emulator has no hardware cycle counter.
+    adb shell simpleperf record -e cpu-clock -p "$pid" --call-graph dwarf -f 800 --duration 7 -o /data/local/tmp/fs.data 2>&1 | tail -n 5
     adb logcat -d | grep -oE 'FSPERF (busy|event|home).*' | sed "s/^/round $round /"
     echo "--- round $round threads"
     adb shell simpleperf report -i /data/local/tmp/fs.data --sort comm -n 2>/dev/null | head -n 25
