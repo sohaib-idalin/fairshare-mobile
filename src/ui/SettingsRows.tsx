@@ -32,9 +32,9 @@ export function Section({
       }
     >
       <Text
-        variant="label"
-        weight="semibold"
-        tone={danger ? "debt" : "primary"}
+        variant="title"
+        weight="bold"
+        tone={danger ? "debt" : "fg"}
         className="mb-2 px-1"
         accessibilityRole="header"
       >
