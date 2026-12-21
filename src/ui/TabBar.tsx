@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from './Text';
 import { Icon } from './Icon';
 import { cn } from './cn';
+import { notePress } from '@/lib/perf';
 
 export interface TabItem {
   name: string;
@@ -40,6 +41,7 @@ export function TabBar({
               key={it.name}
               testID={`tab-${it.name}`}
               onPress={() => {
+                notePress();
                 Haptics.selectionAsync().catch(() => {});
                 onSelect(it.name);
               }}

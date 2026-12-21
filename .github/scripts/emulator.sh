@@ -75,8 +75,42 @@ motion() {
   done
 }
 
+# "perf" sets the app up with demo data, then runs the speed flow in
+# .maestro/perf/ three times from a cold start and prints each screen's time
+# (FSPERF lines from the app) and the cold start time Android reports.
+perf() {
+  adb shell cmd uimode night no
+  adb shell settings put system font_scale 1.0
+  sleep 8
+  dir="$OUT/perf"
+  mkdir -p "$dir"
+  sed "s/\${MODE}/perf/g" "$FLOWS/01-start.yaml" > "$dir/01-start.yaml"
+  (cd "$dir" && maestro test "$dir/01-start.yaml" > "$OUT/perf-01-start.log" 2>&1) || { sleep 5; (cd "$dir" && maestro test "$dir/01-start.yaml" > "$OUT/perf-01-start.log" 2>&1); } || echo "::warning title=perf 01-start::setup failed"
+  cp "$FLOWS"/perf/*.yaml "$dir/"
+  : > "$OUT/perf.txt"
+  for round in 1 2 3; do
+    adb shell am force-stop "$APP_ID"
+    sleep 2
+    adb logcat -c
+    start=$(adb shell am start -W -n "$APP_ID/.MainActivity" | grep -E 'TotalTime' | tr -dc '0-9')
+    echo "round $round cold-start ms=$start" | tee -a "$OUT/perf.txt"
+    if (cd "$dir" && maestro test "$dir/10-speed.yaml" > "$OUT/perf-$round.log" 2>&1); then
+      echo "::notice title=perf round $round::passed"
+    else
+      failed=1
+      echo "::error title=perf round $round::failed: $(grep -E 'FAILED|not found|is false' "$OUT/perf-$round.log" | head -n 3 | tr '\n' ' ' | cut -c1-500)"
+      cat "$OUT/perf-$round.log"
+    fi
+    adb logcat -d | grep -oE 'FSPERF .*' | sed "s/^/round $round /" | tee -a "$OUT/perf.txt"
+  done
+  echo "===== SPEED SUMMARY ====="
+  cat "$OUT/perf.txt"
+  echo "===== END SPEED SUMMARY ====="
+}
+
 for MODE in ${MODES:-light dark}; do
   if [ "$MODE" = motion ]; then motion; continue; fi
+  if [ "$MODE" = perf ]; then perf; continue; fi
   if [ "$MODE" = dark ]; then adb shell cmd uimode night yes; else adb shell cmd uimode night no; fi
   if [ "$MODE" = large ]; then adb shell settings put system font_scale 1.3; else adb shell settings put system font_scale 1.0; fi
   # Switching night mode restarts the UI, which can drop Maestro's driver.
