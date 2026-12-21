@@ -115,9 +115,52 @@ perf() {
   adb shell settings put global animator_duration_scale 0
 }
 
+# "profile" samples the app's threads with simpleperf (the emulator allows
+# root) for the first seconds after a cold start, and prints which threads
+# were busy and what the JavaScript thread spent its time in.
+profile() {
+  adb root > /dev/null 2>&1; sleep 4; adb wait-for-device
+  adb shell settings put global window_animation_scale 1
+  adb shell settings put global transition_animation_scale 1
+  adb shell settings put global animator_duration_scale 1
+  adb shell cmd uimode night no
+  adb shell settings put system font_scale 1.0
+  sleep 6
+  dir="$OUT/profile"
+  mkdir -p "$dir"
+  sed "s/\${MODE}/profile/g" "$FLOWS/01-start.yaml" > "$dir/01-start.yaml"
+  (cd "$dir" && maestro test "$dir/01-start.yaml" > "$OUT/profile-01-start.log" 2>&1) || { sleep 5; (cd "$dir" && maestro test "$dir/01-start.yaml" > "$OUT/profile-01-start.log" 2>&1); } || echo "::warning title=profile 01-start::setup failed"
+  echo "===== PROFILE ====="
+  for round in 1 2; do
+    adb shell am force-stop "$APP_ID"
+    sleep 3
+    adb logcat -c
+    adb shell am start -n "$APP_ID/.MainActivity" > /dev/null
+    pid=""
+    for i in $(seq 1 100); do pid=$(adb shell pidof "$APP_ID" | tr -d '\r'); [ -n "$pid" ] && break; sleep 0.05; done
+    echo "round $round pid=$pid"
+    adb shell simpleperf record -p "$pid" --call-graph dwarf -f 800 --duration 7 -o /data/local/tmp/fs.data > /dev/null 2>&1
+    adb logcat -d | grep -oE 'FSPERF (busy|event|home).*' | sed "s/^/round $round /"
+    echo "--- round $round threads"
+    adb shell simpleperf report -i /data/local/tmp/fs.data --sort comm -n 2>/dev/null | head -n 25
+    echo "--- round $round busiest threads by library"
+    adb shell simpleperf report -i /data/local/tmp/fs.data --sort comm,dso -n --percent-limit 1 2>/dev/null | head -n 50
+    JS=$(adb shell simpleperf report -i /data/local/tmp/fs.data --sort comm -n 2>/dev/null | grep -oE 'mqt_[a-z_]*js[a-z_]*' | head -n 1)
+    echo "--- round $round JS thread ($JS): own time by function"
+    adb shell simpleperf report -i /data/local/tmp/fs.data --comms "$JS" --sort dso,symbol -n --percent-limit 0.7 2>/dev/null | head -n 90
+    echo "--- round $round JS thread ($JS): time including callees"
+    adb shell simpleperf report -i /data/local/tmp/fs.data --comms "$JS" --children --sort dso,symbol -n --percent-limit 3 2>/dev/null | head -n 90
+  done
+  echo "===== END PROFILE ====="
+  adb shell settings put global window_animation_scale 0
+  adb shell settings put global transition_animation_scale 0
+  adb shell settings put global animator_duration_scale 0
+}
+
 for MODE in ${MODES:-light dark}; do
   if [ "$MODE" = motion ]; then motion; continue; fi
   if [ "$MODE" = perf ]; then perf; continue; fi
+  if [ "$MODE" = profile ]; then profile; continue; fi
   if [ "$MODE" = dark ]; then adb shell cmd uimode night yes; else adb shell cmd uimode night no; fi
   if [ "$MODE" = large ]; then adb shell settings put system font_scale 1.3; else adb shell settings put system font_scale 1.0; fi
   # Switching night mode restarts the UI, which can drop Maestro's driver.
