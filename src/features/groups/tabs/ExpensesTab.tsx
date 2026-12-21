@@ -299,7 +299,8 @@ export function ExpensesTab({
                           currency={e.currency}
                           tone="signed"
                           showPlus
-                          variant="caption"
+                          // What this expense means for you, so a size up from a caption.
+                          variant="label"
                           weight="semibold"
                         />
                       ) : null}

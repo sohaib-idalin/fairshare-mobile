@@ -427,7 +427,7 @@ function ThisMonth({
               value={g}
               max={max}
               currency={currency}
-              tone="debt"
+              tone="primary"
             />
             <Meter
               label="You received"
@@ -458,7 +458,8 @@ function Meter({
   value: number;
   max: number;
   currency: string;
-  tone: "debt" | "credit";
+  /** Money you gave isn't a debt, so it takes the accent, not red. */
+  tone: "primary" | "credit";
 }) {
   return (
     <View className="gap-1">
@@ -477,7 +478,7 @@ function Meter({
         <View
           className={cn(
             "h-2 rounded-full",
-            tone === "debt" ? "bg-debt" : "bg-credit",
+            tone === "primary" ? "bg-primary" : "bg-credit",
           )}
           style={{ width: `${(value / max) * 100}%` }}
         />

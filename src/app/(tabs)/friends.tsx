@@ -132,6 +132,15 @@ export default function Friends() {
   };
 
   const count = selected?.size ?? 0;
+  // Pinning lives with the other actions on a selection (long-press a row),
+  // so the rows themselves carry only the balance.
+  const picked = friends.filter((f) => selected?.has(f.id));
+  const allPinned = picked.length > 0 && picked.every((f) => f.pinned);
+  const bulkPin = async (pinned: boolean) => {
+    for (const f of picked) await updateFriend(f.id, { pinned });
+    setSelected(null);
+    toast(pinned ? `Pinned ${picked.length} to the top` : `Unpinned ${picked.length}`);
+  };
 
   return (
     <View className="flex-1 bg-bg">
@@ -141,6 +150,12 @@ export default function Friends() {
           onCancel={() => setSelected(null)}
           actions={
             <>
+              <IconButton
+                icon={allPinned ? PinOff : Pin}
+                label={allPinned ? 'Unpin selected' : 'Pin selected to the top'}
+                onPress={() => void bulkPin(!allPinned)}
+                testID="friends-pin"
+              />
               <IconButton icon={Archive} label="Archive selected" onPress={() => void bulkArchive()} testID="friends-archive" />
               <IconButton icon={Trash2} label="Delete selected" tone="debt" onPress={() => setConfirmDelete(true)} testID="friends-delete" />
             </>
@@ -181,7 +196,7 @@ export default function Friends() {
                     With friends
                   </Text>
                   <View className="mt-0.5">
-                    <NetTotal map={totals.withFriends} defaultCurrency={defaultCurrency} rates={rates} convert={convert} variant="title" align="left" emptyLabel="—" />
+                    <NetTotal map={totals.withFriends} defaultCurrency={defaultCurrency} rates={rates} convert={convert} variant="title" align="left" emptyLabel="Settled" />
                   </View>
                 </View>
                 <View className="flex-1 border-l border-primary/15 px-4 py-3">
@@ -189,7 +204,7 @@ export default function Friends() {
                     In groups
                   </Text>
                   <View className="mt-0.5">
-                    <NetTotal map={totals.inGroups} defaultCurrency={defaultCurrency} rates={rates} convert={convert} variant="title" align="left" emptyLabel="—" />
+                    <NetTotal map={totals.inGroups} defaultCurrency={defaultCurrency} rates={rates} convert={convert} variant="title" align="left" emptyLabel="Settled" />
                   </View>
                 </View>
               </View>
@@ -230,7 +245,7 @@ export default function Friends() {
                       color={friend.avatarColor}
                       pinned={friend.pinned}
                       hasGroup={hasGroup}
-                      subtitle={settled ? undefined : hasGroup ? `${compactSigned(direct, defaultCurrency, rates)} · ${compactSigned(groups, defaultCurrency, rates)}` : undefined}
+                      subtitle={settled || !hasGroup ? undefined : splitLine(direct, groups, defaultCurrency, rates)}
                       trailing={<BalanceLines map={net} variant="title" />}
                       selecting={!!selected}
                       selected={!!selected?.has(friend.id)}
@@ -238,17 +253,6 @@ export default function Friends() {
                       onLongPress={() => (selected ? toggle(friend.id) : setSelected(new Set([friend.id])))}
                       accessibilityLabel={balanceSentence(net, friend.name)}
                       testID={`friend-row-${friend.name}`}
-                      actions={
-                        selected ? null : (
-                          <IconButton
-                            icon={friend.pinned ? PinOff : Pin}
-                            label={friend.pinned ? `Unpin ${friend.name}` : `Pin ${friend.name} to the top`}
-                            size={36}
-                            tone="muted-fg"
-                            onPress={() => void updateFriend(friend.id, { pinned: !friend.pinned })}
-                          />
-                        )
-                      }
                     />
                   </SwipeRow>
                 );
@@ -293,4 +297,12 @@ export default function Friends() {
       />
     </View>
   );
+}
+
+/** "Direct +80 · Groups +160": where a friend's balance comes from, leaving out a side that's zero. */
+function splitLine(direct: Record<string, number>, groups: Record<string, number>, currency: string, rates: Record<string, string>): string {
+  const parts: string[] = [];
+  if (Object.values(direct).some((v) => v !== 0)) parts.push(`Direct ${compactSigned(direct, currency, rates)}`);
+  if (Object.values(groups).some((v) => v !== 0)) parts.push(`Groups ${compactSigned(groups, currency, rates)}`);
+  return parts.join(' · ');
 }

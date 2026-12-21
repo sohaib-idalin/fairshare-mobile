@@ -25,6 +25,7 @@ import { Button, IconButton } from "@/ui/Button";
 import { BalanceLines, balanceSentence } from "@/ui/Money";
 import { Badge } from "@/ui/Controls";
 import { SectionTabs, type SectionTab } from "@/ui/SectionTabs";
+import { ValueSwap } from "@/ui/ValueSwap";
 import { useToast } from "@/ui/Toast";
 import { useAppData, useLiveRead } from "@/data/useData";
 import { db } from "@/data/db";
@@ -73,14 +74,22 @@ type Open =
   | { kind: "edit" };
 
 export default function GroupDetail() {
-  const { id = "", expense: expenseParam } = useLocalSearchParams<{
+  const {
+    id = "",
+    expense: expenseParam,
+    tab: tabParam,
+  } = useLocalSearchParams<{
     id: string;
     expense?: string;
+    /** Opens the page on a section, like Balances when coming to settle up. */
+    tab?: string;
   }>();
   const data = useAppData();
   const toast = useToast();
   const haptics = useSettings((s) => s.haptics);
-  const [tab, setTab] = useState<Tab>("expenses");
+  const [tab, setTab] = useState<Tab>(() =>
+    TABS.some((t) => t.value === tabParam) ? (tabParam as Tab) : "expenses",
+  );
   const [filters, setFilters] = useState<ExpenseFilterState>(EMPTY_FILTERS);
   const [selected, setSelected] = useState<Set<string> | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -261,12 +270,14 @@ export default function GroupDetail() {
                     ? "You owe"
                     : "Your balance"}
               </Text>
-              <BalanceLines
-                map={net}
-                emptyLabel="You're settled up"
-                variant="headline"
-                align="left"
-              />
+              <ValueSwap value={JSON.stringify(net)}>
+                <BalanceLines
+                  map={net}
+                  emptyLabel="You're settled up"
+                  variant="headline"
+                  align="left"
+                />
+              </ValueSwap>
             </View>
             <View className="items-end gap-1.5">
               <AvatarStack names={others} size={28} max={4} />
@@ -285,9 +296,9 @@ export default function GroupDetail() {
               testID="group-add-expense"
             />
             <Button
-              label="Settle"
+              label="Settle up"
               icon={HandCoins}
-              variant="secondary"
+              variant="tonal"
               className="flex-1"
               disabled={members.length < 2}
               onPress={() => changeTab("balances")}

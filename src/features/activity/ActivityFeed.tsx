@@ -48,6 +48,40 @@ const ICONS: Record<ActivityKind, LucideIcon> = {
   "backup.restore": ArchiveRestore,
 };
 
+type Hue = "money" | "settle" | "remove" | "other";
+
+/** What kind of change it was, so the feed reads at a glance: money, settled, removed or other. */
+const HUE: Record<ActivityKind, Hue> = {
+  "friend.add": "other",
+  "friend.merge": "other",
+  "friend.delete": "remove",
+  "txn.add": "money",
+  "txn.settle": "settle",
+  "group.add": "other",
+  "group.delete": "remove",
+  "expense.add": "money",
+  "expense.settle": "settle",
+  "reminder.sent": "other",
+  "sync.conflict": "other",
+  "share.start": "other",
+  "share.join": "other",
+  "share.leave": "other",
+  "tier.change": "other",
+  "backup.restore": "other",
+};
+const HUE_BOX: Record<Hue, string> = {
+  money: "bg-primary-soft",
+  settle: "bg-credit-soft",
+  remove: "bg-debt-soft",
+  other: "bg-muted",
+};
+const HUE_ICON = {
+  money: "primary",
+  settle: "credit",
+  remove: "debt",
+  other: "muted-fg",
+} as const;
+
 function localISO(ts: number): string {
   const d = new Date(ts);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -111,14 +145,21 @@ export function ActivityFeed({
                   <View
                     className={cn(
                       "h-10 w-10 items-center justify-center rounded-full",
-                      fresh ? "bg-primary" : "bg-primary-soft",
+                      HUE_BOX[HUE[a.kind] ?? "other"],
                     )}
                   >
                     <Icon
                       icon={ICONS[a.kind] ?? ActivityIcon}
                       size={18}
-                      tone={fresh ? "primary-fg" : "primary"}
+                      tone={HUE_ICON[HUE[a.kind] ?? "other"]}
                     />
+                    {/* New since you last looked: a dot, so the colour can say what kind it is. */}
+                    {fresh ? (
+                      <View
+                        className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-surface bg-primary"
+                        accessibilityLabel="New"
+                      />
+                    ) : null}
                   </View>
                   <View className="min-w-0 flex-1 gap-0.5">
                     <Text

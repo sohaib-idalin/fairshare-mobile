@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
-  Archive, ArrowLeftRight, ArrowUpRight, Bell, ChevronDown, ChevronRight, FileText, GitMerge, HandCoins, Layers, ListOrdered, MoreVertical, Paperclip, Pencil, Trash2,
+  Archive, ArrowLeftRight, ArrowUpRight, Bell, ChevronDown, ChevronRight, FileText, GitMerge, HandCoins, Layers, ListOrdered, MoreVertical, Paperclip, Pencil, Pin, PinOff, Trash2,
 } from 'lucide-react-native';
 import { TopBar } from '@/ui/TopBar';
 import { Screen } from '@/ui/Screen';
@@ -24,11 +24,12 @@ import { cn } from '@/ui/cn';
 import { useAppData, useLiveRead, type AppData } from '@/data/useData';
 import { db } from '@/data/db';
 import { archiveFriendBlocker, combinedNetFor, deleteFriendBlocker, directNetFor, friendGroupDerived, friendTxns, type FriendGroupDerived } from '@/data/select';
-import { deleteFriend, deleteTransaction, restoreTransaction, setFriendArchived } from '@/data/repos';
+import { deleteFriend, deleteTransaction, restoreTransaction, setFriendArchived, updateFriend } from '@/data/repos';
 import { getCategory } from '@/domain/categories';
 import { friendTxnSign, type CurrencyMap } from '@/domain/balance';
 import { friendNetHistory } from '@/domain/history';
 import { Sparkline } from '@/ui/Sparkline';
+import { ValueSwap } from '@/ui/ValueSwap';
 import { dayLabel, humaneDate } from '@/lib/dates';
 import { friendStatementHtml } from '@/lib/statement';
 import { previewStatement } from '@/lib/statementPreview';
@@ -54,6 +55,7 @@ export default function FriendDetail() {
   const [running, setRunning] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const menu = useRef<BottomSheetModal>(null);
+  const settleIn = useRef<BottomSheetModal>(null);
 
   const friend = data.friends.find((f) => f.id === id && !f.deletedAt);
   const { combined, direct, groups, txns } = useMemo(
@@ -79,6 +81,15 @@ export default function FriendDetail() {
   const groupsMap: CurrencyMap = {};
   for (const g of groups) for (const [c, v] of Object.entries(g.net)) groupsMap[c] = (groupsMap[c] ?? 0) + v;
   const hasDirect = Object.values(direct).some((v) => v !== 0);
+  // Group debts are settled inside their group, so Settle up takes you there.
+  const groupsOwing = groups.filter((g) => Object.values(g.net).some((v) => v !== 0));
+  const canSettle = hasDirect || groupsOwing.length > 0;
+  const openGroupBalances = (groupId: string) => router.push(`/group/${groupId}?tab=balances`);
+  const settle = () => {
+    if (hasDirect) setOpen({ kind: 'settle' });
+    else if (groupsOwing.length === 1) openGroupBalances(groupsOwing[0]!.group.id);
+    else settleIn.current?.present();
+  };
   const archiveBlocker = archiveFriendBlocker(data, friend.id);
   const deleteBlocker = deleteFriendBlocker(data, friend.id);
   const entries = Object.entries(combined).filter(([, v]) => v !== 0);
@@ -101,20 +112,22 @@ export default function FriendDetail() {
           <View className="flex-row items-center gap-4">
             <Avatar name={friend.name} color={friend.avatarColor} size={56} />
             <View className="min-w-0 flex-1">
-              {entries.length === 0 ? (
-                <Text variant="title-lg" tone="muted">
-                  All settled up
-                </Text>
-              ) : (
-                entries.map(([cur, v]) => (
-                  <View key={cur} className="max-w-full flex-row items-baseline gap-2">
-                    <Money minor={v} currency={cur} tone="signed" variant="headline" weight="extrabold" />
-                    <Text variant="label" tone="muted">
-                      {v > 0 ? 'owes you' : 'you owe'}
-                    </Text>
-                  </View>
-                ))
-              )}
+              <ValueSwap value={JSON.stringify(entries)}>
+                {entries.length === 0 ? (
+                  <Text variant="title-lg" tone="muted">
+                    All settled up
+                  </Text>
+                ) : (
+                  entries.map(([cur, v]) => (
+                    <View key={cur} className="max-w-full flex-row items-baseline gap-2">
+                      <Money minor={v} currency={cur} tone="signed" variant="headline" weight="extrabold" />
+                      <Text variant="label" tone="muted">
+                        {v > 0 ? 'owes you' : 'you owe'}
+                      </Text>
+                    </View>
+                  ))
+                )}
+              </ValueSwap>
               {history.length >= 3 ? (
                 <View className="mt-1.5 flex-row items-center gap-2" testID="friend-history">
                   <Sparkline points={history} width={88} height={22} label={`Your balance with ${friend.name} over time`} />
@@ -127,7 +140,7 @@ export default function FriendDetail() {
                 <View className="mt-2 flex-row flex-wrap gap-1.5">
                   <View className="flex-row items-center gap-1 rounded-full bg-surface/80 px-2.5 py-1">
                     <Text variant="caption" weight="medium">Direct</Text>
-                    <Text variant="caption" tone="muted">{hasDirect ? compactSigned(direct, defaultCurrency, rates) : '—'}</Text>
+                    <Text variant="caption" tone="muted">{hasDirect ? compactSigned(direct, defaultCurrency, rates) : '0'}</Text>
                   </View>
                   <View className="flex-row items-center gap-1 rounded-full bg-surface/80 px-2.5 py-1">
                     <Icon icon={Layers} size={11} tone="muted-fg" />
@@ -139,7 +152,7 @@ export default function FriendDetail() {
             </View>
           </View>
           <View className="mt-4 flex-row gap-2">
-            <Button label="Settle up" icon={HandCoins} variant="tonal" className="flex-1" disabled={!hasDirect} onPress={() => setOpen({ kind: 'settle' })} testID="friend-settle" />
+            {canSettle ? <Button label="Settle up" icon={HandCoins} variant="tonal" className="flex-1" onPress={settle} testID="friend-settle" /> : null}
             <Button label="Add" icon={ArrowLeftRight} className="flex-1" onPress={() => setOpen({ kind: 'txn' })} testID="friend-add" />
           </View>
           {Object.values(combined).some((v) => v > 0) ? (
@@ -167,7 +180,14 @@ export default function FriendDetail() {
           </Text>
           {txns.length > 0 ? <Chip label="Running balance" icon={ListOrdered} selected={running} onPress={() => setRunning((r) => !r)} /> : null}
         </View>
-        {txns.length === 0 ? (
+        {txns.length === 0 && groups.length > 0 ? (
+          <View className="mb-5 flex-row items-center gap-3 rounded-lg bg-surface px-4 py-3">
+            <Text variant="label" tone="muted" className="flex-1">
+              Nothing direct yet. Money you lend or borrow outside a group shows here.
+            </Text>
+            <Button label="Add" icon={ArrowLeftRight} size="sm" variant="tonal" onPress={() => setOpen({ kind: 'txn' })} testID="friend-add-direct" />
+          </View>
+        ) : txns.length === 0 ? (
           <EmptyState icon={ArrowLeftRight} title={`No transactions yet with ${friend.name}`} body="Record money you lend, borrow or split.">
             <Button label="Add transaction" icon={ArrowLeftRight} onPress={() => setOpen({ kind: 'txn' })} />
           </EmptyState>
@@ -181,6 +201,12 @@ export default function FriendDetail() {
         ref={menu}
         items={[
           { key: 'edit', label: 'Edit friend', icon: Pencil, onPress: () => setOpen({ kind: 'edit' }) },
+          {
+            key: 'pin',
+            label: friend.pinned ? 'Unpin from the top' : 'Pin to the top',
+            icon: friend.pinned ? PinOff : Pin,
+            onPress: () => void updateFriend(friend.id, { pinned: !friend.pinned }).then(() => toast(friend.pinned ? 'Unpinned' : 'Pinned to the top')),
+          },
           {
             key: 'statement',
             label: 'Statement (PDF)',
@@ -207,6 +233,16 @@ export default function FriendDetail() {
         ]}
       />
 
+      <MenuSheet
+        ref={settleIn}
+        title={`Settle up with ${friend.name}`}
+        items={groupsOwing.map((g) => ({
+          key: g.group.id,
+          label: `Settle in ${g.group.name}`,
+          icon: HandCoins,
+          onPress: () => openGroupBalances(g.group.id),
+        }))}
+      />
       {open?.kind === 'txn' ? <TransactionForm friend={friend} editing={open.editing} onClose={() => setOpen(null)} /> : null}
       {open?.kind === 'settle' ? <SettleForm friend={friend} directNet={direct} onClose={() => setOpen(null)} /> : null}
       {open?.kind === 'remind' ? <ReminderForm friend={friend} net={combined} onClose={() => setOpen(null)} /> : null}
