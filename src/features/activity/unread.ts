@@ -7,7 +7,8 @@ export function useUnreadActivity(): number {
   return useLiveRead(
     () => {
       const seen = getLastSeen();
-      return db.activity.allSync().filter((a) => a.ts > seen).length;
+      // Counted by SQLite: reading every entry here slowed each start.
+      return db.activity.countAboveSync("ts", seen);
     },
     ["activity", "meta"],
     "unread",
