@@ -47,13 +47,10 @@ describe('store', () => {
     ).rejects.toThrow('stop');
     expect(await s.groupMembers.get('m1')).toBeDefined();
   });
-  it('counts, counts above a value and reads the newest rows in SQL', async () => {
+  it('counts, and counts above a value, in SQL', async () => {
     const s = openTestStore();
     for (let i = 1; i <= 5; i++) await s.activity.add({ id: `a${i}`, ts: i * 10, kind: 'friend.add', title: `Entry ${i}` });
     expect(s.activity.countSync()).toBe(5);
     expect(s.activity.countAboveSync('ts', 30)).toBe(2);
-    expect(s.activity.latestSync('ts', 2).map((a) => a.id)).toEqual(['a5', 'a4']);
-    expect(s.activity.latestSync('ts', 10)).toHaveLength(5);
-    expect(s.activity.where('kind').equals('friend.add').pluckSync('id').sort()).toEqual(['a1', 'a2', 'a3', 'a4', 'a5']);
   });
 });

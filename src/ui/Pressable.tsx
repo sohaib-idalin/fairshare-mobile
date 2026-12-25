@@ -9,7 +9,6 @@ import {
 import * as Haptics from "expo-haptics";
 import { useTheme } from "./theme/ThemeProvider";
 import { useSettings } from "@/features/settings/store";
-import { notePress } from "@/lib/perf";
 
 export interface PressableProps extends Omit<RNPressableProps, "style"> {
   className?: string;
@@ -56,7 +55,6 @@ export function Pressable({
         onPressOut?.(e);
       }}
       onPress={(e) => {
-        notePress();
         if (buzz) Haptics.selectionAsync().catch(() => {});
         onPress?.(e);
       }}

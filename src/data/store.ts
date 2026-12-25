@@ -1,4 +1,4 @@
-import { and, desc, eq, getTableColumns, gt, inArray, sql, type SQL } from 'drizzle-orm';
+import { and, eq, getTableColumns, gt, inArray, sql, type SQL } from 'drizzle-orm';
 import type { BaseSQLiteDatabase, SQLiteColumn, SQLiteTable } from 'drizzle-orm/sqlite-core';
 import * as schema from './schema';
 import { MIGRATIONS } from './migrations';
@@ -82,11 +82,6 @@ export class Table<T extends object> {
   countAboveSync(field: keyof T & string, value: number): number {
     return this.countSync(gt(this.column(field), value));
   }
-  /** The `n` rows with the highest value in a column, highest first, read by SQLite. */
-  latestSync(field: keyof T & string, n: number): T[] {
-    const rows = this.db.select().from(this.table).orderBy(desc(this.column(field))).limit(n).all() as Record<string, unknown>[];
-    return rows.map((r) => stripNulls<T>(r));
-  }
   private column(field: string): SQLiteColumn {
     const col = (this.table as unknown as Record<string, SQLiteColumn>)[field];
     if (!col) throw new Error(`No column ${field} on ${this.name}`);
@@ -107,9 +102,6 @@ export class Table<T extends object> {
     return {
       toArray: async () => this.allSync(cond),
       allSync: () => this.allSync(cond),
-      /** One column of the matching rows, without reading the rest of each row. */
-      pluckSync: (field: keyof T & string): unknown[] =>
-        (this.db.selectDistinct({ v: this.column(field) }).from(this.table).where(cond).all() as { v: unknown }[]).map((r) => r.v),
       count: async () => this.allSync(cond).length,
       primaryKeys: async () => this.allSync(cond).map((r) => this.keyOf(r)),
       delete: async () => {
