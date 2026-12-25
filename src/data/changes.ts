@@ -23,6 +23,12 @@ type Listener = (tables: Set<TableName>) => void;
 const listeners = new Set<Listener>();
 let pending = new Set<TableName>();
 let scheduled = false;
+let version = 0;
+
+/** Goes up by one with every batch of changes, so a reader can tell whether it missed one. */
+export function changeVersion(): number {
+  return version;
+}
 
 export function notify(table: TableName): void {
   pending.add(table);
@@ -33,6 +39,7 @@ export function notify(table: TableName): void {
     const tables = pending;
     pending = new Set();
     scheduled = false;
+    version++;
     for (const l of listeners) l(tables);
   });
 }

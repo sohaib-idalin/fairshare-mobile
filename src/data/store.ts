@@ -89,8 +89,7 @@ export class Table<T extends object> {
   }
   /** Rows whose column `field` equals `value` (the column should be indexed). */
   where(field: keyof T & string) {
-    const col = (this.table as unknown as Record<string, SQLiteColumn>)[field];
-    if (!col) throw new Error(`No column ${field} on ${this.name}`);
+    const col = this.column(field);
     return {
       equals: (value: string) => this.collection(eq(col, value)),
       /** Rows whose column is any of `values` (none for an empty list). */

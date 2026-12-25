@@ -28,6 +28,7 @@ import { magnitudeIn } from '@/domain/rates';
 import { humaneDate } from '@/lib/dates';
 import { useListPref, useSettings } from '@/features/settings/store';
 import { useQuickAdd } from '@/features/quickadd/store';
+import { useClockOnFocus } from '@/ui/useClockOnFocus';
 
 type Sort = 'recent' | 'name' | 'balance';
 type Filter = 'all' | 'owesMe' | 'iOwe';
@@ -51,6 +52,8 @@ export default function Groups() {
   useBackWhile(!!selected, endSelection);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const sortSheet = useRef<BottomSheetModal>(null);
+  // "Today" next to a group stays true when the tab was built earlier.
+  const now = useClockOnFocus();
 
   const active = activeGroups(data);
   const archived = archivedGroups(data);
@@ -184,7 +187,7 @@ export default function Groups() {
                       <View className="mt-0.5 flex-row flex-wrap items-center gap-x-2 gap-y-1">
                         <Text variant="caption" tone="muted">
                           {n} {n === 1 ? 'expense' : 'expenses'}
-                          {last ? ` · ${humaneDate(last)}` : ''}
+                          {last ? ` · ${humaneDate(last, now)}` : ''}
                         </Text>
                         <AvatarStack names={members.map((m) => m.displayName)} size={20} />
                       </View>

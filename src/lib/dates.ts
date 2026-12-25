@@ -12,10 +12,10 @@ export function yesterdayISO(): string {
 }
 
 /** Humane relative date for a YYYY-MM-DD calendar date. */
-export function humaneDate(iso: string): string {
+export function humaneDate(iso: string, now: Date | number = new Date()): string {
   const d = parseISO(iso);
   if (!isValid(d)) return iso;
-  const diff = differenceInCalendarDays(new Date(), d);
+  const diff = differenceInCalendarDays(now, d);
   if (diff === 0) return 'Today';
   if (diff === 1) return 'Yesterday';
   if (diff === -1) return 'Tomorrow';
@@ -51,8 +51,8 @@ export function todayLong(d = new Date()): string {
 }
 
 /** Relative time for an epoch-ms instant (used for "last synced / X ago"). */
-export function relativeTime(ms: number): string {
-  const diff = Date.now() - ms;
+export function relativeTime(ms: number, now: number = Date.now()): string {
+  const diff = now - ms;
   const s = Math.round(diff / 1000);
   if (s < 60) return 'just now';
   const m = Math.round(s / 60);

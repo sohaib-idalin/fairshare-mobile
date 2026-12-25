@@ -1,0 +1,59 @@
+# Taps in the first second after a cold start, while the other tabs are still
+# being built in the background. A page opened on top (Search) must not leave
+# a hidden second copy of the tabs behind, and a tab opened at once must be
+# built only once, keeping what was typed in it.
+appId: com.sohaibidalin.fairshare
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "home-search"
+    timeout: 30000
+- tapOn:
+    id: "home-search"
+- extendedWaitUntil:
+    visible:
+      id: "search-input"
+    timeout: 5000
+- inputText: "kar"
+- extendedWaitUntil:
+    visible:
+      id: "search-friend-Karim"
+    timeout: 5000
+- hideKeyboard
+- takeScreenshot: ${MODE}-10a-search-early
+- back
+- extendedWaitUntil:
+    visible:
+      id: "tab-friends"
+    timeout: 5000
+- tapOn:
+    id: "tab-friends"
+- extendedWaitUntil:
+    visible:
+      id: "friends-query"
+    timeout: 5000
+- tapOn:
+    id: "tab-index"
+- waitForAnimationToEnd
+# Back from Home leaves the app. A hidden second copy of the tabs would show here.
+- back
+- assertNotVisible:
+    id: "tab-friends"
+# A tab tapped at once keeps what was typed in it while the others are built.
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "tab-settings"
+    timeout: 30000
+- tapOn:
+    id: "tab-settings"
+- tapOn:
+    id: "settings-search"
+- inputText: "Default currency"
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: "settings-result-Default currency"
+    timeout: 5000
+- takeScreenshot: ${MODE}-10b-settings-early

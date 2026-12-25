@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState, useSyncExternalStore } from 'react';
 import { db } from './db';
-import { subscribe, type TableName } from './changes';
+import { changeVersion, subscribe, type TableName } from './changes';
 import type { Expense, Friend, FriendTransaction, Group, GroupMember } from '@/domain/types';
 
 export interface AppData {
@@ -101,15 +101,34 @@ export function invalidateAppData(): void {
  * A live read of anything else: runs `read` now and again whenever one of
  * `tables` changes. `read` must be synchronous (the store's *Sync methods).
  * `key` names what is read (say, the expense id), so a new key reads again.
+ * While `paused` (a tab that isn't on screen), changes are only noted, and
+ * the read runs once when it's unpaused.
  */
-export function useLiveRead<T>(read: () => T, tables: TableName[], key: string): T {
-  const [state, setState] = useState(() => ({ key, value: read() }));
+export function useLiveRead<T>(read: () => T, tables: TableName[], key: string, paused = false): T {
+  const [state, setState] = useState(() => ({ key, value: read(), version: changeVersion(), stale: false }));
   const onChange = useEffectEvent((changed: Set<TableName>) => {
-    if (tables.some((t) => changed.has(t))) setState({ key, value: read() });
+    if (!tables.some((t) => changed.has(t))) return;
+    if (paused) setState((s) => (s.stale ? s : { ...s, stale: true }));
+    else setState({ key, value: read(), version: changeVersion(), stale: false });
   });
-  useEffect(() => subscribe((changed) => onChange(changed)), [key]);
+  const catchUp = useEffectEvent(() => {
+    // A change can land between the first read and the subscription below
+    // (the first sync, while a tab is built in the background). Read again
+    // only if one did.
+    if (changeVersion() !== state.version) setState({ key, value: read(), version: changeVersion(), stale: false });
+  });
+  useEffect(() => {
+    const unsubscribe = subscribe((changed) => onChange(changed));
+    catchUp();
+    return unsubscribe;
+  }, [key]);
+  const refresh = useEffectEvent(() => setState({ key, value: read(), version: changeVersion(), stale: false }));
+  // On unpausing, or when a change arrived while paused.
+  useEffect(() => {
+    if (!paused && state.stale) refresh();
+  }, [paused, state.stale]);
   if (state.key !== key) {
-    const next = { key, value: read() };
+    const next = { key, value: read(), version: changeVersion(), stale: false };
     setState(next);
     return next.value;
   }

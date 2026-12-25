@@ -8,14 +8,19 @@ import { useLiveRead } from "@/data/useData";
 import { db } from "@/data/db";
 import { getLastSeen, markActivitySeen } from "@/data/activity";
 import { ActivityFeed } from "@/features/activity/ActivityFeed";
+import { useClockOnFocus } from "@/ui/useClockOnFocus";
 
 export default function Activity() {
   const focused = useIsFocused();
+  // Read again only while the tab is on screen: built in the background, it
+  // would otherwise re-read and sort the whole history after every save.
   const entries = useLiveRead(
     () => db.activity.allSync().sort((a, b) => b.ts - a.ts),
     ["activity"],
     "all",
+    !focused,
   );
+  const now = useClockOnFocus();
   // What was new when the tab opened stays marked until you leave it.
   const [seenAtOpen, setSeenAtOpen] = useState(getLastSeen);
   useEffect(() => {
@@ -34,6 +39,7 @@ export default function Activity() {
           entries={entries}
           emptyBody="Friends, groups and expenses you add show up here."
           unreadAfter={seenAtOpen}
+          now={now}
         />
       </Screen>
     </View>

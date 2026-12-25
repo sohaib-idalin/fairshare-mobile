@@ -92,10 +92,13 @@ export function ActivityFeed({
   entries,
   emptyBody,
   unreadAfter = Infinity,
+  now,
 }: {
   entries: ActivityEntry[];
   emptyBody: string;
   unreadAfter?: number;
+  /** The time to show "5m ago" against; the moment of drawing if not given. */
+  now?: number;
 }) {
   const [limit, setLimit] = useState(80);
   if (entries.length === 0)
@@ -170,7 +173,7 @@ export function ActivityFeed({
                     </Text>
                     <Text variant="caption" tone="muted" numberOfLines={1}>
                       {a.subtitle ? `${a.subtitle} · ` : ""}
-                      {relativeTime(a.ts)}
+                      {relativeTime(a.ts, now)}
                     </Text>
                   </View>
                   {a.amountMinor != null && a.currency ? (
