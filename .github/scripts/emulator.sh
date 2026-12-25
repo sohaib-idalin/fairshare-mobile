@@ -92,7 +92,7 @@ perf() {
   (cd "$dir" && maestro test "$dir/01-start.yaml" > "$OUT/perf-01-start.log" 2>&1) || { sleep 5; (cd "$dir" && maestro test "$dir/01-start.yaml" > "$OUT/perf-01-start.log" 2>&1); } || echo "::warning title=perf 01-start::setup failed"
   cp "$FLOWS"/perf/*.yaml "$dir/"
   : > "$OUT/perf.txt"
-  for round in 1 2 3; do
+  for round in 1 2 3 4 5 6 7 8 9; do
     adb shell am force-stop "$APP_ID"
     sleep 2
     adb logcat -c
