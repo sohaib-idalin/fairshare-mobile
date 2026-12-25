@@ -29,6 +29,7 @@ function ActivePill({ on }: { on: boolean }) {
     />
   );
 }
+import { notePress } from '@/lib/perf';
 
 export interface TabItem {
   name: string;
@@ -65,6 +66,7 @@ export function TabBar({
               key={it.name}
               testID={`tab-${it.name}`}
               onPress={() => {
+                notePress();
                 if (haptics) Haptics.selectionAsync().catch(() => {});
                 onSelect(it.name);
               }}
