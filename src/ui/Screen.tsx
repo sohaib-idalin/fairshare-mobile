@@ -10,6 +10,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useFocusEffect, useSegments } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { noteScreenShown } from "@/lib/perf";
 import { EASE_EMPHASIZED, PAGE_IN_MS } from "./motion";
 import { useTheme } from "./theme/ThemeProvider";
 import { cn } from "./cn";
@@ -54,6 +55,14 @@ export function Screen({
   const insets = useSafeAreaInsets();
   const inTabs = useSegments()[0] === "(tabs)";
   const bottom = bottomSpace + (inTabs ? 0 : insets.bottom);
+  // Timing for the emulator's speed check (see lib/perf.ts).
+  const segments = useSegments();
+  const screenName = segments.filter((x) => !x.startsWith("(")).join("/") || "home";
+  useFocusEffect(
+    useCallback(() => {
+      noteScreenShown(screenName);
+    }, [screenName]),
+  );
   // The web app's page-in, played each time the page comes into view (a tab
   // switch or opening it), and reset on leaving so it never flashes.
   const reduced = useReducedMotion();
