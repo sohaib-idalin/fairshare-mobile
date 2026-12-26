@@ -105,30 +105,30 @@ export function invalidateAppData(): void {
  * the read runs once when it's unpaused.
  */
 export function useLiveRead<T>(read: () => T, tables: TableName[], key: string, paused = false): T {
-  const [state, setState] = useState(() => ({ key, value: read(), version: changeVersion(), stale: false }));
+  const [state, setState] = useState(() => ({ key, value: read(), version: changeVersion(tables), stale: false }));
   const onChange = useEffectEvent((changed: Set<TableName>) => {
     if (!tables.some((t) => changed.has(t))) return;
     if (paused) setState((s) => (s.stale ? s : { ...s, stale: true }));
-    else setState({ key, value: read(), version: changeVersion(), stale: false });
+    else setState({ key, value: read(), version: changeVersion(tables), stale: false });
   });
   const catchUp = useEffectEvent(() => {
     // A change can land between the first read and the subscription below
     // (the first sync, while a tab is built in the background). Read again
     // only if one did.
-    if (changeVersion() !== state.version) setState({ key, value: read(), version: changeVersion(), stale: false });
+    if (changeVersion(tables) !== state.version) setState({ key, value: read(), version: changeVersion(tables), stale: false });
   });
   useEffect(() => {
     const unsubscribe = subscribe((changed) => onChange(changed));
-    catchUp();
+    queueMicrotask(() => catchUp());
     return unsubscribe;
   }, [key]);
-  const refresh = useEffectEvent(() => setState({ key, value: read(), version: changeVersion(), stale: false }));
+  const refresh = useEffectEvent(() => setState({ key, value: read(), version: changeVersion(tables), stale: false }));
   // On unpausing, or when a change arrived while paused.
   useEffect(() => {
-    if (!paused && state.stale) refresh();
+    if (!paused && state.stale) queueMicrotask(() => refresh());
   }, [paused, state.stale]);
   if (state.key !== key) {
-    const next = { key, value: read(), version: changeVersion(), stale: false };
+    const next = { key, value: read(), version: changeVersion(tables), stale: false };
     setState(next);
     return next.value;
   }
