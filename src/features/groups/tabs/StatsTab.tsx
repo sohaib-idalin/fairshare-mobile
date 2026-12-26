@@ -45,14 +45,16 @@ export function StatsTab({
       ) : null}
       <StatsBody group={group} members={members} expenses={scoped} filtered={anyFilter(filters)} />
       {expenses.length > 0 ? (
+        <View onLayout={(e) => console.log("FSBTN", JSON.stringify(e.nativeEvent.layout), Date.now())}>
         <Button
           variant="secondary"
           icon={FileText}
           label="Statement (PDF)"
           block
           testID="group-statement"
-          onPress={() => previewStatement(groupStatementHtml(group, members, expenses), `${group.name} statement`)}
+          onPress={() => { console.log("FSPRESS", Date.now()); previewStatement(groupStatementHtml(group, members, expenses), `${group.name} statement`); }}
         />
+        </View>
       ) : null}
     </View>
   );

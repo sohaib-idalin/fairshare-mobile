@@ -11,14 +11,14 @@ appId: com.sohaibidalin.fairshare
 - extendedWaitUntil:
     visible: "Your net across all groups"
     timeout: 5000
-- takeScreenshot: ${MODE}-05a-groups
+- takeScreenshot: ${MODE}-05aa-groups
 - tapOn:
     id: "group-row-Marrakech Trip"
 - extendedWaitUntil:
     visible:
       id: "group-screen"
     timeout: 5000
-- takeScreenshot: ${MODE}-05b-group
+- takeScreenshot: ${MODE}-05ab-group
 # Filters: open the panel, keep only expenses with a receipt, then take the
 # filter off with the chip under the search.
 - tapOn:
@@ -27,7 +27,7 @@ appId: com.sohaibidalin.fairshare
     visible:
       id: "filter-receipt"
     timeout: 5000
-- takeScreenshot: ${MODE}-05b2-filters
+- takeScreenshot: ${MODE}-05ab2-filters
 - tapOn:
     id: "filter-receipt"
 - tapOn:
@@ -37,7 +37,7 @@ appId: com.sohaibidalin.fairshare
       id: "filter-chip-receipt"
     timeout: 5000
 - assertVisible: "Filters 1"
-- takeScreenshot: ${MODE}-05b3-filtered
+- takeScreenshot: ${MODE}-05ab3-filtered
 - tapOn:
     id: "filter-chip-receipt"
 - extendedWaitUntil:
@@ -51,7 +51,7 @@ appId: com.sohaibidalin.fairshare
 - assertVisible: "0 selected"
 - tapOn:
     id: "group-select-all"
-- takeScreenshot: ${MODE}-05b4-selected
+- takeScreenshot: ${MODE}-05ab4-selected
 - tapOn:
     id: "group-delete-selected"
 - extendedWaitUntil:
@@ -70,19 +70,17 @@ appId: com.sohaibidalin.fairshare
     timeout: 5000
 - tapOn:
     id: "group-tab-balances"
-- takeScreenshot: ${MODE}-05c-balances
+- takeScreenshot: ${MODE}-05ac-balances
 - tapOn:
     id: "group-tab-stats"
-- takeScreenshot: ${MODE}-05d-stats
+- takeScreenshot: ${MODE}-05ad-stats
 - scroll
-- takeScreenshot: ${MODE}-05e-stats-more
+- takeScreenshot: ${MODE}-05ae-stats-more
 # The statement opens as a preview first, with Share PDF at the bottom.
 - scrollUntilVisible:
     element:
       id: "group-statement"
     direction: DOWN
-    centerElement: true
-- waitForAnimationToEnd
 - tapOn:
     id: "group-statement"
 - extendedWaitUntil:
@@ -92,7 +90,7 @@ appId: com.sohaibidalin.fairshare
 - assertVisible:
     id: "statement-share"
 - waitForAnimationToEnd
-- takeScreenshot: ${MODE}-05e2-statement-preview
+- takeScreenshot: ${MODE}-05ae2-statement-preview
 - tapOn: "Close"
 - extendedWaitUntil:
     visible:
@@ -100,7 +98,7 @@ appId: com.sohaibidalin.fairshare
     timeout: 5000
 - tapOn:
     id: "group-tab-settings"
-- takeScreenshot: ${MODE}-05f-settings
+- takeScreenshot: ${MODE}-05af-settings
 # Group settings: a share can go down to 0, and the group can be renamed.
 - scrollUntilVisible:
     element: "One share less for Sara"
@@ -129,7 +127,7 @@ appId: com.sohaibidalin.fairshare
 - eraseText: 30
 - inputText: "Marrakech Riad"
 - hideKeyboard
-- takeScreenshot: ${MODE}-05f2-edit-group
+- takeScreenshot: ${MODE}-05af2-edit-group
 - tapOn:
     id: "group-save"
 # The top bar shows the emoji and the name together.
@@ -165,7 +163,7 @@ appId: com.sohaibidalin.fairshare
 - extendedWaitUntil:
     visible: "Add to Marrakech Trip"
     timeout: 5000
-- takeScreenshot: ${MODE}-05g-expense-form
+- takeScreenshot: ${MODE}-05ag-expense-form
 - back
 - back
 - extendedWaitUntil:
@@ -191,17 +189,17 @@ appId: com.sohaibidalin.fairshare
 - tapOn:
     id: "member-new-add"
 - hideKeyboard
-- takeScreenshot: ${MODE}-05h-member-picker
+- takeScreenshot: ${MODE}-05ah-member-picker
 - tapOn:
     id: "member-done"
-- takeScreenshot: ${MODE}-05i-group-form
+- takeScreenshot: ${MODE}-05ai-group-form
 - tapOn:
     id: "group-save"
 - extendedWaitUntil:
     visible:
       id: "group-screen"
     timeout: 5000
-- takeScreenshot: ${MODE}-05j-new-group
+- takeScreenshot: ${MODE}-05aj-new-group
 - tapOn:
     id: "group-add-expense"
 - extendedWaitUntil:
@@ -218,16 +216,16 @@ appId: com.sohaibidalin.fairshare
     direction: DOWN
 # The button sits last; scroll to the end so it clears the navigation bar.
 - scroll
-- takeScreenshot: ${MODE}-05k-expense-split
+- takeScreenshot: ${MODE}-05ak-expense-split
 - tapOn:
     id: "expense-save"
 - extendedWaitUntil:
     visible: "Your share|You lent"
     timeout: 5000
-- takeScreenshot: ${MODE}-05l-expense-added
+- takeScreenshot: ${MODE}-05al-expense-added
 - tapOn:
     id: "group-tab-balances"
-- takeScreenshot: ${MODE}-05m-new-balances
+- takeScreenshot: ${MODE}-05am-new-balances
 - scrollUntilVisible:
     element:
       id: "settle-all"
@@ -239,4 +237,4 @@ appId: com.sohaibidalin.fairshare
 - extendedWaitUntil:
     visible: "Everyone is settled up."
     timeout: 5000
-- takeScreenshot: ${MODE}-05n-settled
+- takeScreenshot: ${MODE}-05an-settled
