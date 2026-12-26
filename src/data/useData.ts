@@ -101,32 +101,25 @@ export function invalidateAppData(): void {
  * A live read of anything else: runs `read` now and again whenever one of
  * `tables` changes. `read` must be synchronous (the store's *Sync methods).
  * `key` names what is read (say, the expense id), so a new key reads again.
- * While `paused` (a tab that isn't on screen), changes are only noted, and
- * the read runs once when it's unpaused.
  */
-export function useLiveRead<T>(read: () => T, tables: TableName[], key: string, paused = false): T {
-  const [state, setState] = useState(() => ({ key, value: read(), version: changeVersion(tables), stale: false }));
+export function useLiveRead<T>(read: () => T, tables: TableName[], key: string): T {
+  const [state, setState] = useState(() => ({ key, value: read(), version: changeVersion(tables) }));
   const onChange = useEffectEvent((changed: Set<TableName>) => {
-    if (!tables.some((t) => changed.has(t))) return;
-    if (paused) setState((s) => (s.stale ? s : { ...s, stale: true }));
-    else setState({ key, value: read(), version: changeVersion(tables), stale: false });
+    if (tables.some((t) => changed.has(t))) setState({ key, value: read(), version: changeVersion(tables) });
   });
   const catchUp = useEffectEvent(() => {
     // A change can land between the first read and the subscription below
     // (the first sync, while a tab is built in the background). Read again
     // only if one did.
-    if (changeVersion(tables) !== state.version) setState({ key, value: read(), version: changeVersion(tables), stale: false });
+    if (changeVersion(tables) !== state.version) setState({ key, value: read(), version: changeVersion(tables) });
   });
   useEffect(() => {
     const unsubscribe = subscribe((changed) => onChange(changed));
     queueMicrotask(() => catchUp());
     return unsubscribe;
   }, [key]);
-  // A new key, or unpausing after a change arrived meanwhile: read again in
-  // this same drawing, so the page never shows the old value first (Activity
-  // would otherwise take the late change for a new entry and reset its dots).
-  if (state.key !== key || (!paused && state.stale)) {
-    const next = { key, value: read(), version: changeVersion(tables), stale: false };
+  if (state.key !== key) {
+    const next = { key, value: read(), version: changeVersion(tables) };
     setState(next);
     return next.value;
   }

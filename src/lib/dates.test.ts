@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dayLabel, humaneDate, relativeTime } from './dates';
-import { nextClock } from './clock';
+import { msToMidnight, nextClock } from './clock';
 
 // Labels are worked out against a page's clock, which can lag the real time
 // (a tab built earlier, or the app left open overnight). These pin down that
@@ -44,5 +44,17 @@ describe('the page clock', () => {
     expect(nextClock(prev, prev + 29_000, step)).toBe(prev); // 23:59:59, same day
     const justAfterMidnight = at(2026, 12, 26, 0, 0) + 10; // 30 seconds later
     expect(nextClock(prev, justAfterMidnight, step)).toBe(justAfterMidnight);
+  });
+  it('moves when the phone's clock went back, even on the same day', () => {
+    const prev = at(2026, 12, 26, 15, 0); // the phone was 3 hours ahead
+    const corrected = at(2026, 12, 26, 12, 0);
+    expect(nextClock(prev, corrected, step)).toBe(corrected);
+  });
+  it('wakes just after the next midnight, so a new entry never says Tomorrow for today', () => {
+    const lateEvening = at(2026, 12, 25, 23, 59) + 30_000;
+    const wake = lateEvening + msToMidnight(lateEvening);
+    expect(wake).toBeGreaterThanOrEqual(at(2026, 12, 26, 0, 0));
+    expect(wake - at(2026, 12, 26, 0, 0)).toBeLessThan(1000);
+    expect(humaneDate('2026-12-26', nextClock(lateEvening, wake, step))).toBe('Today');
   });
 });
