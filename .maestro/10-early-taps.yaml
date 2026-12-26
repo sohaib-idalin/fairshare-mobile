@@ -1,0 +1,55 @@
+# Taps in the first second after a cold start, while the other tabs are still
+# being built in the background.
+# 1. Search opened at once: no hidden second copy of the tabs may be built
+#    behind it. Such a copy would answer the Add button too, so picking a
+#    group would open two sheets, and one would be left after closing one.
+# 2. A tab tapped at once keeps what was typed in it while the others are built.
+appId: com.sohaibidalin.fairshare
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "home-search"
+    timeout: 30000
+- tapOn:
+    id: "home-search"
+- extendedWaitUntil:
+    visible:
+      id: "search-input"
+    timeout: 5000
+- hideKeyboard
+- waitForAnimationToEnd
+- takeScreenshot: ${MODE}-10a-search-early
+- back
+- extendedWaitUntil:
+    visible:
+      id: "quick-add"
+    timeout: 5000
+- tapOn:
+    id: "quick-add"
+- tapOn:
+    id: "quick-pickGroup"
+- extendedWaitUntil:
+    visible: "Add an expense to"
+    timeout: 5000
+- waitForAnimationToEnd
+- takeScreenshot: ${MODE}-10b-one-sheet
+- back
+- waitForAnimationToEnd
+- assertNotVisible: "Add an expense to"
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "tab-settings"
+    timeout: 30000
+- tapOn:
+    id: "tab-settings"
+- tapOn:
+    id: "settings-search"
+- inputText: "Default currency"
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: "settings-result-Default currency"
+    timeout: 5000
+- takeScreenshot: ${MODE}-10c-settings-early
