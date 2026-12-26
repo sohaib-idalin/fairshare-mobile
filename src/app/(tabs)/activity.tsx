@@ -8,7 +8,7 @@ import { useLiveRead } from "@/data/useData";
 import { db } from "@/data/db";
 import { getLastSeen, markActivitySeen } from "@/data/activity";
 import { ActivityFeed } from "@/features/activity/ActivityFeed";
-import { useClockOnFocus } from "@/ui/useClockOnFocus";
+import { usePageClock } from "@/ui/usePageClock";
 
 export default function Activity() {
   const focused = useIsFocused();
@@ -20,7 +20,7 @@ export default function Activity() {
     "all",
     !focused,
   );
-  const now = useClockOnFocus();
+  const now = usePageClock();
   // What was new when the tab opened stays marked until you leave it.
   const [seenAtOpen, setSeenAtOpen] = useState(getLastSeen);
   useEffect(() => {

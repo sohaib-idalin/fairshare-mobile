@@ -30,13 +30,13 @@ export function monthLabel(iso: string): string {
 }
 
 /** Day-level header label for grouping ledgers by day (Today / Yesterday / date). */
-export function dayLabel(iso: string): string {
+export function dayLabel(iso: string, now: Date | number = new Date()): string {
   const d = parseISO(iso);
   if (!isValid(d)) return iso;
-  const diff = differenceInCalendarDays(new Date(), d);
+  const diff = differenceInCalendarDays(now, d);
   if (diff === 0) return 'Today';
   if (diff === 1) return 'Yesterday';
-  const sameYear = d.getFullYear() === new Date().getFullYear();
+  const sameYear = d.getFullYear() === new Date(now).getFullYear();
   return format(d, sameYear ? 'EEE, d MMM' : 'EEE, d MMM yyyy');
 }
 
