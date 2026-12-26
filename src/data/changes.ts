@@ -23,11 +23,16 @@ type Listener = (tables: Set<TableName>) => void;
 const listeners = new Set<Listener>();
 let pending = new Set<TableName>();
 let scheduled = false;
-let version = 0;
+const versions = new Map<TableName, number>();
 
-/** Goes up by one with every batch of changes, so a reader can tell whether it missed one. */
-export function changeVersion(): number {
-  return version;
+/**
+ * How many batches of changes have touched any of `tables` so far, so a
+ * reader can tell whether it missed one.
+ */
+export function changeVersion(tables: TableName[]): number {
+  let n = 0;
+  for (const t of tables) n += versions.get(t) ?? 0;
+  return n;
 }
 
 export function notify(table: TableName): void {
@@ -39,7 +44,7 @@ export function notify(table: TableName): void {
     const tables = pending;
     pending = new Set();
     scheduled = false;
-    version++;
+    for (const t of tables) versions.set(t, (versions.get(t) ?? 0) + 1);
     for (const l of listeners) l(tables);
   });
 }
