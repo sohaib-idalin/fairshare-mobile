@@ -12,13 +12,10 @@ import { usePageClock } from "@/ui/usePageClock";
 
 export default function Activity() {
   const focused = useIsFocused();
-  // Read again only while the tab is on screen: built in the background, it
-  // would otherwise re-read and sort the whole history after every save.
   const entries = useLiveRead(
     () => db.activity.allSync().sort((a, b) => b.ts - a.ts),
     ["activity"],
     "all",
-    !focused,
   );
   const now = usePageClock();
   // What was new when the tab opened stays marked until you leave it.
