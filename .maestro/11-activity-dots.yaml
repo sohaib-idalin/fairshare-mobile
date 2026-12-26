@@ -1,5 +1,6 @@
 # Something added while Activity is hidden (it's built in the background)
-# shows as new when Activity opens, and stays marked.
+# shows in the list as new when Activity opens, the first time and every time
+# after: a second friend added between two visits must be listed and marked.
 appId: com.sohaibidalin.fairshare
 ---
 - launchApp
@@ -13,9 +14,10 @@ appId: com.sohaibidalin.fairshare
 - tapOn:
     id: "quick-newFriend"
 - extendedWaitUntil:
-    visible: "Add friend"
+    visible:
+      id: "friend-save"
     timeout: 5000
-- inputText: "Dots ${MODE}"
+- inputText: "Dots ${MODE} A"
 - hideKeyboard
 - tapOn:
     id: "friend-save"
@@ -27,10 +29,43 @@ appId: com.sohaibidalin.fairshare
 - tapOn:
     id: "tab-activity"
 - extendedWaitUntil:
-    visible:
-      id: "activity-new"
+    visible: "Added Dots ${MODE} A"
     timeout: 5000
 - waitForAnimationToEnd
 - assertVisible:
     id: "activity-new"
 - takeScreenshot: ${MODE}-11a-activity-new
+# Leave Activity, add a second friend, and open Activity again.
+- tapOn:
+    id: "tab-index"
+- extendedWaitUntil:
+    visible:
+      id: "quick-add"
+    timeout: 5000
+- waitForAnimationToEnd
+- tapOn:
+    id: "quick-add"
+- tapOn:
+    id: "quick-newFriend"
+- extendedWaitUntil:
+    visible:
+      id: "friend-save"
+    timeout: 5000
+- inputText: "Dots ${MODE} B"
+- hideKeyboard
+- tapOn:
+    id: "friend-save"
+# Home has its own "Add friend" button, so wait for the sheet's Save to go.
+- extendedWaitUntil:
+    notVisible:
+      id: "friend-save"
+    timeout: 5000
+- tapOn:
+    id: "tab-activity"
+- extendedWaitUntil:
+    visible: "Added Dots ${MODE} B"
+    timeout: 5000
+- waitForAnimationToEnd
+- assertVisible:
+    id: "activity-new"
+- takeScreenshot: ${MODE}-11b-activity-second-visit
