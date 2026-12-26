@@ -122,12 +122,10 @@ export function useLiveRead<T>(read: () => T, tables: TableName[], key: string, 
     queueMicrotask(() => catchUp());
     return unsubscribe;
   }, [key]);
-  const refresh = useEffectEvent(() => setState({ key, value: read(), version: changeVersion(tables), stale: false }));
-  // On unpausing, or when a change arrived while paused.
-  useEffect(() => {
-    if (!paused && state.stale) queueMicrotask(() => refresh());
-  }, [paused, state.stale]);
-  if (state.key !== key) {
+  // A new key, or unpausing after a change arrived meanwhile: read again in
+  // this same drawing, so the page never shows the old value first (Activity
+  // would otherwise take the late change for a new entry and reset its dots).
+  if (state.key !== key || (!paused && state.stale)) {
     const next = { key, value: read(), version: changeVersion(tables), stale: false };
     setState(next);
     return next.value;

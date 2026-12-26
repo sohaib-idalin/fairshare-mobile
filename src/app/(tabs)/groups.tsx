@@ -28,7 +28,7 @@ import { magnitudeIn } from '@/domain/rates';
 import { humaneDate } from '@/lib/dates';
 import { useListPref, useSettings } from '@/features/settings/store';
 import { useQuickAdd } from '@/features/quickadd/store';
-import { useClockOnFocus } from '@/ui/useClockOnFocus';
+import { usePageClock } from '@/ui/usePageClock';
 
 type Sort = 'recent' | 'name' | 'balance';
 type Filter = 'all' | 'owesMe' | 'iOwe';
@@ -53,7 +53,7 @@ export default function Groups() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const sortSheet = useRef<BottomSheetModal>(null);
   // "Today" next to a group stays true when the tab was built earlier.
-  const now = useClockOnFocus();
+  const now = usePageClock();
 
   const active = activeGroups(data);
   const archived = archivedGroups(data);

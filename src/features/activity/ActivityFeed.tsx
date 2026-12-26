@@ -112,7 +112,7 @@ export function ActivityFeed({
 
   const days: { day: string; items: ActivityEntry[] }[] = [];
   for (const e of entries.slice(0, limit)) {
-    const d = dayLabel(localISO(e.ts));
+    const d = dayLabel(localISO(e.ts), now);
     const last = days[days.length - 1];
     if (last && last.day === d) last.items.push(e);
     else days.push({ day: d, items: [e] });
@@ -161,6 +161,7 @@ export function ActivityFeed({
                       <View
                         className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-surface bg-primary"
                         accessibilityLabel="New"
+                        testID="activity-new"
                       />
                     ) : null}
                   </View>
