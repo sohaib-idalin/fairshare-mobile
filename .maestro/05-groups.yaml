@@ -81,6 +81,8 @@ appId: com.sohaibidalin.fairshare
     element:
       id: "group-statement"
     direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn:
     id: "group-statement"
 - extendedWaitUntil:
