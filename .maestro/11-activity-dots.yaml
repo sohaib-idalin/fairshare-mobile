@@ -19,8 +19,10 @@ appId: com.sohaibidalin.fairshare
 - hideKeyboard
 - tapOn:
     id: "friend-save"
+# Home has its own "Add friend" button, so wait for the sheet's Save to go.
 - extendedWaitUntil:
-    notVisible: "Add friend"
+    notVisible:
+      id: "friend-save"
     timeout: 5000
 - tapOn:
     id: "tab-activity"

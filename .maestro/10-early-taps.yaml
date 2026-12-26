@@ -1,9 +1,9 @@
-# Taps in the first second after a cold start, while the other tabs are still
-# being built in the background.
-# 1. Search opened at once: no hidden second copy of the tabs may be built
-#    behind it. Such a copy would answer the Add button too, so picking a
-#    group would open two sheets, and one would be left after closing one.
-# 2. A tab tapped at once keeps what was typed in it while the others are built.
+# Taps soon after a cold start: Search, then Add and one sheet; a tab tapped
+# at once keeps what was typed in it.
+# Note: this is a smoke check, not proof against hidden tab copies. Run once
+# against the old prefetch version (c50c27e) it still passed: by the time the
+# test runner's first tap lands, the background tab building has finished.
+# The fix avoids that bug by building tabs inside the tabs navigator itself.
 appId: com.sohaibidalin.fairshare
 ---
 - launchApp
