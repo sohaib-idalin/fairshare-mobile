@@ -160,8 +160,8 @@ jobs:
         run: |
           F=$(ls "$RUNNER_TEMP"/FairShare-*.apk | head -n 1)
           sha256sum "$F"
-          echo "=====APK $(basename "$F")====="
-          base64 -w 76 "$F"
+          echo "=====APK $(basename "$F").gz====="
+          gzip -c "$F" | base64 -w 76
           echo "=====END APK====="
       - uses: actions/upload-artifact@v4
         with:
