@@ -45,7 +45,7 @@ describe('the page clock', () => {
     const justAfterMidnight = at(2026, 12, 26, 0, 0) + 10; // 30 seconds later
     expect(nextClock(prev, justAfterMidnight, step)).toBe(justAfterMidnight);
   });
-  it('moves when the phone's clock went back, even on the same day', () => {
+  it("moves when the phone's clock went back, even on the same day", () => {
     const prev = at(2026, 12, 26, 15, 0); // the phone was 3 hours ahead
     const corrected = at(2026, 12, 26, 12, 0);
     expect(nextClock(prev, corrected, step)).toBe(corrected);
