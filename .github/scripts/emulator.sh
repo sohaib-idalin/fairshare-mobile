@@ -89,6 +89,7 @@ for MODE in ${MODES:-light dark}; do
   for flow in "$dir"/*.yaml; do
     name=$(basename "$flow" .yaml)
     log="$OUT/$MODE-$name.log"
+    case $name in 05*) adb logcat -c; adb shell wm size;; esac
     run() { (cd "$dir" && maestro test --test-output-dir "$dir/debug-$name" "$flow" > "$log" 2>&1); }
     ok=0
     if run; then ok=1
@@ -110,6 +111,13 @@ for MODE in ${MODES:-light dark}; do
       echo
     fi
     cat "$log"
+    case $name in 05*)
+      echo "----- FS log ($MODE $name) -----"
+      adb logcat -d -s ReactNativeJS:V | grep -E "FS(SEG|SIZE|VIEW|BTN|PRESS)|FSRENDER" | sed -E 's/^.*(FS[A-Z]+)/\1/' | tail -n 150
+      echo "----- maestro tap ($MODE $name) -----"
+      grep -rhoE '.{0,40}group-statement.{0,600}' "$dir/debug-$name" 2>/dev/null | grep -oE '"(bounds|x|y|point|text|resourceId|elementId)"[^,}]*' | head -n 30
+      ls -R "$dir/debug-$name" | head -n 20
+    ;; esac
   done
 done
 

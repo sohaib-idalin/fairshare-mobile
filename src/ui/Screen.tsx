@@ -1,4 +1,4 @@
-import { useCallback, type ReactNode, type Ref } from "react";
+import { useCallback, useEffect, type ReactNode, type Ref } from "react";
 import type { ScrollViewInstance } from "react-native";
 import { RefreshControl, View } from "react-native";
 import Animated, {
@@ -54,6 +54,8 @@ export function Screen({
   const insets = useSafeAreaInsets();
   const inTabs = useSegments()[0] === "(tabs)";
   const bottom = bottomSpace + (inTabs ? 0 : insets.bottom);
+  console.log("FSRENDER", testID ?? "page", inTabs ? "tabs" : "out", Date.now());
+  useEffect(() => { console.log("FSSEG", testID ?? "page", inTabs, bottom, Date.now()); }, [inTabs, bottom, testID]);
   // The web app's page-in, played each time the page comes into view (a tab
   // switch or opening it), and reset on leaving so it never flashes.
   const reduced = useReducedMotion();
@@ -111,6 +113,8 @@ export function Screen({
       style={[{ flex: 1 }, pageIn]}
       testID={testID}
       onScroll={onScroll}
+      onContentSizeChange={(w, h) => console.log("FSSIZE", testID ?? "page", Math.round(h), Date.now())}
+      onLayout={(e) => console.log("FSVIEW", testID ?? "page", Math.round(e.nativeEvent.layout.height), Date.now())}
       scrollEventThrottle={16}
       className="flex-1 bg-bg"
       contentContainerStyle={{
