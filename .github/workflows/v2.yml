@@ -48,7 +48,6 @@ jobs:
       - run: npm test
 
   emulator:
-    needs: check
     # modes "none" skips the emulator, for a run that only builds the APK.
     if: inputs.modes != 'none'
     runs-on: ubuntu-latest
